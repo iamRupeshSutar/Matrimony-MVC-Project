@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>@ViewBag.Title - MyV Matrimony</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <!-- Local Font Awesome -->
+    <link rel="stylesheet" href="~/Content/Layout/User/fontawesome/css/all.min.css" />
+
+
+
+    <!-- Custom CSS -->
+    <!-- Correct CSS Order -->
+    <link rel="stylesheet" href="~/Content/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/Content/Layout/User/Layout.css" />
+
+</head>
+<body>
+    <!-- Top Navbar -->
+    <header class="navbar">
+        <button class="hamburger"><i class="fas fa-bars"></i></button>
+        <a href="@Url.Action("Dashboard", "User")" class="logo"></a>
+
+        <nav class="nav-links">
+            <ul>
+                <li><a href="@Url.Action("Dashboard", "User")"><i class="fas fa-home"></i> My Vivah</a></li>
+                <li class="search-menu">
+                    <a href="#"><i class="fas fa-search"></i> Search</a>
+                    <div class="search-dropdown">
+                        <a href="@Url.Action("Search", "User", new { type = "basic" })"><i class="fas fa-search"></i> Basic Search</a>
+                        <a href="@Url.Action("Search", "User", new { type = "advanced" })"><i class="fas fa-cogs"></i> Advanced Search</a>
+                        <a href="@Url.Action("Search", "User", new { type = "id" })"><i class="fas fa-fingerprint"></i> ID Search</a>
+                    </div>
+                </li>
+                <li><a href="@Url.Action("Matches", "User")"><i class="fas fa-heart"></i> Matches</a></li>
+                <li><a href="@Url.Action("Activity", "User")"><i class="fas fa-bell"></i> Activity</a></li>
+                <li><a href="@Url.Action("Message", "User")"><i class="fas fa-comments"></i> Messages</a></li>
+                <li><a href="@Url.Action("Upgrade", "User")"><i class="fas fa-crown"></i> Upgrade</a></li>
+                <li><a href="@Url.Action("SuccessStories", "User")"><i class="fas fa-trophy"></i> Success Stories</a></li>
+            </ul>
+        </nav>
+
+        <div class="notification-bell">
+            <i class="fas fa-bell"></i>
+            <span class="notification-count">3</span>
+            <div class="notification-dropdown">
+                <div class="notification-list"></div>
+            </div>
+        </div>
+
+        <div class="user-profile-info">
+            <i class="fas fa-user-circle user-avatar-icon"></i>
+            <div class="user-text-details">
+                <span>Pratik Mane</span>
+                <small class="tooltip">A529912001</small>
+            </div>
+            <i class="fas fa-chevron-down profile-toggle-arrow"></i>
+            <div class="user-dropdown-menu">
+                <a href="@Url.Action("Terms", "User")"><i class="fas fa-file-contract"></i> Terms & Conditions</a>
+                <a href="@Url.Action("ContactUs", "User")"><i class="fas fa-headset"></i> Contact Us</a>
+                <a href="@Url.Action("Feedback", "User")"><i class="fas fa-info-circle"></i> Feedback</a>
+                <a href="@Url.Action("Settings", "User", new { tab = "password" })"><i class="fas fa-key"></i> Change Password</a>
+                <a href="@Url.Action("Logout", "User")"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Secondary Navbar -->
+    <nav class="secondary-nav-bar">
+        <div class="secondary-nav-container">
+            <a href="@Url.Action("Dashboard", "User")" class="@(ViewBag.ActiveSection == "Dashboard" ? "active" : "")"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+            <a href="@Url.Action("EditProfile", "User")" class="@(ViewBag.ActiveSection == "EditProfile" ? "active" : "")"><i class="fas fa-user-edit"></i> Edit Profile</a>
+            <a href="@Url.Action("MyGallery", "User")" class="@(ViewBag.ActiveSection == "MyGallery" ? "active" : "")"><i class="fas fa-images"></i> My Gallery</a>
+            <a href="@Url.Action("Settings", "User")" class="@(ViewBag.ActiveSection == "Settings" ? "active" : "")"><i class="fas fa-cog"></i> Settings</a>
+        </div>
+    </nav>
+
+    <!-- Content Area -->
+    <div class="main-container">
+        @RenderBody()
+    </div>
+
+    <!-- Scripts -->
+    <script src="~/Scripts/jquery-3.7.0.min.js"></script>
+    <script src="~/Scripts/bootstrap.bundle.min.js"></script>
+    <script src="~/Content/Layout/User/Layout.js"></script>
+
+</body>
+</html>
