@@ -1,0 +1,378 @@
+﻿/* ===== Base Styles ===== */
+:root {
+    --primary: #d63384; /* Romantic Pink */
+    --secondary: #8e44ad; /* Royal Purple */
+    --dark: #2c3e50; /* Rich dark navy */
+    --light: #fdf3f8; /* Soft background */
+    --success: #20c997; /* Soft teal green */
+    --info: #74b9ff; /* Calm sky blue */
+    --warning: #fbc531; /* Mild yellow */
+    --danger: #e74c3c; /* Warm red */
+    --font-main: 'Poppins', sans-serif;
+    --font-heading: 'Playfair Display', serif;
+    --shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    --transition: all 0.3s ease-in-out;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: var(--font-main);
+    background: linear-gradient(135deg, #fdf3f8 0%, #f5e8ee 100%);
+    color: var(--dark);
+    min-height: 100vh;
+    padding: 20px 0;
+}
+
+/* ===== Form Container ===== */
+.form-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    background: white;
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    animation: fadeIn 0.8s ease-out;
+    transition: var(--transition);
+}
+
+    .form-container:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+    }
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ===== Header Section ===== */
+.profile-header {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: white;
+    padding: 25px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+    .profile-header h2 {
+        font-family: var(--font-heading);
+        font-weight: 700;
+        font-size: 2.2rem;
+        margin-bottom: 0.5rem;
+        position: relative;
+        z-index: 2;
+        text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+    }
+
+    .profile-header::before,
+    .profile-header::after {
+        content: "";
+        position: absolute;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.1);
+    }
+
+    .profile-header::before {
+        top: -50px;
+        right: -50px;
+        width: 150px;
+        height: 150px;
+    }
+
+    .profile-header::after {
+        bottom: -30px;
+        left: -30px;
+        width: 100px;
+        height: 100px;
+    }
+
+/* ===== Stepper ===== */
+.stepper {
+    padding: 20px;
+    background: white;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.stepper-nav {
+    display: flex;
+    justify-content: space-between;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    position: relative;
+}
+
+    .stepper-nav::before {
+        content: "";
+        position: absolute;
+        top: 20px;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: #e9ecef;
+        z-index: 1;
+    }
+
+    .stepper-nav li {
+        flex: 1;
+        text-align: center;
+        position: relative;
+        z-index: 2;
+        padding-top: 30px;
+        color: #adb5bd;
+    }
+
+        .stepper-nav li::before {
+            content: attr(data-icon);
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 40px;
+            background: white;
+            border: 3px solid #e9ecef;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            transition: var(--transition);
+        }
+
+        .stepper-nav li.active::before {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+            box-shadow: 0 5px 10px rgba(232, 62, 140, 0.3);
+        }
+
+        .stepper-nav li.active {
+            color: var(--primary);
+            font-weight: 500;
+        }
+
+/* ===== Form Content ===== */
+.form-content {
+    padding: 30px;
+}
+
+.form-section-title {
+    font-family: var(--font-heading);
+    color: var(--secondary);
+    margin-bottom: 25px;
+    padding-bottom: 10px;
+    border-bottom: 2px dashed #e9ecef;
+    position: relative;
+}
+
+    .form-section-title::after {
+        content: "";
+        position: absolute;
+        bottom: -2px;
+        left: 0;
+        width: 100px;
+        height: 2px;
+        background: var(--primary);
+    }
+
+/* ===== Form Rows ===== */
+.form-row {
+    margin-bottom: 20px;
+    animation: slideIn 0.5s ease-out;
+    animation-fill-mode: backwards;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateX(-20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.form-label {
+    font-weight: 500;
+    color: #495057;
+    display: flex;
+    align-items: center;
+}
+
+    .form-label i {
+        margin-right: 10px;
+        color: var(--primary);
+        font-size: 18px;
+    }
+
+.form-control, .form-select {
+    border-radius: 8px;
+    border: 1px solid #ddd;
+    padding: 10px 15px;
+    transition: var(--transition);
+    height: auto;
+}
+
+    .form-control:focus, .form-select:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 0.25rem rgba(214, 51, 132, 0.25);
+    }
+
+/* ===== Button Styling ===== */
+.btn-continue {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: white;
+    border: none;
+    padding: 12px 30px;
+    border-radius: 50px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    transition: var(--transition);
+    box-shadow: 0 5px 15px rgba(111, 66, 193, 0.3);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    float: right;
+    margin-top: 20px;
+}
+
+    .btn-continue:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(111, 66, 193, 0.4);
+        color: white;
+    }
+
+/* ===== Validation ===== */
+.is-invalid {
+    border-color: var(--danger) !important;
+}
+
+.invalid-feedback {
+    color: var(--danger);
+    font-size: 0.85rem;
+    margin-top: 5px;
+    animation: shake 0.5s ease-in-out;
+}
+
+@keyframes shake {
+    0%, 100% {
+        transform: translateX(0);
+    }
+
+    20%, 60% {
+        transform: translateX(-5px);
+    }
+
+    40%, 80% {
+        transform: translateX(5px);
+    }
+}
+
+/* ===== Responsive Adjustments ===== */
+@media (max-width: 768px) {
+    .stepper-nav {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+        .stepper-nav li {
+            text-align: left;
+            padding-left: 50px;
+            margin-bottom: 20px;
+            padding-top: 0;
+        }
+
+            .stepper-nav li::before {
+                left: 0;
+                transform: translateX(0);
+            }
+
+        .stepper-nav::before {
+            display: none;
+        }
+
+    .form-label {
+        margin-bottom: 8px;
+    }
+
+    .btn-continue {
+        width: 100%;
+    }
+}
+
+/* ===== Fancy Box Wrapper ===== */
+.form-box {
+    position: relative;
+    padding: 30px;
+    margin-bottom: 30px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 0 30px rgba(111, 66, 193, 0.1);
+    border: 2px solid transparent;
+    background-clip: padding-box;
+    z-index: 1;
+    transition: var(--transition);
+}
+
+    .form-box::before {
+        content: "";
+        position: absolute;
+        top: -3px;
+        left: -3px;
+        right: -3px;
+        bottom: -3px;
+        border-radius: 22px;
+        background: linear-gradient(145deg, #ffffff, #fdf3f8, #ffffff);
+        z-index: -1;
+        animation: borderGlow 3s infinite alternate;
+    }
+
+@keyframes borderGlow {
+    0% {
+        box-shadow: 0 0 10px rgba(214, 51, 132, 0.2);
+    }
+
+    100% {
+        box-shadow: 0 0 30px rgba(214, 51, 132, 0.4);
+    }
+}
+
+/* ===== Animation Classes ===== */
+.animate-pop {
+    animation: popIn 0.4s ease-out;
+}
+
+@keyframes popIn {
+    0% {
+        transform: scale(0.9);
+        opacity: 0;
+    }
+
+    50% {
+        transform: scale(1.05);
+    }
+
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}

@@ -1,0 +1,124 @@
+﻿/* Reset & Base */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(to right, #e0f7fa, #ffffff);
+    margin: 0;
+    padding: 0;
+    color: #333;
+}
+
+/* Form Container */
+.form-horizontal {
+    width: 60%;
+    margin: 40px auto;
+    padding: 30px;
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+}
+
+/* Headings */
+h4 {
+    text-align: center;
+    margin-bottom: 25px;
+    color: #00796b;
+    font-size: 1.8rem;
+}
+
+/* Labels */
+.control-label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: #333;
+}
+
+/* Inputs */
+.form-control {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 1rem;
+    transition: border-color 0.3s ease;
+}
+
+    .form-control:focus {
+        border-color: #26a69a;
+        outline: none;
+        box-shadow: 0 0 5px rgba(38, 166, 154, 0.3);
+    }
+
+/* Validation Message */
+.text-danger {
+    color: #d32f2f;
+    font-size: 0.85rem;
+    margin-top: 5px;
+}
+
+/* Radio Buttons */
+.form-check {
+    display: inline-block;
+    margin-right: 20px;
+    margin-top: 5px;
+}
+
+.form-check-label {
+    margin-left: 5px;
+    font-weight: 500;
+    color: #444;
+}
+
+/* Submit Button */
+input[type="submit"] {
+    background-color: #00796b;
+    color: #fff;
+    padding: 10px 30px;
+    border: none;
+    border-radius: 6px;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background 0.3s ease-in-out;
+    margin-top: 15px;
+}
+
+    input[type="submit"]:hover {
+        background-color: #004d40;
+    }
+
+/* Back Link */
+div a {
+    margin-left: 20px;
+    text-decoration: none;
+    color: #00796b;
+    font-weight: bold;
+    display: inline-block;
+    margin-top: 20px;
+}
+
+    div a:hover {
+        text-decoration: underline;
+    }
+
+/* Dropdowns */
+select.form-control {
+    padding: 10px;
+    border-radius: 6px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .form-horizontal {
+        width: 90%;
+        padding: 20px;
+    }
+
+    .form-control,
+    select.form-control {
+        font-size: 1rem;
+    }
+
+    h4 {
+        font-size: 1.5rem;
+    }
+}

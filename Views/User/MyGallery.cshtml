@@ -1,8 +1,58 @@
-﻿
+﻿@using GSTLibrary
+
 @{
     ViewBag.Title = "MyGallery";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<h2>MyGallery</h2>
-<p>This is gallery </p>
+@section Styles {
+    <link rel="stylesheet" href="~/Content/Gopal/GopalGallary.css" />
+    <link rel="stylesheet" href="~/Content/Cdn's/SweetAlert/sweetalert2.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet" />
+}
+<!-- ✅ Limit Info: User can upload max 4 photos -->
+
+
+
+<div class="GZ-header-prompt">
+    Showcase your personality! Upload your best photos here.
+</div>
+
+<div class="GZ-upload-limit-info">
+    <span class="GZ-info-icon">📸</span>
+    You can upload <strong>up to 4 photos</strong> in your gallery. Make every click count!
+</div>
+
+
+<div class="GZ-gallery-section">
+    <h1>My Gallery</h1>
+    @*<button class="GZ-add-new-photos-btn" id="addNewPhotosBtn">+ Add New Photos</button>*@
+
+    <button id="addNewPhotosBtn" class="GZ-add-new-photos-btn">+ Add New Photos</button>
+
+
+
+
+    <!-- ✅ Only 1 grid div, JS will fill this -->
+    <div class="GZ-gallery-grid" id="galleryGrid">
+        <!-- Photos will be injected via AJAX here -->
+    </div>
+</div>
+
+<!-- ✅ Hidden file input for uploading -->
+@*<input type="file" id="fileInput" accept="image/*" multiple style="display:none;" />*@
+<input type="file" id="fileInput" accept="image/*" multiple style="display:none;" />
+@*<p>Debug UserCode: @ViewBag.UserCode</p>*@
+
+<input type="hidden" id="hdnUserCode" value="@ViewBag.UserCode" />
+
+
+
+
+@section Scripts {
+    <script src="~/Content/Gopal/GopalGallary.js"></script>
+    <script>
+        var deletePhotoUrl = '@Url.Action("DeletePhoto", "User")';
+    </script>
+    <script src="~/Content/Cdn's/SweetAlert/sweetalert2.all.min.js"></script>
+}

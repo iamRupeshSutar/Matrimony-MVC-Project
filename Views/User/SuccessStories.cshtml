@@ -1,8 +1,680 @@
-﻿
+﻿@model System.Data.DataTable
+
 @{
     ViewBag.Title = "SuccessStories";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<h2>SuccessStories</h2>
-<p>This is success story</p>
+<style>
+
+    .no-story-box {
+        text-align: center;
+        background: #fff7fa;
+        border: 2px dashed #e91e63;
+        border-radius: 16px;
+        padding: 40px 20px;
+        margin: 40px auto;
+        max-width: 500px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        animation: fadeIn 0.4s ease-in-out;
+    }
+
+    .no-story-icon {
+        font-size: 3rem;
+        color: #e91e63;
+        margin-bottom: 10px;
+    }
+
+    .no-story-title {
+        font-size: 1.4rem;
+        color: #333;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+
+    .no-story-text {
+        color: #666;
+        font-size: 1rem;
+        margin-bottom: 20px;
+    }
+
+    .no-story-btn {
+        background-color: #e91e63;
+        color: white;
+        border: none;
+        padding: 10px 22px;
+        border-radius: 25px;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+        .no-story-btn:hover {
+            background-color: #d81b60;
+            transform: scale(1.05);
+        }
+
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+
+
+
+    .GZ-sub-label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 6px;
+        font-size: 0.95rem;
+        color: #444;
+    }
+
+
+    /* === FINAL, CLEANED CSS FOR THE STORY CARD === */
+
+    /* === 1. Main Layout & Card Structure === */
+    .my-story-container {
+        padding: 20px;
+        max-width: 700px;
+        margin: 30px auto;
+    }
+
+
+
+    /* Wrapper: Card और overlay को position करने के लिए */
+    .story-wrapper {
+        position: relative;
+        margin-bottom: 30px;
+    }
+
+    .my-story-card {
+        background: linear-gradient(to top right, #ffffff, #fdfcff);
+        border-radius: 16px;
+        box-shadow: 0 12px 40px rgba(40, 40, 70, 0.12);
+        display: flex;
+        flex-direction: column; /* Mobile-first */
+        overflow: hidden;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        border: 1px solid #f0eef3;
+    }
+
+
+
+    /* Rejection Reason Box ke liye styling */
+    .rejection-reason-box {
+        background-color: #ffebee; /* Halka laal background */
+        border-left: 4px solid #d32f2f; /* Gehra laal left border */
+        padding: 12px 15px;
+        margin-top: 15px; /* Naam se thoda neeche */
+        border-radius: 4px;
+        font-size: 0.9rem;
+        color: #555;
+        display: flex;
+        align-items: center;
+        line-height: 1.5;
+    }
+
+        .rejection-reason-box i {
+            color: #d32f2f;
+            margin-right: 10px;
+            font-size: 1.1rem;
+        }
+
+        .rejection-reason-box strong {
+            color: #333;
+            font-weight: 600;
+        }
+
+    .my-story-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 18px 50px rgba(40, 40, 70, 0.15);
+    }
+
+    .my-story-media {
+        position: relative;
+        flex-shrink: 0;
+        width: 100%;
+        height: 250px;
+    }
+
+    @@media (min-width: 768px) {
+        .my-story-card {
+            flex-direction: row;
+        }
+
+        .my-story-media {
+            width: 300px;
+            height: auto;
+        }
+    }
+
+    .my-story-media .story-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+
+
+
+    /* === 2. Content & Typography === */
+    .my-story-content {
+        flex-grow: 1;
+        padding: 25px 30px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    .story-header .couple-name {
+        font-family: 'Playfair Display', serif;
+        font-size: 2.1rem;
+        color: #2c2c2c;
+        margin: 0;
+        line-height: 1.2;
+    }
+
+        .story-header .couple-name .fa-heart {
+            color: #e91e63;
+            font-size: 1.5rem;
+            margin-left: 10px;
+            vertical-align: middle;
+        }
+
+    .story-body {
+        flex-grow: 1;
+        padding: 20px 0;
+    }
+
+    .story-title {
+        font-size: 1.2rem;
+        font-weight: 500;
+        color: #555;
+        margin: 0 0 15px 0;
+        font-style: italic;
+        position: relative;
+        padding-left: 20px;
+        border-left: 3px solid #e91e63;
+    }
+
+    .story-snippet {
+        font-size: 0.95rem;
+        line-height: 1.7;
+        color: #666;
+        max-height: 5.1em;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+
+
+    /* === 3. Footer & Action Buttons === */
+    .story-meta-footer {
+        border-top: 1px solid #f0eef3;
+        padding-top: 15px;
+        margin-top: 15px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .story-meta-details {
+        display: flex;
+        gap: 20px;
+        color: #777;
+        font-size: 0.85rem;
+    }
+
+    .meta-item {
+        display: flex;
+        align-items: center;
+    }
+
+        .meta-item i {
+            color: #e91e63;
+            margin-right: 7px;
+            font-size: 1rem;
+        }
+
+    .my-story-actions .action-btn {
+        text-decoration: none;
+        font-size: 0.8rem;
+        font-weight: 500;
+        padding: 7px 15px;
+        border-radius: 6px;
+        transition: all 0.2s ease;
+        border: 1px solid transparent;
+    }
+
+    .action-btn.edit-btn {
+        background-color: #f0f3ff;
+        color: #4a6bff;
+        border-color: #dbe2ff;
+    }
+
+        .action-btn.edit-btn:hover {
+            background-color: #e2e8ff;
+        }
+
+    .action-btn.delete-btn {
+        background-color: #fff0f0;
+        color: #ff4a4a;
+        border-color: #ffdada;
+    }
+
+        .action-btn.delete-btn:hover {
+            background-color: #ffe2e2;
+        }
+
+
+
+    /* === 4. Status Indicators, Blur & Overlays === */
+
+    /* नाम के आगे दिखने वाला Indicator */
+    .status-indicator {
+        font-size: 1rem;
+        font-weight: 500;
+        margin-left: 15px;
+        padding: 4px 10px;
+        border-radius: 20px;
+        display: inline-flex;
+        align-items: center;
+        vertical-align: middle;
+        font-family: 'Roboto', sans-serif;
+    }
+
+        .status-indicator i {
+            margin-right: 6px;
+            font-size: 0.9rem;
+        }
+
+        .status-indicator.verified {
+            color: #1a7444;
+            background-color: #e8f5ed;
+        }
+
+        .status-indicator.pending { /* Unverified के लिए */
+            color: #8a6300;
+            background-color: #fff8e1;
+        }
+
+        .status-indicator.unverified { /* Rejected के लिए */
+            color: #b71c1c;
+            background-color: #ffebee;
+        }
+
+
+
+    /* Unverified/Rejected कार्ड के लिए Blur इफ़ेक्ट */
+    .my-story-card.status-not-verified {
+        filter: blur(12px) grayscale(60%);
+        pointer-events: none;
+        user-select: none;
+    }
+
+
+
+    /* Blur कार्ड के ऊपर दिखने वाला Overlay */
+    .full-card-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+    }
+
+        .full-card-overlay .overlay-content {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(2px);
+            padding: 30px 40px;
+            border-radius: 12px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+            color: #333;
+        }
+
+        .full-card-overlay .overlay-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: #e77f00; /* पीला रंग */
+        }
+
+
+
+        /* Rejected status के लिए लाल icon */
+        .overlay-content.overlay-rejected .overlay-icon,
+        .full-card-overlay .overlay-content .fa-times-circle {
+            color: #d32f2f; /* लाल रंग */
+        }
+
+        .full-card-overlay .overlay-text {
+            font-size: 1.5rem;
+            font-weight: 600;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .full-card-overlay .overlay-subtext,
+        .full-card-overlay .overlay-reason {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 8px;
+            display: block;
+        }
+
+    .overlay-reason {
+        font-size: 0.95rem;
+        color: #555;
+        margin-top: 15px;
+        background: #fff0f0;
+        border-left: 3px solid #d32f2f;
+        padding: 10px;
+        border-radius: 4px;
+        text-align: left;
+    }
+</style>
+
+
+<div style="display: none;">
+    <div class="hamburger"><i></i></div>
+    <div class="nav-links"></div>
+    <div class="user-profile-info"></div>
+    <div class="user-dropdown-menu"></div>
+    <div class="notification-bell"></div>
+    <div class="notification-dropdown">
+        <div class="notification-list"></div>
+    </div>
+</div>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" />
+<link rel="stylesheet" href="~/Content/Cdn's/SweetAlert/sweetalert2.min.css" />
+<link rel="stylesheet" href="~/Content/Gopal/Gopal.css" />
+
+<style>
+    /* Aapka saara CSS code yahaan aayega... (maine ise chhota karne ke liye hata diya hai) */
+</style>
+
+<div class="stories-container">
+    <div class="header-section">
+        <h2 class="main-heading">Our Heartwarming Success Stories</h2>
+        <p class="sub-heading">Find inspiration in the beautiful journeys of couples who found their love here.</p>
+    </div>
+
+    <div class="filter-buttons">
+        <div class="button active" data-filter="all"><i class="fas fa-grip-horizontal"></i> All</div>
+        <div class="button" data-filter="photo"><i class="fas fa-camera"></i> Photos</div>
+        <div class="button" data-filter="video"><i class="fas fa-video"></i> Videos</div>
+        <div class="button" id="myStoryBtn" data-filter="my-story"><i class="fas fa-grip-horizontal"></i> My_Story</div>
+        <div class="button add-story" id="openStoryModal"><i class="fas fa-plus"></i> Add your Story</div>
+    </div>
+
+    <div class="stories-grid" id="storiesGrid">
+        @if (Model != null && Model.Rows.Count > 0)
+        {
+            foreach (System.Data.DataRow row in Model.Rows)
+            {
+                var mediaType = row["MediaType"]?.ToString();
+                var media = row["Media"]?.ToString();
+                var groom = row["GroomName"]?.ToString();
+                var bride = row["BrideName"]?.ToString();
+                var desc = row["Description"]?.ToString();
+
+                // ===============================================
+                // START: NEW CODE TO GET DATE AND CITY
+                // ===============================================
+                var city = row["CityName"]?.ToString();
+                var weddingDateStr = "";
+                if (row.Table.Columns.Contains("WeddingDate") && row["WeddingDate"] != DBNull.Value)
+                {
+                    if (DateTime.TryParse(row["WeddingDate"].ToString(), out DateTime date))
+                    {
+                        weddingDateStr = date.ToString("dd MMM, yyyy"); // Formats date like "07 Oct, 2025"
+                    }
+                }
+                // ===============================================
+                // END: NEW CODE
+                // ===============================================
+
+                <div class="story-card hide-story" data-mediatype="@mediaType" @(mediaType == "1" ? Html.Raw($"data-video-src=\"{Url.Content("~/Content/Gopal/SuccessStory/" + media)}\"") : null)>
+                    <div class="media-container">
+                        @if (mediaType == "0")
+                        {
+                            <img src="@Url.Content("~/Content/Gopal/SuccessStory/" + media)" alt="@groom & @bride" class="story-image" />
+                        }
+                        else if (mediaType == "1")
+                        {
+                            <video class="story-image" preload="metadata" muted loop playsinline>
+                                <source src="@Url.Content("~/Content/Gopal/SuccessStory/" + media)" type="video/mp4" />
+                            </video>
+                            <div class="play-icon"><i class="fas fa-play-circle"></i></div>
+                        }
+                    </div>
+                    <div class="card-content">
+                        <div class="story-title">@groom & @bride <i class="fas fa-heart"></i></div>
+
+                        <div class="story-meta">
+                            @if (!string.IsNullOrEmpty(weddingDateStr))
+                            {
+                                <span class="meta-item">
+                                    <i class="fas fa-calendar-alt"></i> @weddingDateStr
+                                </span>
+                            }
+                            @if (!string.IsNullOrEmpty(city))
+                            {
+                                <span class="meta-item">
+                                    <i class="fas fa-map-marker-alt"></i> @city
+                                </span>
+                            }
+                        </div>
+                        <div class="story-description">@desc</div>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <p>No stories found.</p>
+        }
+    </div>
+
+    <div class="load-more-container">
+        <button id="loadMoreBtn" class="load-more-btn">Load More Stories <i class="fas fa-chevron-down"></i></button>
+    </div>
+</div>
+
+<div id="storyLightbox" class="lightbox-overlay" style="display: none;">
+    <span class="lightbox-close">&times;</span>
+    <div class="lightbox-content"></div>
+</div>
+
+<input type="hidden" id="storyMsg" value="@TempData["Msg"]" />
+<input type="hidden" id="storyType" value="@TempData["MsgType"]" />
+
+<div id="storyModalContainer"></div>
+<div id="myStoryDiv"></div>
+<div id="editStoryModalContainer"></div>
+
+<script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="~/Content/Cdn's/SweetAlert/sweetalert2.all.min.js"></script>
+<script src="~/Content/Gopal/Gopal.js"></script>
+
+<script>
+    $(document).ready(function () {
+
+        //==================================================
+        // SECTION 1: TAB SWITCHING LOGIC
+        //==================================================
+        $("#myStoryBtn").on('click', function () {
+            $('#storiesGrid, .load-more-container').hide();
+            $("#myStoryDiv").load('@Url.Action("MyStoryPartial", "User")', function () {
+                $(this).show();
+            });
+            $('.filter-buttons .button').removeClass('active');
+            $(this).addClass('active');
+        });
+
+        $(".filter-buttons .button").not("#myStoryBtn, .add-story").on('click', function () {
+            $('#myStoryDiv').hide();
+            $('#storiesGrid, .load-more-container').show();
+            $('.filter-buttons .button').removeClass('active');
+            $(this).addClass('active');
+        });
+
+        //==================================================
+        // SECTION 2: LIGHTBOX LOGIC
+        //==================================================
+        const lightbox = $('#storyLightbox');
+        const lightboxContent = $('.lightbox-content');
+        $('.stories-grid, #myStoryDiv').on('click', '.story-card, .my-story-media', function () {
+            const container = $(this);
+            let mediaElement;
+            let videoSrc, imgSrc;
+            if (container.hasClass('my-story-media')) {
+                const video = container.find('video');
+                if (video.length > 0) {
+                    videoSrc = video.find('source').attr('src');
+                } else {
+                    imgSrc = container.find('img').attr('src');
+                }
+            } else {
+                videoSrc = container.data('video-src');
+                imgSrc = container.find('.story-image').attr('src');
+            }
+            if (videoSrc) {
+                mediaElement = $('<video>', { src: videoSrc, controls: true, autoplay: true, style: 'max-width: 90%; max-height: 80vh;' });
+            } else if (imgSrc) {
+                mediaElement = $('<img>', { src: imgSrc, style: 'max-width: 90%; max-height: 80vh;' });
+            }
+            if (mediaElement) {
+                lightboxContent.html(mediaElement);
+                lightbox.fadeIn(300);
+            }
+        });
+        $('.lightbox-close, .lightbox-overlay').on('click', function (e) {
+            if ($(e.target).is('.lightbox-content, .lightbox-content *')) return;
+            lightbox.fadeOut(300, function () {
+                const video = lightboxContent.find('video');
+                if (video.length) video[0].pause();
+                lightboxContent.empty();
+            });
+        });
+
+        //==================================================
+        // SECTION 3: EDIT BUTTON LOGIC
+        //==================================================
+        $(document).on('click', '.edit-btn', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            var storyId = $(this).data('storyid');
+            $.ajax({
+                url: '@Url.Action("_EditStoryPartial", "User")',
+                type: 'GET',
+                data: { storyId: storyId },
+                success: function (result) {
+                    $('#editStoryModalContainer').html(result);
+                    $('#editStoryModal').modal({ backdrop: 'static', keyboard: false });
+                    $('#editStoryModal').modal('show');
+                    $('body').addClass('modal-open').css('overflow', 'hidden');
+
+                    // MODIFIED: Initialize flatpickr for the date input inside the newly loaded modal.
+                    // NOTE: Please ensure the date input field in your '_EditStoryPartial.cshtml'
+                    // has the id="editWeddingDate". If it has a different ID, change it here.
+                    flatpickr("#editWeddingDate", {
+                        dateFormat: "d-m-Y",
+                        maxDate: "today"
+                    });
+                },
+                error: function () {
+                    alert('Story load karne me error aaya.');
+                }
+            });
+        });
+        $(document).on('hidden.bs.modal', '#editStoryModal', function () {
+            $('#editStoryModalContainer').html('');
+            $('body').removeClass('modal-open').css('overflow', '');
+        });
+
+        //==================================================
+        // SECTION 4: SWEETALERT TOAST NOTIFICATION LOGIC
+        //==================================================
+        const msg = $("#storyMsg").val();
+        if (msg) {
+            const type = $("#storyType").val();
+            let title = msg;
+            let toastIcon = type || 'info';
+            let bgColor = '#fff0f5';
+            let messageText = msg;
+
+            if (msg.includes("Story submitted successfully!")) {
+                title = "💖 Your Love Story Shines Bright!";
+                toastIcon = "success";
+                bgColor = 'linear-gradient(135deg, #ffb6c1, #ffe4e1)';
+                messageText = "Story submitted successfully!";
+            } else if (msg.includes("already submitted") || msg.includes("already submitted a success story")) {
+                title = "💞 Only One Heart, One Story!";
+                toastIcon = "warning";
+                bgColor = 'linear-gradient(135deg, #fff8dc, #fff0d9)';
+                messageText = "You’ve already shared your beautiful story ❤️";
+            } else if (msg.startsWith("Error:")) {
+                title = "💔 Something Went Wrong!";
+                toastIcon = "error";
+                bgColor = 'linear-gradient(135deg, #ffe4e1, #ffcccc)';
+                messageText = msg;
+            }
+
+            Swal.fire({
+                toast: true,
+                position: 'top-end',
+                icon: toastIcon,
+                title: title,
+                text: messageText,
+                showConfirmButton: false,
+                timer: 5000,
+                timerProgressBar: true,
+                background: '#ffb6c1', // solid color
+                customClass: {
+                    popup: 'swal2-toast-custom',
+                    title: 'text-sm font-semibold'
+                },
+                didOpen: (toast) => {
+                    toast.style.borderRadius = '16px';
+                    toast.style.boxShadow = '0 3px 10px rgba(0,0,0,0.2)';
+                    toast.style.color = '#4a2c2a';
+                    toast.style.fontFamily = "'Poppins', sans-serif";
+                    toast.style.fontSize = '15px';
+                    toast.style.padding = '12px 18px';
+                    toast.addEventListener('mouseenter', Swal.stopTimer);
+                    toast.addEventListener('mouseleave', Swal.resumeTimer);
+                }
+            });
+
+        }
+
+        const style = document.createElement('style');
+        style.innerHTML = `
+        @@keyframes fadeInUp {
+          from { opacity: 0; transform: translateY(10px); }
+          to { opacity: 1; transform: translateY(0); }
+        }`;
+        document.head.appendChild(style);
+
+    }); // <-- End of $(document).ready()
+</script>

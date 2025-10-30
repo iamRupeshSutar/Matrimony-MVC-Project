@@ -1,0 +1,561 @@
+﻿@model GSTLibrary.User
+
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Religion & Astrology</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+
+    <style>
+        :root {
+            --primary-color: #6366F1;
+            --completed-color: #22C55E;
+            --background-color: #F3F4F6;
+            --error-color: #EF4444;
+            --brand-pink: rgb(190, 24, 93);
+            --border-color: #e8dee0;
+            --secondary: #e1b555;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--background-color);
+        }
+
+        .form-wrapper {
+            box-shadow: 0 20px 50px -15px rgba(0, 0, 0, 0.2);
+        }
+
+        .input-field {
+            transition: all 0.3s ease;
+            background-color: #F9FAFB;
+        }
+
+            .input-field:focus, .input-field:focus-within {
+                box-shadow: 0 0 0 3px rgba(190, 24, 93, 0.3);
+                background-color: #fff;
+                border-color: var(--brand-pink);
+            }
+
+        .input-error {
+            border-color: var(--error-color) !important;
+        }
+
+        .input-completed {
+            border-color: var(--completed-color) !important;
+        }
+
+        .error-message {
+            color: var(--error-color);
+            font-size: 0.8rem;
+            height: 1rem;
+            margin-top: 0.25rem;
+        }
+
+        /* Stepper Styling */
+        .stepper-item .stepper-circle {
+            background-color: #fff;
+            border-color: #d1d5db;
+            color: #6b7280;
+            transition: all 0.4s ease;
+        }
+
+        .stepper-item .stepper-label {
+            color: #6b7280;
+            transition: all 0.4s ease;
+        }
+
+        .stepper-item.completed .stepper-circle,
+        .stepper-item.active .stepper-circle {
+            background-color: var(--brand-pink);
+            border-color: var(--brand-pink);
+            color: white;
+        }
+
+        .stepper-item.active .stepper-circle {
+            transform: scale(1.1);
+            box-shadow: 0 4px 12px rgba(190, 24, 93, 0.3);
+        }
+
+        .stepper-item.active .stepper-label {
+            color: var(--brand-pink);
+            font-weight: 600;
+        }
+
+        .connector-line.completed {
+            background-color: var(--brand-pink);
+        }
+
+        /* --- Custom Scrollbar --- */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #d1d5db;
+            border-radius: 6px;
+        }
+
+            .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+                background: #9ca3af;
+            }
+
+        /* --- Modern Custom Dropdown Styles --- */
+        .custom-select-container {
+            position: relative;
+        }
+
+        .custom-select-value {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 9px 12px;
+            background-color: #fafafa;
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            height: 44px;
+        }
+
+        .custom-select-container.open .custom-select-value {
+            border-color: var(--brand-pink);
+            box-shadow: 0 0 0 3px rgba(190, 24, 93, 0.3);
+        }
+
+        .custom-select-value.input-error {
+            border-color: var(--error-color) !important;
+        }
+
+        .custom-select-value.input-completed {
+            border-color: var(--completed-color) !important;
+        }
+
+        .custom-select-value::after {
+            content: '\f078';
+            font-family: 'Font Awesome 5 Free';
+            font-weight: 900;
+            color: #999;
+            transition: transform 0.3s ease;
+        }
+
+        .custom-select-container.open .custom-select-value::after {
+            transform: rotate(180deg);
+        }
+
+        .custom-select-options {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: #fff;
+            border: 1px solid #e8dee0;
+            border-radius: 8px;
+            margin-top: 6px;
+            max-height: 220px;
+            overflow-y: auto;
+            z-index: 100;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+            padding-top: 50px;
+        }
+
+        .custom-select-container.open .custom-select-options {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .custom-select-search-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 8px;
+            background-color: #fff;
+            border-bottom: 1px solid #e8dee0;
+            z-index: 101;
+        }
+
+        .custom-select-search {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #e8dee0;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+
+        .custom-select-options ul {
+            list-style: none;
+            padding: 5px;
+            margin: 0;
+        }
+
+        .custom-select-options li {
+            padding: 10px 12px;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: background-color 0.2s ease;
+        }
+
+            .custom-select-options li:hover {
+                background-color: #fce7f3;
+            }
+
+            .custom-select-options li.selected {
+                background-color: var(--brand-pink);
+                color: white;
+                font-weight: 500;
+            }
+    </style>
+</head>
+<body class="p-4 flex items-center justify-center min-h-screen">
+    <div class="w-full max-w-5xl mx-auto">
+        <div class="text-center mb-6 animate__animated animate__fadeInDown">
+            <h1 class="text-3xl md:text-4xl font-bold text-gray-800">Profile Setup</h1>
+        </div>
+
+        <div class="bg-white rounded-xl overflow-hidden form-wrapper animate__animated animate__fadeInUp flex flex-col h-[90vh] max-h-[800px]">
+            <div class="p-6 border-b border-gray-200 shrink-0">
+                <div class="flex items-center">
+                    @{ var step = ViewBag.Step ?? 3; }
+                    <div class="stepper-item flex-1 text-center completed"><div class="stepper-circle w-10 h-10 mx-auto border-2 rounded-full flex items-center justify-center"><i class="fas fa-check"></i></div><p class="stepper-label mt-2 text-sm">Personal Details</p></div>
+                    <div class="flex-1 h-1 connector-line completed"></div>
+                    <div class="stepper-item flex-1 text-center completed"><div class="stepper-circle w-10 h-10 mx-auto border-2 rounded-full flex items-center justify-center"><i class="fas fa-check"></i></div><p class="stepper-label mt-2 text-sm">Family & Lifestyle</p></div>
+                    <div class="flex-1 h-1 connector-line completed"></div>
+                    <div class="stepper-item flex-1 text-center active"><div class="stepper-circle w-10 h-10 mx-auto border-2 rounded-full flex items-center justify-center"><i class="fas fa-praying-hands"></i></div><p class="stepper-label mt-2 text-sm">Religion & Astrology</p></div>
+                    <div class="flex-1 h-1 connector-line bg-gray-200"></div>
+                    <div class="stepper-item flex-1 text-center"><div class="stepper-circle w-10 h-10 mx-auto border-2 rounded-full flex items-center justify-center text-gray-500"><i class="fas fa-heart"></i></div><p class="stepper-label mt-2 text-sm text-gray-500">Partner Preferences</p></div>
+                    <div class="flex-1 h-1 connector-line bg-gray-200"></div>
+                    <div class="stepper-item flex-1 text-center"><div class="stepper-circle w-10 h-10 mx-auto border-2 rounded-full flex items-center justify-center text-gray-500"><i class="fas fa-briefcase"></i></div><p class="stepper-label mt-2 text-sm text-gray-500">Contact & Career</p></div>
+                </div>
+            </div>
+            <div class="grow overflow-y-auto custom-scrollbar">
+                @using (Html.BeginForm("Religion", "User", FormMethod.Post, new { id = "religionForm", @class = "p-6 md:p-8", novalidate = "novalidate" }))
+                {
+                    @Html.AntiForgeryToken()
+                    @Html.ValidationSummary(true, "", new { @class = "text-danger hidden" })
+
+                    <div class="text-left mb-6 bg-blue-50 border border-blue-200 p-3 rounded-lg">
+                        <p class="text-sm text-blue-800"><i class="fas fa-info-circle mr-2"></i>Please fill in your religion & astrology details. Fields with a red <span class="text-red-500 font-semibold">*</span> are mandatory.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
+                        <div>
+                            <label for="personalreligion" class="block text-sm font-medium text-gray-700 mb-1">Religion<span class="text-red-500 ml-1">*</span></label>
+                            <select id="personalreligion" name="PersonalReligion" class="form-control"></select>
+                            <p id="personalreligionError" class="error-message"></p>
+                        </div>
+                        <div>
+                            <label for="personalcast" class="block text-sm font-medium text-gray-700 mb-1">Caste</label>
+                            <select id="personalcast" name="PersonalCast" class="form-control"></select>
+                            <p id="personalcastError" class="error-message"></p>
+                        </div>
+                        <div id="manglik-group">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Manglik<span class="text-red-500 ml-1">*</span></label>
+                            <div class="flex space-x-6 items-center mt-2 h-9">
+                                <label class="inline-flex items-center"><input type="radio" name="MangikId" value="1" class="h-4 w-4 text-pink-600 focus:ring-pink-500"><span class="ml-2 text-gray-700">Yes</span></label>
+                                <label class="inline-flex items-center"><input type="radio" name="MangikId" value="2" class="h-4 w-4 text-pink-600 focus:ring-pink-500"><span class="ml-2 text-gray-700">No</span></label>
+                            </div>
+                            <p id="MangikIdError" class="error-message"></p>
+                        </div>
+                        <div>
+                            <label for="personalgotra" class="block text-sm font-medium text-gray-700 mb-1">Gotra</label>
+                            <select id="personalgotra" name="PersonalGotra" class="form-control"></select>
+                            <p id="personalgotraError" class="error-message"></p>
+                        </div>
+                        <div>
+                            <label for="religioncountry" class="block text-sm font-medium text-gray-700 mb-1">Country of Birth<span class="text-red-500 ml-1">*</span></label>
+                            <select id="religioncountry" name="ReligionCountry" class="form-control"></select>
+                            <p id="religioncountryError" class="error-message"></p>
+                        </div>
+                        <div>
+                            <label for="religionstate" class="block text-sm font-medium text-gray-700 mb-1">State of Birth<span class="text-red-500 ml-1">*</span></label>
+                            <select id="religionstate" name="ReligionState" class="form-control"></select>
+                            <p id="religionstateError" class="error-message"></p>
+                        </div>
+                        <div>
+                            <label for="religioncity" class="block text-sm font-medium text-gray-700 mb-1">City of Birth<span class="text-red-500 ml-1">*</span></label>
+                            <select id="religioncity" name="ReligionCity" class="form-control"></select>
+                            <p id="religioncityError" class="error-message"></p>
+                        </div>
+                        <div>
+                            <label for="TimeOfBirth" class="block text-sm font-medium text-gray-700 mb-1">Time of Birth<span class="text-red-500 ml-1">*</span></label>
+                            <div class="flex items-center space-x-2">
+                                <div class="flex-1">
+                                    <select id="birthHour" class="input-field w-full"></select>
+                                </div>
+                                <div class="flex-1">
+                                    <select id="birthMinute" class="input-field w-full"></select>
+                                </div>
+                                <div class="flex-1">
+                                    <select id="birthPeriod" class="input-field w-full"></select>
+                                </div>
+                            </div>
+                            @Html.HiddenFor(m => m.TimeOfBirth, new { id = "TimeOfBirth" })
+                            <p id="TimeOfBirthError" class="error-message"></p>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <div class="p-6 bg-gray-50 border-t border-gray-200 shrink-0 flex items-center justify-center space-x-4">
+                <a href="@Url.Action("FamilyLifestyle","User")" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 px-6 rounded-lg shadow-sm transition duration-200 flex items-center">
+                    <i class="fas fa-arrow-left mr-2"></i>Back
+                </a>
+                <button type="button" id="btnContinue" class="bg-pink-700 hover:bg-pink-800 text-white font-semibold py-2 px-8 rounded-lg shadow-md hover:shadow-lg transition duration-200 transform hover:-translate-y-0.5 flex items-center justify-center">
+                    <span>Continue</span><i class="fas fa-arrow-right ml-2"></i>
+                </button>
+                <button type="button" id="btnClear" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 px-6 rounded-lg shadow-sm transition duration-200 flex items-center">
+                    <i class="fas fa-undo mr-2"></i>Clear
+                </button>
+                <a href="@Url.Action("Register", "User")" class="bg-red-100 hover:bg-red-200 text-red-700 font-semibold py-2 px-6 rounded-lg shadow-sm transition duration-200 flex items-center">
+                    <i class="fas fa-times mr-2"></i>Cancel
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    // --- Custom Dropdown UI Logic ---
+    function initializeCustomSelect(selector) {
+        $(selector).each(function () {
+            const $originalSelect = $(this);
+            if ($originalSelect.parent().is('.custom-select-container')) {
+                $originalSelect.parent().find('.custom-select-value, .custom-select-options').remove();
+            } else {
+                $originalSelect.wrap('<div class="custom-select-container"></div>');
+            }
+            $originalSelect.hide();
+            const $container = $originalSelect.parent();
+            $container.append('<div class="custom-select-value"></div>');
+            $container.append(`<div class="custom-select-options"><div class="custom-select-search-container"><input type="text" class="custom-select-search" placeholder="Search..."></div><ul></ul></div>`);
+            const $valueDisplay = $container.find('.custom-select-value');
+            const $optionsList = $container.find('.custom-select-options ul');
+            const $searchInput = $container.find('.custom-select-search');
+
+            function updateOptions() {
+                $optionsList.empty();
+                $originalSelect.find('option').each(function () {
+                    const $option = $(this);
+                    const $li = $('<li></li>').text($option.text()).attr('data-value', $option.val());
+                    if ($originalSelect.val() === $option.val()) {
+                        $li.addClass('selected');
+                        $valueDisplay.text($option.text());
+                    }
+                    $optionsList.append($li);
+                });
+            }
+            updateOptions();
+            $originalSelect.on('DOMSubtreeModified', updateOptions); // Rebuilds if options change via AJAX
+
+            $searchInput.on('keyup', function () {
+                const filter = $(this).val().toUpperCase();
+                $optionsList.find('li').each(function () {
+                    $(this).toggle($(this).text().toUpperCase().indexOf(filter) > -1);
+                });
+            });
+            $searchInput.on('click', e => e.stopPropagation());
+            $valueDisplay.on('click', function (e) {
+                e.stopPropagation();
+                $('.custom-select-container').not($container).removeClass('open');
+                $container.toggleClass('open');
+                if ($container.hasClass('open')) $searchInput.val('').trigger('keyup').focus();
+            });
+            $optionsList.on('click', 'li', function () {
+                const $li = $(this);
+                $originalSelect.val($li.data('value')).trigger('change');
+                $container.removeClass('open');
+            });
+             // Sync UI with original select's programmatic changes
+            $originalSelect.on('change', function() {
+                updateOptions();
+                 if ($originalSelect.val()) {
+                     $container.addClass('selected').removeClass('error');
+                     $container.siblings('.error-message').text('');
+                 } else {
+                     $container.removeClass('selected');
+                 }
+            });
+        });
+    }
+
+    $(document).on('click', () => $('.custom-select-container').removeClass('open'));
+
+    $(function () {
+        // --- Setup & Configuration ---
+        toastr.options = { "closeButton": true, "progressBar": true, "positionClass": "toast-top-right", };
+        const fields = {
+            personalreligion: $('#personalreligion'), personalcast: $('#personalcast'), MangikId: $("input[name='MangikId']"),
+            personalgota: $('#personalgotra'), religioncountry: $('#religioncountry'), religionstate: $('#religionstate'),
+            religioncity: $('#religioncity'), timeofbirth: $('#TimeOfBirth'), birthHour: $('#birthHour'),
+            birthMinute: $('#birthMinute'), birthPeriod: $('#birthPeriod')
+        };
+
+        // --- Validation Helpers ---
+        const showError = (field, message) => {
+            const fieldId = field.is(':radio') ? field.attr('name') : field.attr('id');
+            const errorElement = $('#' + fieldId + 'Error');
+            if (field.is('select')) {
+                field.parent().addClass('error').removeClass('selected');
+            } else if (field.is(':radio')) {
+                 field.closest('#manglik-group').find('label').addClass('text-red-500');
+            } else {
+                field.addClass('input-error').removeClass('input-completed');
+            }
+            errorElement.text(message);
+        };
+
+        const clearError = (field) => {
+            const fieldId = field.is(':radio') ? field.attr('name') : field.attr('id');
+            const errorElement = $('#' + fieldId + 'Error');
+            if (field.is('select')) {
+                const container = field.parent();
+                container.removeClass('error');
+                if (field.val()) container.addClass('selected');
+            } else if (field.is(':radio')) {
+                field.closest('#manglik-group').find('label').removeClass('text-red-500');
+            } else {
+                field.removeClass('input-error');
+                if (field.val()) field.addClass('input-completed');
+            }
+            errorElement.text('');
+        };
+
+        const clearAllErrors = () => Object.values(fields).forEach(clearError);
+
+        // --- Data Loading & Dependencies ---
+        function fillDrop(selector, data, valueField, textField) {
+            const $dropdown = $(selector).empty().append($('<option/>', { value: '', text: `-- Select --` }));
+            $.each(data, (i, item) => $dropdown.append($('<option/>', { value: item[valueField], text: item[textField] })));
+            initializeCustomSelect(selector);
+        }
+
+        $.getJSON('@Url.Action("GetReligion", "User")', data => fillDrop('#personalreligion', data, 'Value', 'Text'));
+        $.getJSON('@Url.Action("GetGotra", "User")', data => fillDrop('#personalgotra', data, 'Value', 'Text'));
+        $.getJSON('@Url.Action("GetCountry", "User")', data => fillDrop('#religioncountry', data, 'Value', 'Text'));
+        initializeCustomSelect('#personalcast, #religionstate, #religioncity');
+
+        $('#personalreligion').change(function () {
+            var religionId = $(this).val();
+            fillDrop('#personalcast', [], 'Value', 'Text');
+            if (religionId) $.getJSON('@Url.Action("GetCast", "User")', { religionId: religionId }, data => fillDrop('#personalcast', data, 'Value', 'Text'));
+        });
+
+        $('#religioncountry').change(function () {
+            var countryId = $(this).val();
+            fillDrop('#religionstate', [], 'Value', 'Text');
+            fillDrop('#religioncity', [], 'Value', 'Text');
+            if (countryId) $.getJSON('@Url.Action("GetState", "User")', { countryId: countryId }, data => fillDrop('#religionstate', data, 'Value', 'Text'));
+        });
+
+        $('#religionstate').change(function () {
+            var stateId = $(this).val();
+            fillDrop('#religioncity', [], 'Value', 'Text');
+            if (stateId) $.getJSON('@Url.Action("GetCity", "User")', { stateId: stateId }, data => fillDrop('#religioncity', data, 'Value', 'Text'));
+        });
+
+        // --- Time of Birth Dropdown Logic ---
+        for (let i = 1; i <= 12; i++) { fields.birthHour.append($('<option>', { value: i, text: i.toString().padStart(2, '0') })); }
+        for (let i = 0; i < 60; i++) { fields.birthMinute.append($('<option>', { value: i, text: i.toString().padStart(2, '0') })); }
+        fields.birthPeriod.append($('<option>', { value: 'AM', text: 'AM' })).append($('<option>', { value: 'PM', text: 'PM' }));
+        initializeCustomSelect('#birthHour, #birthMinute, #birthPeriod');
+
+        function updateHiddenTime() {
+            const hour = parseInt(fields.birthHour.val(), 10);
+            const minute = fields.birthMinute.val();
+            const period = fields.birthPeriod.val();
+            if (!hour || !minute || !period) {
+                fields.timeofbirth.val('');
+                return;
+            }
+            let hour24 = hour;
+            if (period === 'PM' && hour < 12) hour24 += 12;
+            if (period === 'AM' && hour === 12) hour24 = 0; // Midnight case
+            fields.timeofbirth.val(`${hour24.toString().padStart(2, '0')}:${minute}`);
+             clearError(fields.timeofbirth); // Clear error on change
+        }
+
+        $('#birthHour, #birthMinute, #birthPeriod').change(updateHiddenTime);
+
+
+        // --- Validation Logic ---
+        function validateForm() {
+            clearAllErrors();
+            let isValid = true;
+            const rules = [
+                { field: fields.personalreligion, check: val => !val, msg: 'Please select your religion.' },
+                { field: fields.MangikId, check: () => $("input[name='MangikId']:checked").length === 0, msg: 'Please select a manglik option.' },
+                { field: fields.religioncountry, check: val => !val, msg: 'Please select your country of birth.' },
+                { field: fields.religionstate, check: val => !val, msg: 'Please select your state of birth.' },
+                { field: fields.religioncity, check: val => !val, msg: 'Please select your city of birth.' },
+                { field: fields.timeofbirth, check: val => !val, msg: 'Please select a valid time of birth.' }
+            ];
+
+            for (const rule of rules) {
+                const value = rule.field.is(':radio') ? null : (rule.field.val() || '').trim();
+                if (rule.check(value)) {
+                    showError(rule.field, rule.msg);
+                    if(isValid) { // Only scroll to the first error
+                         const elementToFocus = rule.field.is(':radio') ? rule.field.first().closest('div') : (rule.field.is('select') ? rule.field.parent() : rule.field);
+                         elementToFocus[0]?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                    isValid = false;
+                }
+            }
+            return isValid;
+        }
+
+        // --- Submit & Clear Button Handlers ---
+        $('#btnClear').on('click', function () {
+            $('#religionForm')[0].reset();
+            $('select').val('').trigger('change');
+            clearAllErrors();
+            toastr.info('Form has been cleared!');
+        });
+
+        $('#btnContinue').on('click', function () {
+            if (validateForm()) {
+                $.ajax({
+                    url: '@Url.Action("Religion", "User")',
+                    type: 'POST',
+                    data: $('#religionForm').serialize(),
+                    success: function (response) {
+                        if (response.success) {
+                            toastr.success('Details Saved! Moving to the next step.');
+                            setTimeout(() => { window.location.href = '@Url.Action("PartnerPrefernces", "User")'; }, 5000);
+                        } else {
+                            toastr.error(response.message || 'An unknown error occurred.');
+                        }
+                    },
+                    error: () => toastr.error('Could not connect to the server.', 'Server Error')
+                });
+            }
+        });
+    });
+    </script>
+</body>
+</html>

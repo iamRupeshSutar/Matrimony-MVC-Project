@@ -1,0 +1,696 @@
+﻿@model GSTLibrary.User
+
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Career & Contact - Profile Setup</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.10.377/pdf.min.js"></script>
+
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+    <script>
+        // Required configuration for PDF.js
+        pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.10.377/pdf.worker.min.js`;
+    </script>
+
+    <script src="@Url.Content("~/Scripts/Prasad/Register.js")"></script>
+    <script src="@Url.Content("~/Scripts/Prasad/stepper.js")"></script>
+    <script src="@Url.Content("~/Scripts/finalsubmit.js")"></script>
+    <script src="@Url.Content("~/Scripts/check.js")"></script>
+
+    <style>
+        :root {
+            --primary-color: #4F46E5;
+            --completed-color: #22C55E;
+            --background-color: #F9FAFB;
+            --error-color: #EF4444;
+            --brand-pink: rgb(190, 24, 93);
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--background-color);
+        }
+
+        .form-wrapper {
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        .input-field {
+            transition: all 0.3s ease;
+            background-color: #F9FAFB;
+        }
+
+            .input-field:focus {
+                box-shadow: 0 0 0 3px rgba(190, 24, 93, 0.3);
+                background-color: #fff;
+                border-color: var(--brand-pink);
+            }
+
+        .stepper-item .stepper-circle {
+            background-color: #fff;
+            border-color: #d1d5db;
+            color: #6b7280;
+            transition: all 0.3s ease;
+        }
+
+        .stepper-item.completed .stepper-circle, .stepper-item.active .stepper-circle {
+            background-color: var(--brand-pink);
+            border-color: var(--brand-pink);
+            color: white;
+        }
+
+        .stepper-item.active .stepper-circle {
+            transform: scale(1.1);
+            box-shadow: 0 4px 12px rgba(190, 24, 93, 0.3);
+        }
+
+        .stepper-item .stepper-label {
+            color: #6b7280;
+            transition: all 0.3s ease;
+        }
+
+        .stepper-item.completed .stepper-label {
+            color: #1f2937;
+            font-weight: 500;
+        }
+
+        .stepper-item.active .stepper-label {
+            color: var(--brand-pink);
+            font-weight: 600;
+        }
+
+        .connector-line {
+            background-color: #D1D5DB;
+            transition: background-color 0.4s ease;
+        }
+
+            .connector-line.completed {
+                background-color: var(--brand-pink);
+            }
+
+        .input-error, .file-upload-box.input-error {
+            border-color: var(--error-color) !important;
+        }
+
+        .input-completed, .file-upload-box.input-completed {
+            border-color: var(--completed-color) !important;
+        }
+
+        .file-upload-box.input-completed {
+            border-style: solid;
+        }
+
+        .error-message {
+            width: 100%;
+            margin-top: 0.25rem;
+            font-size: .875em;
+            color: var(--error-color);
+            height: 1rem;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #d1d5db;
+            border-radius: 6px;
+        }
+
+            .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+                background: #9ca3af;
+            }
+        /* STYLES FOR SELECT2 TO MATCH YOUR DESIGN */
+        .select2-container--default .select2-selection--single {
+            background-color: #F9FAFB;
+            border: 1px solid #D1D5DB;
+            border-radius: 0.5rem;
+            height: calc(2.5rem + 2px);
+            transition: all 0.3s ease;
+        }
+
+            .select2-container--default .select2-selection--single .select2-selection__rendered {
+                color: #444;
+                line-height: calc(2.5rem);
+                padding-left: 1rem;
+                padding-right: 2.5rem;
+            }
+
+            .select2-container--default .select2-selection--single .select2-selection__placeholder {
+                color: #9CA3AF;
+            }
+
+            .select2-container--default .select2-selection--single .select2-selection__arrow {
+                height: calc(2.5rem);
+                right: 0.75rem;
+            }
+
+        .select2-container--default.select2-container--open .select2-selection--single {
+            box-shadow: 0 0 0 3px rgba(190, 24, 93, 0.3);
+            border-color: var(--brand-pink);
+            background-color: #fff;
+        }
+
+        .select2-dropdown {
+            border: 1px solid #D1D5DB;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
+        }
+
+        .select2-container--default .select2-search--dropdown .select2-search__field {
+            border: 1px solid #D1D5DB;
+            border-radius: 0.375rem;
+            padding: 0.5rem 0.75rem;
+        }
+
+            .select2-container--default .select2-search--dropdown .select2-search__field:focus {
+                outline: none;
+                border-color: var(--brand-pink);
+            }
+
+        .select2-container--default .select2-results__option--highlighted.select2-results__option--selectable {
+            background-color: var(--brand-pink);
+            color: white;
+        }
+
+        .select2-container .select2-selection--single.input-error {
+            border-color: var(--error-color) !important;
+        }
+
+        .select2-container .select2-selection--single.input-completed {
+            border-color: var(--completed-color) !important;
+        }
+    </style>
+</head>
+<body class="p-4 flex items-center justify-center min-h-screen">
+
+    <div class="w-full max-w-5xl mx-auto">
+        <div class="text-center mb-6 animate__animated animate__fadeInDown">
+            <h1 class="text-3xl md:text-4xl font-bold text-gray-800">Profile Setup</h1>
+        </div>
+
+        <div class="bg-white rounded-xl overflow-hidden form-wrapper animate__animated animate__fadeInUp flex flex-col h-[90vh] max-h-[850px]">
+            <div class="p-6 border-b border-gray-200 shrink-0">
+                <div class="flex items-center">
+                    <div class="stepper-item flex-1 text-center completed"><div class="stepper-circle w-10 h-10 mx-auto border-2 rounded-full flex items-center justify-center"><i class="fas fa-check"></i></div><p class="stepper-label mt-2 text-sm">Personal Details</p></div>
+                    <div class="flex-1 h-1 connector-line completed"></div>
+                    <div class="stepper-item flex-1 text-center completed"><div class="stepper-circle w-10 h-10 mx-auto border-2 rounded-full flex items-center justify-center"><i class="fas fa-check"></i></div><p class="stepper-label mt-2 text-sm">Family & Lifestyle</p></div>
+                    <div class="flex-1 h-1 connector-line completed"></div>
+                    <div class="stepper-item flex-1 text-center completed"><div class="stepper-circle w-10 h-10 mx-auto border-2 rounded-full flex items-center justify-center"><i class="fas fa-check"></i></div><p class="stepper-label mt-2 text-sm">Religion & Astrology</p></div>
+                    <div class="flex-1 h-1 connector-line completed"></div>
+                    <div class="stepper-item flex-1 text-center completed"><div class="stepper-circle w-10 h-10 mx-auto border-2 rounded-full flex items-center justify-center"><i class="fas fa-check"></i></div><p class="stepper-label mt-2 text-sm">Partner Preferences</p></div>
+                    <div class="flex-1 h-1 connector-line completed"></div>
+                    <div class="stepper-item flex-1 text-center active"><div class="stepper-circle w-10 h-10 mx-auto border-2 rounded-full flex items-center justify-center"><i class="fas fa-briefcase"></i></div><p class="stepper-label mt-2 text-sm">Contact & Career</p></div>
+                </div>
+            </div>
+
+            <div class="grow overflow-y-auto custom-scrollbar">
+                @using (Html.BeginForm("Carrier", "User", FormMethod.Post, new { id = "careerForm", enctype = "multipart/form-data", novalidate = "novalidate" }))
+                {
+                    @Html.AntiForgeryToken()
+                    @Html.ValidationSummary(true, "", new { @class = "hidden" })
+
+                    <div class="p-6 md:p-8">
+                        <div class="text-left mb-6 bg-blue-50 border border-blue-200 p-3 rounded-lg">
+                            <p class="text-sm text-blue-800"><i class="fas fa-info-circle mr-2"></i>Please fill in your career details. Fields marked with a red <span class="text-red-500 font-semibold">*</span> are mandatory.</p>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
+
+                            <div>
+                                <label for="carriereducation" class="block text-sm font-medium text-gray-700 mb-1">Highest Education<span class="text-red-500 ml-1">*</span></label>
+                                <div class="relative">
+                                    <select id="carriereducation" name="CarrierEducation" class="input-field w-full">
+                                        <option></option>
+                                        <option value="1">Bachelors</option>
+                                        <option value="2">Masters</option>
+                                        <option value="3">Doctorate</option>
+                                    </select>
+                                    <i class="fas fa-graduation-cap absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"></i>
+                                </div>
+                                <p id="carriereducationError" class="error-message"></p>
+                            </div>
+
+                            <div>
+                                <label for="carriercourse" class="block text-sm font-medium text-gray-700 mb-1">Course</label>
+                                <div class="relative">
+                                    <select id="carriercourse" name="CarrierCourseName" class="input-field w-full">
+                                        <option></option>
+                                        <option value="1">B.Tech</option>
+                                        <option value="2">MBA</option>
+                                    </select>
+                                    <i class="fas fa-book-open absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"></i>
+                                </div>
+                            </div>
+
+                            <div class="md:col-span-2">
+                                <label for="CollegeName" class="block text-sm font-medium text-gray-700 mb-1">College Name</label>
+                                <div class="relative">
+                                    @Html.TextBoxFor(model => model.CollegeName, new { @class = "input-field w-full pl-4 pr-10 py-2.5 rounded-lg border border-gray-300", placeholder = "e.g., Savitribai Phule Pune University", maxlength = 50 })
+                                    <i class="fas fa-university absolute right-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                                </div>
+                                <p id="CollegeNameError" class="error-message"></p>
+                            </div>
+
+                            <div>
+                                <label for="carriersector" class="block text-sm font-medium text-gray-700 mb-1">Working Sector</label>
+                                <div class="relative">
+                                    <select id="carriersector" name="CarrierSector" class="input-field w-full">
+                                        <option></option>
+                                        <option value="1">Private</option>
+                                        <option value="2">Government</option>
+                                    </select>
+                                    <i class="fas fa-industry absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"></i>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="carriersalary" class="block text-sm font-medium text-gray-700 mb-1">Annual Salary</label>
+                                <div class="relative">
+                                    <select id="carriersalary" name="CarrierSalary" class="input-field w-full">
+                                        <option></option>
+                                        <option value="1">Upto 5 Lakh</option>
+                                        <option value="2">5 to 10 Lakh</option>
+                                    </select>
+                                    <i class="fas fa-rupee-sign absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"></i>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="WorkingAs" class="block text-sm font-medium text-gray-700 mb-1">Designation</label>
+                                <div class="relative">
+                                    @Html.TextBoxFor(model => model.WorkingAs, new { @class = "input-field w-full pl-4 pr-10 py-2.5 rounded-lg border border-gray-300", placeholder = "e.g., Software Engineer", maxlength = 30 })
+                                    <i class="fas fa-user-tie absolute right-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                                </div>
+                                <p id="WorkingAsError" class="error-message"></p>
+                            </div>
+
+                            <div>
+                                <label for="CompanyName" class="block text-sm font-medium text-gray-700 mb-1">Company Name</label>
+                                <div class="relative">
+                                    @Html.TextBoxFor(model => model.CompanyName, new { @class = "input-field w-full pl-4 pr-10 py-2.5 rounded-lg border border-gray-300", placeholder = "e.g., Google India", maxlength = 50 })
+                                    <i class="fas fa-building absolute right-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                                </div>
+                                <p id="CompanyNameError" class="error-message"></p>
+                            </div>
+
+                            <div>
+                                <label for="carriercountry" class="block text-sm font-medium text-gray-700 mb-1">Job Country</label>
+                                <div class="relative">
+                                    <select id="carriercountry" name="CarrierCountry" class="input-field w-full">
+                                        <option></option>
+                                        <option value="1">India</option>
+                                    </select>
+                                    <i class="fas fa-globe-asia absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"></i>
+                                </div>
+                                <p id="carriercountryError" class="error-message"></p>
+                            </div>
+
+                            <div>
+                                <label for="carrierstate" class="block text-sm font-medium text-gray-700 mb-1">Job State</label>
+                                <div class="relative">
+                                    <select id="carrierstate" name="CarrierState" class="input-field w-full">
+                                        <option></option>
+                                    </select>
+                                    <i class="fas fa-map-marked-alt absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"></i>
+                                </div>
+                                <p id="carrierstateError" class="error-message"></p>
+                            </div>
+
+                            <div>
+                                <label for="carriercity" class="block text-sm font-medium text-gray-700 mb-1">Job City</label>
+                                <div class="relative">
+                                    <select id="carriercity" name="CarrierCity" class="input-field w-full">
+                                        <option></option>
+                                    </select>
+                                    <i class="fas fa-city absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"></i>
+                                </div>
+                                <p id="carriercityError" class="error-message"></p>
+                            </div>
+
+                            <div>
+                                <label for="documenttype" class="block text-sm font-medium text-gray-700 mb-1">ID Document Type<span class="text-red-500 ml-1">*</span></label>
+                                <div class="relative">
+                                    <select id="documenttype" name="DocumentType" class="input-field w-full">
+                                        <option></option>
+                                        <option value="1">Aadhar Card</option>
+                                        <option value="2">Passport</option>
+                                    </select>
+                                    <i class="fas fa-id-card absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"></i>
+                                </div>
+                                <p id="documenttypeError" class="error-message"></p>
+                            </div>
+
+                            <div class="md:col-span-1">
+                                <label class="block text-sm font-medium text-gray-700">Profile Photo<span class="text-red-500 ml-1">*</span></label>
+                                <input id="PhotoFile" name="PhotoFile" type="file" class="hidden" accept="image/png, image/jpeg, image/gif">
+                                <div id="photoUploadBox" class="file-upload-box mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-md cursor-pointer hover:border-indigo-500">
+                                    <div class="space-y-1 text-center">
+                                        <i class="fas fa-camera mx-auto h-12 w-12 text-gray-400"></i>
+                                        <p class="relative text-sm text-gray-600">
+                                            <span class="font-medium text-indigo-600 hover:text-indigo-500">Click to upload photo</span>
+                                        </p>
+                                        <p class="text-xs text-gray-500">PNG, JPG, GIF up to 20MB.</p>
+                                    </div>
+                                </div>
+                                <div id="photoPreviewBox" class="hidden mt-1 text-center">
+                                    <img id="photoPreview" class="h-28 w-28 rounded-full mx-auto object-cover border-4 border-white shadow-md">
+                                    <label for="PhotoFile" class="mt-2 inline-block text-sm font-medium text-indigo-600 hover:text-indigo-500 cursor-pointer">
+                                        Change Photo
+                                    </label>
+                                </div>
+                                <p id="PhotoFileError" class="error-message"></p>
+                            </div>
+
+                            <div class="md:col-span-1">
+                                <label class="block text-sm font-medium text-gray-700">ID Document<span class="text-red-500 ml-1">*</span></label>
+                                <input id="DocumentFile" name="DocumentFile" type="file" class="hidden" accept=".pdf,.doc,.docx">
+                                <div id="docUploadBox" class="file-upload-box mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-md cursor-pointer hover:border-indigo-500">
+                                    <div class="space-y-1 text-center">
+                                        <i class="fas fa-file-alt mx-auto h-12 w-12 text-gray-400"></i>
+                                        <p class="relative text-sm text-gray-600">
+                                            <span class="font-medium text-indigo-600 hover:text-indigo-500">Click to upload document</span>
+                                        </p>
+                                        <p class="text-xs text-gray-500">PDF, DOC, DOCX up to 50MB.</p>
+                                    </div>
+                                </div>
+                                <div id="docPreviewBox" class="hidden mt-1 flex items-center justify-between w-full bg-gray-100 border border-gray-300 rounded-lg p-2.5">
+                                    <div class="flex items-center min-w-0">
+                                        <i class="fas fa-file-alt text-gray-500 text-xl flex-shrink-0"></i>
+                                        <span id="docPreviewName" class="ml-2 text-sm font-medium text-gray-800 truncate"></span>
+                                    </div>
+                                    <button type="button" id="removeDoc" class="ml-2 text-red-500 hover:text-red-700 flex-shrink-0">
+                                        <i class="fas fa-times-circle text-lg"></i>
+                                    </button>
+                                </div>
+                                <p id="DocumentFileError" class="error-message"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-6 bg-gray-50 border-t border-gray-200 flex-shrink-0 flex items-center justify-center space-x-4">
+                        <a href="@Url.Action("PartnerPrefernces","User")" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 px-6 rounded-lg shadow-sm transition duration-200 flex items-center">
+                            <i class="fas fa-arrow-left mr-2"></i>Back
+                        </a>
+                        <input type="hidden" id="actionType" name="actionType" value="" />
+                        <button type="button" id="btnContinue" class="hidden">
+                            <span>Next</span><i class="fas fa-arrow-right ml-2"></i>
+                        </button>
+                        <button type="button" id="btnSaveAll" class="bg-pink-700 hover:bg-pink-800 text-white font-semibold py-2 px-8 rounded-lg shadow-md hover:shadow-lg transition duration-200 transform hover:-translate-y-0.5 flex items-center justify-center">
+                            <span>Register</span><i class="fas fa-check-circle ml-2"></i>
+                        </button>
+                        <button type="button" id="btnClear" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 px-6 rounded-lg shadow-sm transition duration-200 flex items-center">
+                            <i class="fas fa-undo mr-2"></i>Clear
+                        </button>
+                        <a href="@Url.Action("Register", "User")" class="bg-red-100 hover:bg-red-200 text-red-700 font-semibold py-2 px-6 rounded-lg shadow-sm transition duration-200 flex items-center">
+                            <i class="fas fa-times mr-2"></i>Cancel
+                        </a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <script>
+        $(function () {
+            const form = document.getElementById('careerForm');
+
+            // ✅ CHANGED: Set allowClear to false for all Select2 dropdowns to remove the 'x'
+            $('#carriereducation').select2({ placeholder: "Select Education", allowClear: false });
+            $('#carriercourse').select2({ placeholder: "Select Course", allowClear: false });
+            $('#carriersector').select2({ placeholder: "Select Sector", allowClear: false });
+            $('#carriersalary').select2({ placeholder: "Select Salary", allowClear: false });
+            $('#carriercountry').select2({ placeholder: "Select Country", allowClear: false });
+            $('#carrierstate').select2({ placeholder: "Select State", allowClear: false });
+            $('#carriercity').select2({ placeholder: "Select City", allowClear: false });
+            $('#documenttype').select2({ placeholder: "Select Document Type", allowClear: false });
+
+            $('select.input-field').on('change', function () {
+                $(this).trigger('input');
+            });
+
+            // ✅ ADDED: Prevents numeric input in specified text fields.
+            $('#CollegeName, #WorkingAs, #CompanyName').on('input', function () {
+                const originalValue = $(this).val();
+                const sanitizedValue = originalValue.replace(/[0-9]/g, '');
+                if (originalValue !== sanitizedValue) {
+                    $(this).val(sanitizedValue);
+                }
+            });
+
+
+            // --- VALIDATION HELPERS ---
+            const showError = (field, message) => {
+                const errorLabel = $('#' + field.attr('id') + 'Error');
+                let visualElement = field.is(':file') ? field.siblings('.file-upload-box') : (field.is('select') ? field.next('.select2-container').find('.select2-selection--single') : field);
+                visualElement.removeClass('input-completed').addClass('input-error');
+                errorLabel.text(message).show();
+            };
+
+            const clearError = (field) => {
+                const errorLabel = $('#' + field.attr('id') + 'Error');
+                let visualElement = field.is(':file') ? field.siblings('.file-upload-box') : (field.is('select') ? field.next('.select2-container').find('.select2-selection--single') : field);
+                visualElement.removeClass('input-error');
+                errorLabel.hide().text('');
+                if ((field.val() || (field[0].files && field[0].files.length > 0))) {
+                    visualElement.addClass('input-completed');
+                }
+            };
+
+            const validatePdfPages = (fileInput) => {
+                const file = fileInput[0].files[0];
+                if (!file || file.type !== 'application/pdf') return;
+
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    const typedarray = new Uint8Array(e.target.result);
+                    pdfjsLib.getDocument(typedarray).promise.then(function (pdf) {
+                        if (pdf.numPages > 2) {
+                            showError(fileInput, 'PDF cannot exceed 2 pages.');
+                            fileInput.val('');
+                            $('#docPreviewBox').addClass('hidden').removeClass('flex');
+                            $('#docUploadBox').show().removeClass('input-completed').addClass('input-error');
+                        }
+                    });
+                };
+                reader.readAsArrayBuffer(file);
+            };
+
+            const validateFile = (fileInput, allowedExtensions, maxSizeMB) => {
+                const file = fileInput[0].files[0];
+                if (!file) return true;
+
+                const extension = file.name.split('.').pop().toLowerCase();
+                if (!allowedExtensions.includes(extension)) {
+                    showError(fileInput, `Invalid file type. Please use: ${allowedExtensions.join(', ')}.`);
+                    return false;
+                }
+
+                const maxSizeBytes = maxSizeMB * 1024 * 1024;
+                if (file.size > maxSizeBytes) {
+                    showError(fileInput, `File is too large. Max size is ${maxSizeMB}MB.`);
+                    return false;
+                }
+                return true;
+            };
+
+            // --- VISUAL FEEDBACK ON INPUT ---
+            $('input.input-field, select.input-field').on('input change', function () {
+                const field = $(this);
+                clearError(field);
+                if ((field.val() || '').trim()) {
+                    let visualElement = field.is('select') ? field.next('.select2-container').find('.select2-selection--single') : field;
+                    visualElement.addClass('input-completed');
+                } else {
+                    let visualElement = field.is('select') ? field.next('.select2-container').find('.select2-selection--single') : field;
+                    visualElement.removeClass('input-completed');
+                }
+            });
+
+            $('#photoUploadBox').on('click', () => $('#PhotoFile').click());
+            $('#docUploadBox').on('click', () => $('#DocumentFile').click());
+
+            // --- FILE UPLOAD HANDLERS ---
+            $('#PhotoFile, #DocumentFile').on('change', function () {
+                const input = $(this);
+                const isPhoto = input.attr('id') === 'PhotoFile';
+                const file = this.files[0];
+                const previewBox = isPhoto ? $('#photoPreviewBox') : $('#docPreviewBox');
+                const uploadBox = isPhoto ? $('#photoUploadBox') : $('#docUploadBox');
+
+                clearError(input);
+
+                if (!file) {
+                    uploadBox.removeClass('input-completed input-error');
+                    previewBox.addClass('hidden').removeClass(isPhoto ? 'block' : 'flex');
+                    uploadBox.show();
+                    return;
+                }
+
+                const photoTypes = ['jpg', 'jpeg', 'png', 'gif'];
+                const docTypes = ['pdf', 'doc', 'docx'];
+                const allowedTypes = isPhoto ? photoTypes : docTypes;
+                const maxSize = isPhoto ? 20 : 50;
+
+                if (!validateFile(input, allowedTypes, maxSize)) {
+                    input.val('');
+                    uploadBox.removeClass('input-completed');
+                    previewBox.addClass('hidden').removeClass(isPhoto ? 'block' : 'flex');
+                    uploadBox.show();
+                    return;
+                }
+
+                if (!isPhoto && file.type === 'application/pdf') {
+                    validatePdfPages(input);
+                }
+
+                uploadBox.addClass('input-completed');
+                uploadBox.hide();
+                previewBox.removeClass('hidden').addClass(isPhoto ? 'block' : 'flex');
+
+                if (isPhoto) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => $('#photoPreview').attr('src', e.target.result);
+                    reader.readAsDataURL(file);
+                } else {
+                    $('#docPreviewName').text(file.name);
+                }
+            });
+
+            $('#removeDoc').on('click', function () {
+                const docFileInput = $('#DocumentFile');
+                docFileInput.val('');
+                $('#docPreviewBox').addClass('hidden').removeClass('flex');
+                $('#docUploadBox').show().removeClass('input-completed input-error');
+                clearError(docFileInput);
+            });
+
+            // --- CLEAR BUTTON LOGIC ---
+            $('#btnClear').click(function () {
+                $('#careerForm')[0].reset();
+                $('select.input-field').val(null).trigger('change');
+                $('.input-field, .file-upload-box').removeClass('input-error input-completed');
+                $('.select2-selection--single').removeClass('input-error input-completed');
+                $('.error-message').hide().text('');
+                $('#photoPreviewBox').addClass('hidden');
+                $('#photoUploadBox').show();
+                $('#docPreviewBox').addClass('hidden').removeClass('flex');
+                $('#docUploadBox').show();
+                Swal.fire({
+                    toast: true, icon: 'info', title: 'Form has been cleared!',
+                    position: 'top-end', showConfirmButton: false, timer: 2000, timerProgressBar: true
+                });
+            });
+
+
+            // --- FORM VALIDATION ON SUBMIT ---
+            function validateForm() {
+                let isValid = true;
+                let firstErrorField = null;
+
+                const fieldsToValidate = [
+                    { el: $('#carriereducation'), msg: "Please select your education." },
+                    { el: $('#documenttype'), msg: "Please select a document type." },
+                    { el: $('#PhotoFile'), msg: "Profile photo is required." },
+                    { el: $('#DocumentFile'), msg: "ID document is required." }
+                ];
+
+                fieldsToValidate.forEach(item => {
+                    let isFieldInvalid = false;
+                    if (item.el.is(':file')) {
+                        if (item.el[0].files.length === 0) isFieldInvalid = true;
+                    } else {
+                        if (!item.el.val()) isFieldInvalid = true;
+                    }
+
+                    if (isFieldInvalid) {
+                        isValid = false;
+                        showError(item.el, item.msg);
+                        if (!firstErrorField) firstErrorField = item.el;
+                    } else {
+                        clearError(item.el);
+                    }
+                });
+
+                if ($('#PhotoFile')[0].files.length > 0 && !validateFile($('#PhotoFile'), ['jpg', 'jpeg', 'png', 'gif'], 20)) isValid = false;
+                if ($('#DocumentFile')[0].files.length > 0 && !validateFile($('#DocumentFile'), ['pdf', 'doc', 'docx'], 50)) isValid = false;
+
+                if (!isValid && firstErrorField) {
+                    let elementToFocus = firstErrorField;
+                    if (firstErrorField.is(':file')) {
+                        elementToFocus = firstErrorField.siblings('.file-upload-box');
+                    } else if (firstErrorField.is('select')) {
+                        elementToFocus = firstErrorField.next('.select2-container');
+                    }
+                    elementToFocus.get(0).scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+
+                return isValid;
+            }
+
+            // --- SUBMISSION LOGIC (Unchanged) ---
+            function setActionType(action) {
+                $('#actionType').val(action);
+            }
+
+            function saveCareerToSession(callback) {
+                const model = { CarrierEducation: $('#carriereducation').val(), CarrierCourseName: $('#carriercourse').val(), CollegeName: $('#CollegeName').val(), CarrierSector: $('#carriersector').val(), WorkingAs: $('#WorkingAs').val(), CompanyName: $('#CompanyName').val(), CarrierCountry: $('#carriercountry').val(), CarrierState: $('#carrierstate').val(), CarrierCity: $('#carriercity').val(), CarrierSalary: $('#carriersalary').val(), DocumentType: $('#documenttype').val() };
+                $.post('/User/SaveCareerData', model, function (res) {
+                    if (res.success && typeof callback === 'function') {
+                        callback();
+                    } else {
+                        Swal.fire('Error', 'Error saving session data.', 'error');
+                        $('#btnSaveAll').prop('disabled', false).removeClass('opacity-50');
+                    }
+                });
+            }
+
+            function handleFormSubmit(action, onSuccess) {
+                setActionType(action);
+                if (validateForm()) {
+                    $('#btnSaveAll').prop('disabled', true).addClass('opacity-50');
+                    saveCareerToSession(() => {
+                        onSuccess();
+                    });
+                }
+            }
+
+            $('#btnSaveAll').click(() => {
+                handleFormSubmit('SaveAll', () => {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Registration Completed!',
+                        text: 'Your profile is ready. You will now be redirected.',
+                        timer: 2000,
+                        showConfirmButton: false,
+                        timerProgressBar: true,
+                        allowOutsideClick: false
+                    }).then(() => {
+                        form.submit();
+                    });
+                });
+            });
+        });
+    </script>
+</body>
+</html>

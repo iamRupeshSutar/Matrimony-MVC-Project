@@ -1,0 +1,111 @@
+﻿@model GSTLibrary.User
+<!-- THIS IS PARTIAL VIEW OF VIEW BTN IN SEARCH PAGE  -->
+
+
+
+
+
+<div class="profile-detail-container flex flex-col md:flex-row gap-6 p-4">
+    <!-- LEFT SIDEBAR -->
+    <div class="w-full md:w-1/3 lg:w-1/4">
+        <div class="sticky top-4 bg-white shadow rounded-xl p-4 text-center">
+            <img src="~/Content/Assets/Media/@Model.Photo"
+                 alt="@Model.FullName + @Model.Photo"
+                 class="w-40 h-40 object-cover rounded-full mx-auto border-4 border-pink-400 shadow-md" />
+
+            <h2 class="mt-3 text-xl font-bold text-gray-800">@Model.FullName</h2>
+            <p class="text-gray-500">@Model.Age yrs | @Model.Gender</p>
+            <p class="text-gray-500">@Model.CityName, @Model.StateName</p>
+            <span class="inline-block mt-2 px-3 py-1 rounded-full bg-pink-100 text-pink-600 text-sm">
+                @Model.MaritalStatus
+            </span>
+            <hr class="my-3" />
+            <div class="space-y-1 text-sm text-gray-700">
+                <p><b>Religion:</b> @Model.Religion</p>
+                <p><b>Caste:</b> @Model.CastName</p>
+                <p><b>Mother Tongue:</b> @Model.MotherTongue</p>
+                <p><b>Diet:</b> @Model.Diet</p>
+            </div>
+            <button onclick="history.back()"
+                    class="mt-4 w-full bg-gray-200 hover:bg-gray-300 text-gray-800 py-2 rounded">
+                ← Back
+            </button>
+        </div>
+    </div>
+
+    <!-- RIGHT CONTENT -->
+    <div class="w-full md:w-2/3 lg:w-3/4 bg-white shadow rounded-xl p-6 space-y-6">
+        <!-- PERSONAL DETAILS -->
+        <section>
+            <h3 class="text-lg font-semibold text-pink-600 mb-2">Personal Details</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-gray-700">
+                <p><b>Height:</b> @Model.Height</p>
+                <p><b>Body Type:</b> @Model.BodyType</p>
+                <p><b>Skin Color:</b> @Model.SkinColor</p>
+                <p><b>Blood Group:</b> @Model.BloodGroup</p>
+                <p><b>Smoke Habit:</b> @Model.SmokeHabit</p>
+                <p><b>Drink Habit:</b> @Model.DrinkHabit</p>
+                <p><b>Disability:</b> @Model.Disability</p>
+                <p><b>Disease:</b> @Model.Disease</p>
+            </div>
+        </section>
+
+        <!-- EDUCATION & CAREER -->
+        <section>
+            <h3 class="text-lg font-semibold text-pink-600 mb-2">Education & Career</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-gray-700">
+                <p><b>Qualification:</b> @Model.Qualification</p>
+                <p><b>Course Name:</b> @Model.CourseName</p>
+                <p><b>Working Sector:</b> @Model.WorkingSector</p>
+                <p><b>Working As:</b> @Model.WorkingAs</p>
+                <p><b>Company Name:</b> @Model.CompanyName</p>
+                <p><b>Income Range:</b> @Model.IncomeRange</p>
+            </div>
+        </section>
+
+        <!-- LOCATION -->
+        <section>
+            <h3 class="text-lg font-semibold text-pink-600 mb-2">Location</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-gray-700">
+                <p><b>City:</b> @Model.CityName</p>
+                <p><b>State:</b> @Model.StateName</p>
+                <p><b>Country:</b> @Model.CountryName</p>
+                <p><b>City of Birth:</b> @Model.CityOfBirth</p>
+            </div>
+        </section>
+
+        <!-- FAMILY -->
+        <section>
+            <h3 class="text-lg font-semibold text-pink-600 mb-2">Family</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-gray-700">
+                <p><b>Father's Name:</b> @Model.FatherName</p>
+                <p><b>Mother's Name:</b> @Model.MotherName</p>
+            </div>
+        </section>
+
+        <!-- RELIGIOUS DETAILS -->
+        <section>
+            <h3 class="text-lg font-semibold text-pink-600 mb-2">Religious Details</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-gray-700">
+                <p><b>Religion:</b> @Model.Religion</p>
+                <p><b>Caste:</b> @Model.CastName</p>
+                <p><b>Gotra:</b> @Model.Gotra</p>
+                <p><b>Time of Birth:</b> @(Model.TimeOfBirth.HasValue ? Model.TimeOfBirth.ToString() : "N/A")</p>
+            </div>
+        </section>
+        <section>
+            <h3 class="text-lg font-semibold text-pink-600 mb-2">User Photos</h3>
+            <div id="userPhotosContainer" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                <!-- JS se photos load hongi -->
+            </div>
+        </section>
+    </div>
+
+    <!--<section>
+        <h3 class="text-lg font-semibold text-pink-600 mb-2">User Photos</h3>
+        <div id="userPhotosContainer" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">-->
+            <!-- JS se photos load hongi -->
+        <!--</div>
+    </section>-->
+
+</div>

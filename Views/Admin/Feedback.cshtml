@@ -1,0 +1,552 @@
+﻿@{
+    ViewBag.Title = "Feedback";
+    Layout = "~/Views/Shared/AdminLayout.cshtml";
+}
+
+<script src="https://cdn.tailwindcss.com"></script>
+<!-- Font Awesome for star icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<!-- Google Fonts for better typography -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+    /* Using Inter font as a base */
+    body {
+        font-family: 'Inter', sans-serif;
+        background-color: #f3f4f6; /* light gray background */
+    }
+
+    /* A little extra style to make the button pop */
+    .btn-view-ratings {
+        /* Bootstrap's default form border color */
+        border: 1px solid #dee2e6;
+        /* Darker text color to be visible on a light background */
+        color: #495057;
+        background-color: transparent; /* Removing the background color */
+    }
+
+        .btn-view-ratings:hover {
+            /* A light background on hover to show interaction */
+            background-color: #f8f9fa;
+            color: #495057;
+        }
+
+    /* Modal Styles */
+    .feedback-modal {
+        display: none; /* Initially hidden */
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        overflow: auto;
+        background-color: rgba(0, 0, 0, 0.6); /* Black overlay */
+        align-items: center;
+        justify-content: center;
+    }
+
+    .feedback-modal-content {
+        position: relative;
+        margin: auto;
+        width: 90%;
+        max-width: 420px; /* Max width for the modal card */
+        animation: fadeIn 0.3s;
+    }
+
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: scale(0.95);
+        }
+
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+    .close-btn {
+        position: absolute;
+        top: 10px;
+        right: 15px;
+        font-size: 28px;
+        font-weight: bold;
+        color: #aaa;
+        cursor: pointer;
+    }
+
+        .close-btn:hover,
+        .close-btn:focus {
+            color: #333;
+        }
+</style>
+
+<nav class="bg-dark fs-5"
+     style="--bs-breadcrumb-divider: url(&#34;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M2.5 0L1 1.5 3.5 4 1 6.5 2.5 8l4-4-4-4z' fill='%23fff'/%3E%3C/svg%3E&#34;); padding: 3px;"
+     aria-label="breadcrumb">
+    <ol class="breadcrumb mb-0 px-3">
+        <li class="breadcrumb-item">
+            <a href="@Url.Action("Dashboard", "Admin")" class="text-white text-decoration-none">
+                <i class="fas fa-home me-1"></i> Home
+            </a>
+        </li>
+        <li class="breadcrumb-item active text-white" aria-current="page">
+            <i class="fas fa-comments me-1"></i> Feedback
+        </li>
+    </ol>
+</nav>
+
+<div class="container-fluid main-container pt-3">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <h2 class="page-title mb-0">Feedbacks</h2>
+    </div>
+    <div class="controls-row mb-2">
+        <div class="d-flex justify-content-between align-items-center">
+            <!-- Left side controls -->
+            <div class="d-flex align-items-end gap-2">
+                <div class="col-auto">
+                    <label class="form-label fw-semibold small"><i class="fas fa-star me-1"></i>Filter by Rating</label>
+                    <select id="ratingFilter" class="form-select form-select-sm">
+                        <option value="">All Ratings</option>
+                        <option value="5">5 Stars</option>
+                        <option value="4">4 Stars</option>
+                        <option value="3">3 Stars</option>
+                        <option value="2">2 Stars</option>
+                        <option value="1">1 Star</option>
+                    </select>
+                </div>
+                <div class="col-auto">
+                    <label class="form-label fw-semibold small"><i class="fas fa-calendar-alt me-1"></i>Date Range</label>
+                    <div id="reportrange" style="background: #fff; cursor: pointer; padding: 5px 10px; border: 1px solid #ccc; width: 100%">
+                        <i class="fa fa-calendar"></i>&nbsp;
+                        <span></span> <i class="fa fa-caret-down"></i>
+                    </div>
+                </div>
+                <div class="col-auto">
+                    <label class="form-label fw-semibold small"><i class="fas fa-search me-1"></i>Search</label>
+                    <input type="text" id="customSearch" class="form-control form-control-sm" placeholder="Search feedback...">
+                </div>
+
+                <!-- Transformed into a Button -->
+                <div class="col-auto d-flex align-items-end">
+                    <a href="#" id="viewRatingsBtn" class="btn btn-view-ratings btn-sm fw-semibold">
+                        <i class="fas fa-star me-1"></i> View Ratings
+                    </a>
+                </div>
+
+            </div>
+            <!-- Right side controls -->
+            <div class="export-buttons d-flex align-items-center gap-1">
+                <button id="refreshBtn" class="btn btn-sm text-white" title="Refresh Data">
+                    <i id="refreshIcon" class="fas fa-sync-alt"></i>
+                </button>
+                <button id="exportPDF" class="btn btn-sm text-white" title="Export to PDF"><i class="fa-solid fa-file-pdf"></i></button>
+                <button id="exportExcel" class="btn btn-sm text-white" title="Export to Excel"><i class="fa-solid fa-file-excel"></i></button>
+                <button id="exportCSV" class="btn btn-sm text-white" title="Export to CSV"><i class="fa-solid fa-file-csv"></i></button>
+                <button id="exportPrint" class="btn btn-sm text-white" title="Print"><i class="fa-solid fa-print"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table id="dataTable" class="table table-striped table-hover w-100">
+            <thead>
+                <tr>
+                    <th><input type="checkbox" id="selectAll" class="form-check-input"></th>
+                    <th>Sr no</th>
+                    <th>Full Name</th>
+                    <th>Feedback</th>
+                    <th>Rating</th>
+                    <th>Feedback Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                @* Data is now loaded directly into the DataTable in the script section *@
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- The Modal -->
+<div id="feedbackSummaryModal" class="feedback-modal">
+    <div class="feedback-modal-content max-w-md mx-auto bg-white rounded-2xl shadow-lg overflow-hidden">
+        <span class="close-btn">&times;</span>
+        <div class="p-6">
+            <div class="text-center">
+                <p class="text-gray-500 font-medium text-sm">Average Rating</p>
+                <p id="avgRating" class="text-6xl font-extrabold text-gray-800 my-1">0.0</p>
+                <div id="avgRatingStars" class="flex justify-center text-yellow-400 text-2xl">
+                    <i class="far fa-star"></i><i class="far fa-star"></i><i class="far fa-star"></i><i class="far fa-star"></i><i class="far fa-star"></i>
+                </div>
+            </div>
+            <hr class="my-4 border-gray-200">
+            <div>
+                <h3 class="text-base font-semibold text-gray-700 mb-3">Rating Breakdown</h3>
+                <div class="space-y-2 text-sm text-gray-600">
+                    <div class="flex justify-between items-center"><span class="text-gray-500">5-Star</span><span id="fiveStarCount" class="font-semibold text-gray-800">0 votes</span></div>
+                    <div class="flex justify-between items-center"><span class="text-gray-500">4-Star</span><span id="fourStarCount" class="font-semibold text-gray-800">0 votes</span></div>
+                    <div class="flex justify-between items-center"><span class="text-gray-500">3-Star</span><span id="threeStarCount" class="font-semibold text-gray-800">0 votes</span></div>
+                    <div class="flex justify-between items-center"><span class="text-gray-500">2-Star</span><span id="twoStarCount" class="font-semibold text-gray-800">0 votes</span></div>
+                    <div class="flex justify-between items-center"><span class="text-gray-500">1-Star</span><span id="oneStarCount" class="font-semibold text-gray-800">0 votes</span></div>
+                </div>
+            </div>
+            <hr class="my-4 border-gray-200">
+            <div class="flex justify-between items-center">
+                <span class="text-base font-semibold text-gray-700">Total Reviews</span>
+                <span id="totalReviews" class="text-xl font-bold text-gray-800">0</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        $(document).ready(function () {
+            // Data from the server, passed via ViewBag and encoded to JSON
+            const feedbackListData = @Html.Raw(Json.Encode(ViewBag.FeedbackGZ));
+
+            toastr.options = { "positionClass": "toast-top-right", "progressBar": true };
+
+            const table = $('#dataTable').DataTable({
+                data: feedbackListData, // **FIXED:** Using data from ViewBag directly
+                responsive: true,
+                pageLength: 10,
+                lengthChange: false,
+                order: [[5, 'desc']], // Sorting by date descending
+                columns: [
+                    { data: null, defaultContent: '<input type="checkbox" class="form-check-input row-checkbox">', orderable: false, searchable: false },
+                    { data: 'SrNo', orderable: false, searchable: false },
+                    { data: 'UserName' },
+                    { data: 'Feedback' },
+                    { data: 'Rating', render: getRatingStars, className: 'text-nowrap text-center' },
+                    {
+                        data: 'Date',
+                        render: function (data, type, row) {
+                            if (type === 'display' || type === 'filter') {
+                                return data ? moment(data).format('DD-MM-YYYY') : 'N/A';
+                            }
+                            return data;
+                        },
+                        className: 'text-center'
+                    }
+                ],
+                columnDefs: [
+                    { targets: 0, width: '30px' },
+                    { targets: 1, width: '50px' },
+                    { targets: 3, width: '40%' }
+                ],
+                language: {
+                    search: "",
+                    searchPlaceholder: "Search...",
+                    emptyTable: "No data available in table"
+                },
+                "dom": '<"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>' +
+                    '<"row"<"col-sm-12"tr>>' +
+                    '<"row"<"col-sm-12 col-md-5"i><"col-sm-12 col-md-7"p>>'
+            });
+
+            function getRatingStars(rating) {
+                let stars = '';
+                for (let i = 1; i <= 5; i++) {
+                    stars += `<i class="${i <= rating ? 'fas' : 'far'} fa-star" style="color: #FFD700;"></i>`;
+                }
+                return `<div data-rating="${rating}">${stars}</div>`;
+            }
+
+            // **REMOVED:** The loadTableData function is no longer needed as data is loaded directly.
+
+            table.on('draw.dt', function () {
+                const pageInfo = table.page.info();
+                table.column(1, { page: 'current' }).nodes().each(function (cell, i) {
+                    cell.innerHTML = i + 1 + pageInfo.start;
+                });
+            });
+
+            $('.dataTables_filter').hide();
+
+            $.fn.dataTable.ext.search.push(function (settings, data, dataIndex) {
+                if (settings.nTable.id !== 'dataTable') return true;
+                let dateFiltered = true;
+                const dateRangeText = $('#reportrange span').html();
+                if (dateRangeText && dateRangeText !== 'Select a Date Range') {
+                    const [startStr, endStr] = dateRangeText.split(' - ');
+                    const startDate = moment(startStr, 'MMMM D, YYYY');
+                    const endDate = moment(endStr, 'MMMM D, YYYY');
+                    const rowDate = moment(data[5], 'DD-MM-YYYY');
+                    if (startDate.isValid() && endDate.isValid() && rowDate.isValid()) {
+                        dateFiltered = rowDate.isBetween(startDate, endDate, null, '[]');
+                    }
+                }
+                const selectedRating = $('#ratingFilter').val();
+                const rowData = table.row(dataIndex).data();
+                const ratingFiltered = !selectedRating || rowData.Rating == selectedRating;
+                return dateFiltered && ratingFiltered;
+            });
+
+            $('#customSearch').on('keyup input', function () { table.search(this.value).draw(); });
+            $('#ratingFilter').on('change', function () { table.draw(); });
+
+            $('#reportrange').daterangepicker({
+                autoUpdateInput: false, maxDate: moment(), locale: { cancelLabel: 'Clear' },
+                ranges: { 'Today': [moment(), moment()], 'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')], 'Last 7 Days': [moment().subtract(6, 'days'), moment()], 'Last 30 Days': [moment().subtract(29, 'days'), moment()], 'This Month': [moment().startOf('month'), moment().endOf('month')], 'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')] }
+            });
+
+            $('#reportrange span').html('Select a Date Range');
+            $('#reportrange').on('apply.daterangepicker', function (ev, picker) { $(this).find('span').html(picker.startDate.format('MMMM D, YYYY') + ' - ' + picker.endDate.format('MMMM D, YYYY')); table.draw(); });
+            $('#reportrange').on('cancel.daterangepicker', function (ev, picker) { $(this).find('span').html('Select a Date Range'); table.draw(); });
+
+            // **CHANGED:** Refresh button now reloads the page.
+            $('#refreshBtn').on('click', function() {
+                const refreshIcon = $('#refreshIcon');
+                refreshIcon.addClass('fa-spin');
+                location.reload();
+            });
+            $('#selectAll').on('change', function () { $('.row-checkbox', table.rows({ search: 'applied' }).nodes()).prop('checked', this.checked); });
+
+            // --- Export Functions ---
+            function getSelectedData() {
+                const selectedRows = [];
+                const headers = ['Sr no', 'Full Name', 'Feedback', 'Rating', 'Date'];
+                let exportSrNo = 1;
+                table.rows({ search: 'applied' }).every(function () {
+                    if ($(this.node()).find('.row-checkbox').is(':checked')) {
+                        const rowData = this.data();
+                        selectedRows.push([
+                            exportSrNo++,
+                            rowData.UserName,
+                            rowData.Feedback,
+                            rowData.Rating,
+                            rowData.Date ? moment(rowData.Date).format('DD-MM-YYYY') : 'N/A'
+                        ]);
+                    }
+                });
+                if (selectedRows.length === 0) {
+                    toastr.error('Please select at least one row to export.');
+                    return null;
+                }
+                return { headers, data: selectedRows };
+            }
+
+            const getFormattedTimestamp = () => `Exported on: ${moment().format('MMMM Do YYYY, h:mm:ss a')}`;
+            const logoUrl = '@Url.Content("~/Content/Assets/logo/AnshLogo.jpg")';
+            let logoDataUrl = '';
+
+            function toDataURL(url, callback) {
+                const xhr = new XMLHttpRequest();
+                xhr.onload = function () {
+                    const reader = new FileReader();
+                    reader.onloadend = function () { callback(reader.result); }
+                    reader.readAsDataURL(xhr.response);
+                };
+                xhr.open('GET', url);
+                xhr.responseType = 'blob';
+                xhr.send();
+            }
+
+            toDataURL(logoUrl, function (dataUrl) {
+                logoDataUrl = dataUrl;
+            });
+
+            $('#exportPDF').on('click', function () {
+                const exportData = getSelectedData();
+                if (!exportData) return;
+                if (!logoDataUrl) {
+                    toastr.warning('Logo is still loading, please wait a moment and try again.');
+                    return;
+                }
+                pdfMake.createPdf({
+                    pageMargins: [40, 40, 40, 40],
+                    header: (currentPage, pageCount, pageSize) => ({
+                        text: getFormattedTimestamp(),
+                        alignment: 'right',
+                        fontSize: 9,
+                        color: 'grey',
+                        margin: [0, 20, 40, 0]
+                    }),
+                    content: [
+                        { image: logoDataUrl, width: 60, alignment: 'center', marginBottom: 5 },
+                        { text: 'Ansh Vivah', style: 'header' },
+                        { text: 'Feedback List', style: 'subheader', marginBottom: 10 },
+                        {
+                            layout: {
+                                hLineWidth: (i, node) => 1, vLineWidth: (i, node) => 1,
+                                hLineColor: (i, node) => '#dddddd', vLineColor: (i, node) => '#dddddd',
+                                paddingTop: (i, node) => 5, paddingBottom: (i, node) => 5,
+                                fillColor: (rowIndex) => (rowIndex > 0 && rowIndex % 2 !== 0) ? '#f5f5f5' : null
+                            },
+                            table: {
+                                headerRows: 1,
+                                widths: ['auto', '20%', '*', '15%', '20%'],
+                                body: [exportData.headers.map(h => ({ text: h, style: 'tableHeader' })), ...exportData.data]
+                            }
+                        }
+                    ],
+                    styles: {
+                        header: { fontSize: 20, bold: true, alignment: 'center' },
+                        subheader: { fontSize: 14, alignment: 'center', margin: [0, 5, 0, 5] },
+                        tableHeader: { bold: true, fontSize: 10, color: 'white', fillColor: '#000000', alignment: 'center' }
+                    },
+                    defaultStyle: { fontSize: 9, alignment: 'center' }
+                }).download('Ansh_Vivah_Feedback_List.pdf');
+                toastr.success('PDF export started!');
+            });
+
+            $('#exportExcel').on('click', function () {
+                const exportData = getSelectedData();
+                if (!exportData) return;
+                const sheetData = [
+                    ['Ansh Vivah'],
+                    ['Feedback List'],
+                    [getFormattedTimestamp()],
+                    [],
+                    exportData.headers,
+                    ...exportData.data
+                ];
+                const ws = XLSX.utils.aoa_to_sheet(sheetData);
+                ws['!merges'] = [
+                    { s: { r: 0, c: 0 }, e: { r: 0, c: 4 } },
+                    { s: { r: 1, c: 0 }, e: { r: 1, c: 4 } },
+                    { s: { r: 2, c: 0 }, e: { r: 2, c: 4 } }
+                ];
+                ws['!cols'] = [{ wch: 10 }, { wch: 25 }, { wch: 50 }, { wch: 10 }, { wch: 20 }];
+                const headerRowIndex = 4;
+                for (let R = 0; R < sheetData.length; ++R) {
+                    if (R === 3) continue;
+                    for (let C = 0; C < 5; ++C) {
+                        const cellAddress = XLSX.utils.encode_cell({ r: R, c: C });
+                        if (!ws[cellAddress]) continue;
+                        ws[cellAddress].s = {
+                            alignment: { horizontal: 'center', vertical: 'center' },
+                            font: { bold: (R < 3 || R === headerRowIndex) }
+                        };
+                    }
+                }
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, 'Feedbacks');
+                XLSX.writeFile(wb, 'Ansh_Vivah_Feedback_List.xlsx');
+                toastr.success('Excel export started!');
+            });
+
+            $('#exportCSV').on('click', function () {
+                const exportData = getSelectedData();
+                if (!exportData) return;
+                let csvContent = `"Ansh Vivah"\n"Feedback List"\n"${getFormattedTimestamp()}"\n\n` + exportData.headers.join(',') + '\n';
+                exportData.data.forEach(row => { csvContent += row.map(cell => `"${String(cell || '').replace(/"/g, '""')}"`).join(',') + '\n'; });
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(new Blob([csvContent], { type: 'text/csv;charset=utf-8;' }));
+                link.download = 'Ansh_Vivah_Feedback_List.csv';
+                link.click();
+                toastr.success('CSV export started!');
+            });
+
+            $('#exportPrint').on('click', function () {
+                const exportData = getSelectedData();
+                if (!exportData) return;
+                const printWindow = window.open('', '_blank');
+                printWindow.document.write(`<html><head><title>Print Feedback List</title><style>
+                            @@media print { body { -webkit-print-color-adjust: exact; } }
+                            body { font-family: Segoe UI, sans-serif; }
+                            .print-header { text-align: center; padding-bottom: 8px; border-bottom: 2px solid #000; margin-bottom: 10px; }
+                            .header-logo { max-width: 80px; height: auto; margin-bottom: 5px; }
+                            .title { font-size: 22px; font-weight: 700; margin: 0; }
+                            .subtitle { font-size: 16px; font-weight: normal; margin: 0; }
+                            .timestamp { font-size: 10px; color: grey; margin-top: 5px; }
+                            table { width: 100%; border-collapse: collapse; }
+                            th, td { border: 1px solid #ddd; padding: 8px; }
+                            th { background-color: #000 !important; color: #fff !important; text-align: center; }
+                            td { text-align: center; }
+                            tbody tr:nth-child(odd) { background-color: #f9f9f9 !important; }
+                            </style></head><body>
+                            <div class="print-header">
+                                <img src="${logoUrl}" class="header-logo" />
+                                <h1 class="title">Ansh Vivah</h1>
+                                <h2 class="subtitle">Feedback List</h2>
+                                <p class="timestamp">${getFormattedTimestamp()}</p>
+                            </div>
+                            <table>
+                                <thead><tr>${exportData.headers.map(h => `<th>${h}</th>`).join('')}</tr></thead>
+                                <tbody>${exportData.data.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody>
+                            </table>
+                        </body></html>`);
+                printWindow.document.close();
+                printWindow.focus();
+                setTimeout(() => printWindow.print(), 500);
+                toastr.success('Print dialog opened!');
+            });
+
+             // **REMOVED:** The initial call to loadTableData() is no longer needed.
+        });
+    </script>
+
+    <script>
+        $(document).ready(function () {
+            const modal = $('#feedbackSummaryModal');
+            const btn = $('#viewRatingsBtn');
+            const span = $('.close-btn');
+
+            function loadFeedbackData() {
+                $.ajax({
+                    url: '@Url.Action("GetFeedbackSummary", "Admin")',
+                    type: 'GET',
+                    success: function (data) {
+                        if (!data || data.TotalReviews === 0) {
+                            console.log("No feedback data available from server.");
+                            $("#avgRating").text("0.0");
+                            $("#totalReviews").text("0");
+                            $("#fiveStarCount").text("0 votes");
+                            $("#fourStarCount").text("0 votes");
+                            $("#threeStarCount").text("0 votes");
+                            $("#twoStarCount").text("0 votes");
+                            $("#oneStarCount").text("0 votes");
+                            generateStars(0);
+                            return;
+                        }
+
+                        $("#avgRating").text(data.AverageRating.toFixed(1));
+                        $("#totalReviews").text(data.TotalReviews);
+                        $("#fiveStarCount").text(data.FiveStar + " votes");
+                        $("#fourStarCount").text(data.FourStar + " votes");
+                        $("#threeStarCount").text(data.ThreeStar + " votes");
+                        $("#twoStarCount").text(data.TwoStar + " votes");
+                        $("#oneStarCount").text(data.OneStar + " votes");
+                        generateStars(data.AverageRating);
+                    },
+                    error: function () {
+                        console.error("Error fetching feedback summary.");
+                        toastr.error('Could not load rating summary.');
+                    }
+                });
+            }
+
+            function generateStars(rating) {
+                const container = $("#avgRatingStars");
+                container.empty();
+                const fullStars = Math.floor(rating);
+                const hasHalfStar = (rating % 1) >= 0.4;
+                let emptyStars = 5 - fullStars - (hasHalfStar ? 1 : 0);
+                for (let i = 0; i < fullStars; i++) container.append('<i class="fas fa-star"></i>');
+                if (hasHalfStar) container.append('<i class="fas fa-star-half-alt"></i>');
+                for (let i = 0; i < emptyStars; i++) container.append('<i class="far fa-star"></i>');
+            }
+
+            btn.on('click', function (e) {
+                e.preventDefault();
+                modal.css('display', 'flex');
+                loadFeedbackData();
+            });
+
+            span.on('click', function () {
+                modal.css('display', 'none');
+            });
+
+            $(window).on('click', function (event) {
+                if ($(event.target).is(modal)) {
+                    modal.css('display', 'none');
+                }
+            });
+        });
+    </script>
+}

@@ -1,0 +1,1977 @@
+﻿@model GSTLibrary.User
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ansh Vivah Matrimony - Find Your Perfect Partner</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <!-- Google Fonts: Inter and Playfair Display -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="~/Content/Layout/User/fontawesome/css/all.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700;800&display=swap"
+          rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        /* Custom styles for a more refined look and feel */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FFFBF8;
+            /* A warmer, more inviting off-white */
+            background-image: url('https://www.transparenttextures.com/patterns/subtle-white-feathers.png');
+        }
+
+        .font-display {
+            font-family: 'Playfair Display', serif;
+        }
+
+        .brand-gradient {
+            background: linear-gradient(135deg, #8a003c 0%, #600029 100%);
+        }
+
+        /* Keyframe animations */
+        @@keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @@keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @@keyframes slideInFromRight {
+            from {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* Animation utility classes */
+        .animate-fadeIn {
+            animation: fadeIn 1.5s ease-in-out forwards;
+        }
+
+        .animate-fadeInUp {
+            animation: fadeInUp 1s ease-in-out forwards;
+        }
+
+        .animate-slideIn {
+            animation: slideInFromRight 1s ease-in-out forwards;
+        }
+
+        /* Typing effect for hero headline */
+        #hero-headline .cursor {
+            display: inline-block;
+            background-color: #f8c1d3;
+            margin-left: 0.1rem;
+            width: 3px;
+            animation: blink 1s infinite;
+        }
+
+        @@keyframes blink {
+            0%, 49% {
+                background-color: #f8c1d3;
+            }
+
+            50%, 99% {
+                background-color: transparent;
+            }
+
+            100% {
+                background-color: #f8c1d3;
+            }
+        }
+
+        /* Scroll-triggered animations */
+        .reveal {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+
+            .reveal.visible {
+                opacity: 1;
+                transform: translateY(0);
+            }
+
+        /* Enhanced Glassmorphism for Hero Form Box */
+        .hero-box-container {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 1.5rem;
+            box-shadow: 0 12px 32px 0 rgba(0, 0, 0, 0.3);
+        }
+
+        .form-input {
+            background: rgba(255, 255, 255, 0.9) !important;
+            border: 1px solid rgba(200, 200, 200, 0.5) !important;
+            color: #333 !important;
+            transition: all 0.3s ease;
+        }
+
+            .form-input::placeholder {
+                color: #888 !important;
+            }
+
+            .form-input:focus {
+                background: white !important;
+                border-color: #920042 !important;
+                box-shadow: 0 0 0 3px rgba(146, 0, 66, 0.25) !important;
+                outline: none !important;
+            }
+
+        /* Custom Loader Styles */
+        .loader {
+            color: rgb(221, 221, 221);
+            font-family: "Inter", sans-serif;
+            font-weight: 500;
+            font-size: 25px;
+            -webkit-box-sizing: content-box;
+            box-sizing: content-box;
+            height: 40px;
+            padding: 10px 10px;
+            display: -webkit-box;
+            display: -ms-flexbox;
+            display: flex;
+            border-radius: 8px;
+        }
+
+        .words {
+            overflow: hidden;
+            position: relative;
+        }
+
+        .word {
+            display: block;
+            height: 100%;
+            padding-left: 6px;
+            color: #f8c1d3;
+            /* Themed pink color */
+            animation: spin_words 4s infinite;
+        }
+
+        @@keyframes spin_words {
+            10% {
+                transform: translateY(-102%);
+            }
+
+            25% {
+                transform: translateY(-100%);
+            }
+
+            35% {
+                transform: translateY(-202%);
+            }
+
+            50% {
+                transform: translateY(-200%);
+            }
+
+            60% {
+                transform: translateY(-302%);
+            }
+
+            75% {
+                transform: translateY(-300%);
+            }
+
+            85% {
+                transform: translateY(-402%);
+            }
+
+            100% {
+                transform: translateY(-400%);
+            }
+        }
+
+        /* Carousel styling */
+        .carousel-container {
+            overflow: hidden;
+            position: relative;
+        }
+
+        .carousel-track {
+            display: flex;
+            transition: transform 0.5s ease-in-out;
+        }
+
+        .carousel-slide {
+            min-width: 100%;
+            box-sizing: border-box;
+        }
+
+        @@media (min-width: 768px) {
+            .carousel-slide {
+                min-width: 50%;
+            }
+        }
+
+        @@media (min-width: 1024px) {
+            .carousel-slide {
+                min-width: 33.333%;
+            }
+        }
+
+        .carousel-dots {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 24px;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: #ddd;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.3s;
+        }
+
+            .dot.active {
+                background-color: #920042;
+                transform: scale(1.2);
+            }
+
+        /* FAQ Accordion */
+        .faq-item .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease-in-out, padding-top 0.5s ease, padding-bottom 0.5s ease;
+        }
+
+        .faq-item.active .faq-answer {
+            max-height: 300px;
+            padding-top: 1rem;
+            padding-bottom: 1rem;
+        }
+
+        .faq-item .faq-icon {
+            transition: transform 0.3s ease-in-out;
+        }
+
+        .faq-item.active .faq-icon {
+            transform: rotate(45deg);
+        }
+
+        /* Pricing Toggle */
+        .pricing-toggle {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 34px;
+        }
+
+            .toggle-switch input {
+                opacity: 0;
+                width: 0;
+                height: 0;
+            }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+
+            .slider:before {
+                position: absolute;
+                content: "";
+                height: 26px;
+                width: 26px;
+                left: 4px;
+                bottom: 4px;
+                background-color: white;
+                transition: .4s;
+                border-radius: 50%;
+                box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+            }
+
+        input:checked + .slider {
+            background-color: #920042;
+        }
+
+            input:checked + .slider:before {
+                transform: translateX(26px);
+            }
+
+        .toggle-label {
+            font-weight: 600;
+            color: #888;
+            transition: color 0.3s;
+        }
+
+            .toggle-label.active {
+                color: #6b0030;
+            }
+
+        /* Form validation styles */
+        .form-error {
+            color: #dc2626;
+            font-size: 0.75rem;
+            margin-top: 0.25rem;
+            display: none;
+        }
+
+        .error-border {
+            border-color: #dc2626 !important;
+        }
+
+        .error-message {
+            background-color: #fee2e2;
+            border-left: 4px solid #dc2626;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 0.25rem;
+            display: none;
+        }
+
+        /*right side card css*/
+        /* --- Modern Custom Dropdown Styles --- */
+
+        /* --- Style for the Search Input in Custom Dropdown --- */
+        .custom-select-search {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #e8dee0;
+            border-radius: 6px;
+            margin-bottom: 5px;
+            box-sizing: border-box; /* Ensures padding doesn't affect width */
+            font-size: 14px;
+        }
+
+            .custom-select-search:focus {
+                outline: none;
+                border-color: var(--secondary); /* Uses variable from your theme */
+            }
+
+        /* Add padding to the top of the options list to make space for the search bar */
+        .custom-select-options {
+            padding-top: 50px; /* This makes space for the search input */
+        }
+
+        /* Position the search input within the options panel */
+        .custom-select-search-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 8px;
+            background-color: #fff;
+            border-bottom: 1px solid #e8dee0;
+            z-index: 101; /* Sits on top of the list items */
+        }
+
+        .custom-select-container {
+            position: relative;
+        }
+
+        .custom-select-value {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 9px 12px;
+            background-color: #fafafa;
+            border: 1px solid var(--border-color, #e8dee0);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            height: 42px; /* Consistent height */
+            color: #333; /* Text color for the value */
+        }
+
+        .custom-select-container.open .custom-select-value {
+            border-color: var(--secondary, #e1b555);
+            box-shadow: 0 0 0 3px rgba(225, 181, 85, 0.15);
+        }
+
+        .custom-select-value::after {
+            content: '\f078'; /* Font Awesome down arrow */
+            font-family: 'Font Awesome 5 Free';
+            font-weight: 900;
+            color: #999;
+            transition: transform 0.3s ease;
+        }
+
+        .custom-select-container.open .custom-select-value::after {
+            transform: rotate(180deg);
+        }
+
+        .custom-select-options {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: #fff;
+            border: 1px solid #e8dee0;
+            border-radius: 8px;
+            margin-top: 6px;
+            max-height: 220px;
+            overflow-y: auto;
+            z-index: 100;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+        }
+
+        .custom-select-container.open .custom-select-options {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .custom-select-options ul {
+            list-style: none;
+            padding: 5px;
+            margin: 0;
+        }
+
+        .custom-select-options li {
+            padding: 10px 12px;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: background-color 0.2s ease;
+            color: #333;
+        }
+
+            .custom-select-options li:hover {
+                background-color: #fdf6f7; /* Your light theme background */
+            }
+
+            .custom-select-options li.selected {
+                background-color: #8a003c; /* Your primary theme color */
+                color: white;
+                font-weight: 500;
+            }
+
+        /* --- Custom Scrollbar for the Options Panel --- */
+        .custom-select-options::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .custom-select-options::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .custom-select-options::-webkit-scrollbar-thumb {
+            background: #cccccc;
+            border-radius: 10px;
+        }
+
+            .custom-select-options::-webkit-scrollbar-thumb:hover {
+                background: #aaaaaa;
+            }
+
+        .flex > .custom-select-container {
+            flex: 1; /* This is the magic property! */
+        }
+
+        .custom-select-options.no-search {
+            padding-top: 5px; /* Reset to a small default padding */
+        }
+
+        /* --- ✅ NEW: Feedback Marquee Styling --- */
+        .marquee-container {
+            overflow: hidden;
+            position: relative;
+            width: 100%;
+            padding-top: 1rem;
+            padding-bottom: 1rem;
+            -webkit-mask-image: linear-gradient(to right, transparent, white 10%, white 90%, transparent);
+            mask-image: linear-gradient(to right, transparent, white 10%, white 90%, transparent);
+        }
+
+        .marquee-track {
+            display: flex;
+            width: fit-content;
+            animation: marquee-scroll 60s linear infinite;
+        }
+
+        .marquee-container:hover .marquee-track {
+            animation-play-state: paused;
+        }
+
+        @@keyframes marquee-scroll {
+            from {
+                transform: translateX(0);
+            }
+
+            to {
+                transform: translateX(-50%);
+            }
+            /* Scroll to half the width because we doubled the items */
+        }
+
+        .marquee-card {
+            width: 400px; /* Fixed width for each card */
+            flex-shrink: 0;
+        }
+    </style>
+</head>
+
+<body class="text-gray-800">
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay"
+         class="fixed inset-0 bg-gray-900 bg-opacity-80 backdrop-blur-sm z-[100] flex-col items-center justify-center hidden">
+        <div class="loader">
+            <p>Finding</p>
+            <div class="words">
+                <span class="word">profiles</span>
+                <span class="word">matches</span>
+                <span class="word">stories</span>
+                <span class="word">destiny</span>
+                <span class="word">profiles</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header id="header"
+            class="brand-gradient text-white fixed top-0 left-0 right-0 z-50 transition-all duration-300 shadow-lg">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="@Url.Action("Index", "User")" class="text-3xl font-display font-bold">Ansh Vivah</a>
+            <nav class="hidden md:flex items-center space-x-8">
+                <a href="#hero" class="hover:text-pink-200 transition-colors duration-300">Home</a>
+                <a href="#how-it-works" class="hover:text-pink-200 transition-colors duration-300">How It Works</a>
+                <a href="#success-stories" class="hover:text-pink-200 transition-colors duration-300">Stories</a>
+                <a href="#pricing" class="hover:text-pink-200 transition-colors duration-300">Pricing</a>
+                <a href="#faq" class="hover:text-pink-200 transition-colors duration-300">FAQs</a>
+            </nav>
+            <div class="hidden md:flex items-center space-x-4">
+                <a href="@Url.Action("Login", "User", new { form = "login" })"
+                   class="px-5 py-2 rounded-full hover:bg-white/10 transition-colors duration-300">Login</a>
+                <a href="@Url.Action("Register", "User")"
+                   class="bg-white text-[#920042] px-5 py-2 rounded-full font-semibold hover:bg-pink-100 transition-all duration-300 shadow-md hover:shadow-lg transform hover:-translate-y-0.5">
+                    Sign Up Free
+                </a>
+
+            </div>
+            <button id="mobile-menu-button" class="md:hidden">
+                <i data-lucide="menu" class="w-7 h-7"></i>
+            </button>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden px-6 pb-4 flex flex-col space-y-3">
+            <a href="#hero" class="hover:text-pink-200 transition block py-2">Home</a>
+            <a href="#how-it-works" class="hover:text-pink-200 transition block py-2">How It Works</a>
+            <a href="#success-stories" class="hover:text-pink-200 transition block py-2">Stories</a>
+            <a href="#pricing" class="hover:text-pink-200 transition block py-2">Pricing</a>
+            <a href="#faq" class="hover:text-pink-200 transition block py-2">FAQs</a>
+            <div class="border-t border-white/20 pt-4 flex flex-col space-y-3">
+                <a href="@Url.Action("Login", "User", new { form = "login" })"
+                   class="w-full text-center px-4 py-2 rounded-full hover:bg-white/10 transition">Login</a>
+                <a href="@Url.Action("Register", "User")"
+                   class="bg-white text-[#920042] w-full text-center px-4 py-2 rounded-full font-semibold hover:bg-pink-100 transition shadow">
+                    Sign Up Free
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="hero" class="h-screen min-h-[700px] md:min-h-[800px] relative flex items-center">
+        <video autoplay loop muted playsinline preload="metadata" class="absolute z-0 w-full h-full object-cover">
+            <source src="https://videos.pexels.com/video-files/14299460/14299460-hd_1920_1080_25fps.mp4"
+                    type="video/mp4">
+            Your browser does not support the video tag.
+        </video>
+        <div class="absolute inset-0 bg-black/60 z-10"></div>
+
+        <div class="container mx-auto px-6 relative z-20 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+            <!-- Left Side Content -->
+            <div class="text-center lg:text-left text-white animate-fadeIn" style="animation-delay: 0.5s;">
+                <p class="text-md md:text-lg mb-4 text-pink-100 animate-fadeInUp" style="animation-delay: 0.8s;">
+                    India's most trusted matrimony service.
+                </p>
+                <h1 id="hero-headline"
+                    class="text-4xl sm:text-5xl md:text-6xl font-display mb-8 h-20 md:h-24 flex items-center justify-center lg:justify-start">
+                </h1>
+                <p class="max-w-lg mx-auto lg:mx-0 text-lg text-pink-50 animate-fadeInUp" style="animation-delay: 1s;">
+                    With millions of success stories, Ansh Vivah has connected more people for marriage than any other
+                    matrimony site!
+                </p>
+            </div>
+
+            <!-- Right Side Search Box -->
+            <div class="animate-slideIn" style="animation-delay: 0.7s;">
+                <div class="hero-box-container p-6 sm:p-8 w-full max-w-md mx-auto">
+                    <h2 class="text-2xl font-bold text-white mb-6 text-center">Find Your Special Someone</h2>
+
+                    @using (Html.BeginForm("GuestSearch", "User", FormMethod.Post, new { id = "hero-search-form", @class = "grid grid-cols-1 gap-4 items-end" }))
+                    {
+                        <div>
+                            <label for="Gender" class="block mb-2 text-sm font-medium text-white/90">I'm looking for a</label>
+                            @Html.DropDownList("Gender", new List<SelectListItem>
+                                        {
+                    new SelectListItem { Text = "Looking for", Value = ""},
+                    new SelectListItem { Text = "Bride", Value = "Bride"},
+                    new SelectListItem { Text = "Groom", Value = "Groom"}
+                }, new { @id = "looking-for", @class = "form-control" })
+                            <div id="looking-for-error" class="form-error"></div>
+                        </div>
+
+                        <div>
+                            <label for="MinAge" class="block mb-2 text-sm font-medium text-white/90">Age</label>
+                            <div class="flex items-center space-x-2">
+                                @Html.DropDownList("MinAge", Enumerable.Empty<SelectListItem>(), new { @id = "age-from", @class = "form-control" })
+                                <span class="text-white/80">to</span>
+                                @Html.DropDownList("MaxAge", Enumerable.Empty<SelectListItem>(), new { @id = "age-to", @class = "form-control" })
+                            </div>
+                            <div id="age-error" class="form-error"></div>
+                        </div>
+
+                        <div>
+                            <label for="ReligionId" class="block mb-2 text-sm font-medium text-white/90">Religion</label>
+                            @Html.DropDownListFor(m => m.ReligionId, new SelectList(ViewBag.Religions, "Value", "Text"), "Choose Religion", new { @id = "religion", @class = "form-control" })
+                            <div id="religion-error" class="form-error"></div>
+                        </div>
+
+                        <button type="submit"
+                                class="brand-gradient text-white font-bold py-3 px-6 rounded-lg transition duration-300 shadow-lg w-full hover:shadow-xl mt-4 transform hover:-translate-y-1">
+                            Let's Find
+                        </button>
+                    }
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section id="how-it-works" class="pt-20 pb-16 md:pt-24 md:pb-24 bg-white">
+        <div class="container mx-auto px-6 text-center">
+            <h2 class="text-3xl md:text-4xl font-display text-[#6b0030] mb-4 reveal">
+                Start Your Journey in 3 Simple Steps
+            </h2>
+            <p class="max-w-2xl mx-auto text-gray-600 mb-16 reveal">
+                Finding your perfect match has never been easier.
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12">
+                <!-- Step 1 -->
+                <div class="reveal p-6 rounded-lg hover:shadow-xl transition-shadow duration-300">
+                    <div class="brand-gradient inline-flex p-5 rounded-full text-white mb-6 shadow-lg">
+                        <i data-lucide="user-plus" class="w-10 h-10"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Create Your Profile</h3>
+                    <p class="text-gray-600">
+                        Sign up for free and create your detailed profile. Add photos and partner
+                        preferences to get noticed.
+                    </p>
+                </div>
+                <!-- Step 2 -->
+                <div class="reveal p-6 rounded-lg hover:shadow-xl transition-shadow duration-300"
+                     style="transition-delay: 200ms;">
+                    <div class="brand-gradient inline-flex p-5 rounded-full text-white mb-6 shadow-lg">
+                        <i data-lucide="search" class="w-10 h-10"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Search for Matches</h3>
+                    <p class="text-gray-600">
+                        Browse through thousands of verified profiles. Use our smart filters to
+                        narrow down your search.
+                    </p>
+                </div>
+                <!-- Step 3 -->
+                <div class="reveal p-6 rounded-lg hover:shadow-xl transition-shadow duration-300"
+                     style="transition-delay: 400ms;">
+                    <div class="brand-gradient inline-flex p-5 rounded-full text-white mb-6 shadow-lg">
+                        <i data-lucide="heart-handshake" class="w-10 h-10"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Connect & Communicate</h3>
+                    <p class="text-gray-600">
+                        Once you find someone interesting, express your interest and start a
+                        conversation with our secure chat.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Counter Section -->
+    <section id="stats" class="py-16 md:py-20 brand-gradient text-white">
+        <div class="container mx-auto px-6">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-8 text-center">
+                <div class="reveal">
+                    <h3 class="text-4xl md:text-5xl font-bold" data-target="2000000">0</h3>
+                    <p class="text-pink-200 mt-2">Verified Profiles</p>
+                </div>
+                <div class="reveal" style="transition-delay: 200ms;">
+                    <h3 class="text-4xl md:text-5xl font-bold" data-target="50000">0</h3>
+                    <p class="text-pink-200 mt-2">Marriages Concluded</p>
+                </div>
+                <div class="reveal" style="transition-delay: 400ms;">
+                    <h3 class="text-4xl md:text-5xl font-bold" data-target="95">0</h3>
+                    <p class="text-pink-200 mt-2">Success Rate (%)</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Success Stories Section -->
+    <section id="success-stories" class="py-16 md:py-24">
+        <div class="container mx-auto px-6 text-center">
+            <h2 class="text-3xl md:text-4xl font-display text-[#6b0030] mb-4 reveal">Real couples, real stories</h2>
+            <p class="max-w-2xl mx-auto text-gray-600 mb-12 reveal">
+                Hear from those who found love through Ansh Vivah.
+            </p>
+
+            <div class="carousel-container reveal">
+                @{
+                    // Pehle ViewBag se DataTable nikalein
+                    var successStoriesTable = ViewBag.SuccessStories as System.Data.DataTable;
+                }
+
+                <div class="carousel-track">
+                    @if (successStoriesTable != null && successStoriesTable.Rows.Count > 0)
+                    {
+                        // Loop har story ke liye chalega
+                        foreach (System.Data.DataRow row in successStoriesTable.Rows)
+                        {
+                            <div class="carousel-slide p-4">
+                                <div class="bg-white rounded-xl shadow-lg overflow-hidden p-6 text-left h-full flex flex-col border-t-4 border-[#920042]">
+                                    <img src="@Url.Content("~/Content/Gopal/SuccessStory/" + row["Media"].ToString())"
+                                         loading="lazy" alt="Happy Couple"
+                                         class="w-full h-48 object-cover rounded-lg mb-4">
+                                    <h3 class="font-bold text-xl text-[#920042]">@row["GroomName"] & @row["BrideName"]</h3>
+                                    <p class="text-gray-500 text-sm mb-3">@row["CityName"]</p>
+                                    <p class="text-gray-600 flex-grow">
+                                        "@row["Description"]"
+                                    </p>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        // Agar koi story nahi hai toh yeh message dikhega
+                        <div class="col-span-full text-center py-10">
+                            <p class="text-gray-500">No success stories available at the moment.</p>
+                        </div>
+                    }
+                </div>
+            </div>
+            <div class="carousel-dots"></div>
+        </div>
+    </section>
+
+    <!-- Pricing Section -->
+    <section id="pricing" class="py-16 md:py-24 bg-white">
+        <div class="container mx-auto px-6 text-center">
+            <h2 class="text-3xl md:text-4xl font-display text-[#6b0030] mb-4 reveal">
+                Our Membership Plans
+            </h2>
+            <p class="max-w-2xl mx-auto text-gray-600 mb-12 reveal">
+                We offer straightforward plans to help you connect with your future partner.
+            </p>
+
+            @{
+                // Pehle ViewBag se plans ki list nikalein
+                var plans = ViewBag.UserupgradeList as List<GSTLibrary.User>;
+            }
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
+                @if (plans != null && plans.Any())
+                {
+                    // Loop har plan ke liye chalega
+                    foreach (var plan in plans)
+                    {
+                        <div class="border @(plan.IsbestValue == 1 ? "border-2 border-[#920042] bg-pink-50/30" : "border-gray-200") rounded-xl p-8 text-center reveal shadow-sm hover:shadow-xl transition-all duration-300 relative">
+                            @if (plan.IsbestValue == 1)
+                            {
+                                <span class="absolute top-0 -translate-y-1/2 left-1/2 -translate-x-1/2 bg-[#920042] text-white text-xs font-bold px-3 py-1 rounded-full">
+                                    BEST VALUE
+                                </span>
+                            }
+
+                            <h3 class="text-2xl font-bold text-gray-800">@plan.PlanName</h3>
+                            <p class="text-gray-500 mt-2">Duration: @plan.Duration</p>
+                            <div class="my-6">
+                                <span class="text-4xl font-bold">₹@plan.Amount</span>
+                            </div>
+
+                            <ul class="space-y-3 text-gray-600 text-left w-fit mx-auto my-6">
+                                <li class="flex items-center"><i class="fas fa-check-circle text-green-500 mr-2"></i> <strong>@plan.ProfileCardSD</strong> Profile Views</li>
+                                <li class="flex items-center"><i class="fas fa-check-circle text-green-500 mr-2"></i> <strong>@plan.InterestSD</strong> Interests</li>
+                                <li class="flex items-center"><i class="fas fa-check-circle text-green-500 mr-2"></i> <strong>@plan.MessagePersonSD</strong> People to Message</li>
+                                <li class="flex items-center"><i class="fas fa-check-circle text-green-500 mr-2"></i> <strong>@plan.MessageLimitSD</strong> Messages per Person</li>
+                                <li class="flex items-center"><i class="fas fa-check-circle text-green-500 mr-2"></i> <strong>@plan.ViewProfileSD</strong> Full Profile Views</li>
+                            </ul>
+
+                            <a href="@Url.Action("Register", "User")" class="mt-8 block w-full brand-gradient text-white font-bold py-3 px-6 rounded-lg hover:shadow-lg transition shadow-md">
+                                Choose Plan
+                            </a>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="col-span-full text-center py-10">
+                        <p class="text-gray-500">No membership plans available at the moment.</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+
+
+    <section id="member-videos" class="py-16 md:py-24 bg-white">
+        <div class="container mx-auto px-6 text-center">
+            <h2 class="text-3xl md:text-4xl font-display text-[#6b0030] mb-4 reveal">
+                What Our Members Say
+            </h2>
+            <p class="max-w-2xl mx-auto text-gray-600 mb-12 reveal">
+                Real stories from members who found their life partners with us.
+            </p>
+
+            <!-- Video Carousel Container -->
+            <div class="relative">
+                <!-- Carousel Wrapper -->
+                <div class="overflow-hidden">
+                    <!-- Carousel Track -->
+                    <div id="video-track" class="flex transition-transform duration-500 ease-in-out">
+                        <!-- Video Card 1 -->
+                        <div class="video-card w-full md:w-1/2 lg:w-1/3 flex-shrink-0 p-2">
+                            <div class="h-56 bg-white rounded-xl shadow-lg overflow-hidden relative group cursor-pointer">
+                                <video loop muted playsinline preload="metadata" class="w-full h-full object-cover">
+                                    <source src="~/Content/Assets/Ad/Vid6.mp4" type="video/mp4">
+                                </video>
+                                <div class="play-overlay absolute inset-0 bg-black/30 flex items-center justify-center opacity-100 group-hover:opacity-100 transition-opacity">
+                                    <i data-lucide="play-circle" class="w-16 h-16 text-white/80 group-hover:text-white group-hover:scale-110 transition-all pointer-events-none"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Video Card 2 -->
+                        <div class="video-card w-full md:w-1/2 lg:w-1/3 flex-shrink-0 p-2">
+                            <div class="h-56 bg-white rounded-xl shadow-lg overflow-hidden relative group cursor-pointer">
+                                <video loop muted playsinline preload="metadata" class="w-full h-full object-cover">
+                                    <source src="~/Content/Assets/Ad/Vid2.mp4" type="video/mp4">
+                                </video>
+                                <div class="play-overlay absolute inset-0 bg-black/30 flex items-center justify-center">
+                                    <i data-lucide="play-circle" class="w-16 h-16 text-white/80 group-hover:text-white group-hover:scale-110 transition-all pointer-events-none"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Video Card 3 -->
+                        <div class="video-card w-full md:w-1/2 lg:w-1/3 flex-shrink-0 p-2">
+                            <div class="h-56 bg-white rounded-xl shadow-lg overflow-hidden relative group cursor-pointer">
+                                <video loop muted playsinline preload="metadata" class="w-full h-full object-cover">
+                                    <source src="~/Content/Assets/Ad/Vid3.mp4" type="video/mp4">
+                                </video>
+                                <div class="play-overlay absolute inset-0 bg-black/30 flex items-center justify-center">
+                                    <i data-lucide="play-circle" class="w-16 h-16 text-white/80 group-hover:text-white group-hover:scale-110 transition-all pointer-events-none"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Video Card 6 -->
+                        <div class="video-card w-full md:w-1/2 lg:w-1/3 flex-shrink-0 p-2">
+                            <div class="h-56 bg-white rounded-xl shadow-lg overflow-hidden relative group cursor-pointer">
+                                <video loop muted playsinline preload="metadata" class="w-full h-full object-cover">
+                                    <source src="~/Content/Assets/Ad/Vid7.mp4" type="video/mp4">
+                                </video>
+                                <div class="play-overlay absolute inset-0 bg-black/30 flex items-center justify-center">
+                                    <i data-lucide="play-circle" class="w-16 h-16 text-white/80 group-hover:text-white group-hover:scale-110 transition-all pointer-events-none"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Video Card 4 -->
+                        <div class="video-card w-full md:w-1/2 lg:w-1/3 flex-shrink-0 p-2">
+                            <div class="h-56 bg-white rounded-xl shadow-lg overflow-hidden relative group cursor-pointer">
+                                <video loop muted playsinline preload="metadata" class="w-full h-full object-cover">
+                                    <source src="~/Content/Assets/Ad/Vid4.mp4" type="video/mp4">
+                                </video>
+                                <div class="play-overlay absolute inset-0 bg-black/30 flex items-center justify-center">
+                                    <i data-lucide="play-circle" class="w-16 h-16 text-white/80 group-hover:text-white group-hover:scale-110 transition-all pointer-events-none"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Video Card 5 -->
+                        <div class="video-card w-full md:w-1/2 lg:w-1/3 flex-shrink-0 p-2">
+                            <div class="h-56 bg-white rounded-xl shadow-lg overflow-hidden relative group cursor-pointer">
+                                <video loop muted playsinline preload="metadata" class="w-full h-full object-cover">
+                                    <source src="~/Content/Assets/Ad/Vid5.mp4" type="video/mp4">
+                                </video>
+                                <div class="play-overlay absolute inset-0 bg-black/30 flex items-center justify-center">
+                                    <i data-lucide="play-circle" class="w-16 h-16 text-white/80 group-hover:text-white group-hover:scale-110 transition-all pointer-events-none"></i>
+                                </div>
+                            </div>
+                        </div>
+
+
+                    </div>
+                </div>
+
+                <!-- Navigation Buttons -->
+                <button id="prev-video-btn" class="absolute top-1/2 -left-4 -translate-y-1/2 z-10 bg-white/80 backdrop-blur-sm rounded-full w-10 h-10 flex items-center justify-center shadow-md hover:bg-white transition disabled:opacity-0">
+                    <i data-lucide="chevron-left" class="w-6 h-6 text-gray-700"></i>
+                </button>
+                <button id="next-video-btn" class="absolute top-1/2 -right-4 -translate-y-1/2 z-10 bg-white/80 backdrop-blur-sm rounded-full w-10 h-10 flex items-center justify-center shadow-md hover:bg-white transition disabled:opacity-0">
+                    <i data-lucide="chevron-right" class="w-6 h-6 text-gray-700"></i>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ✅ NEW: Feedback / Testimonials Section -->
+    <section id="feedback" class="py-16 md:py-24">
+        <div class="container mx-auto px-6 text-center">
+            <h2 class="text-3xl md:text-4xl font-display text-[#6b0030] mb-4 reveal">
+                Trusted by Millions of Hearts
+            </h2>
+            <p class="max-w-2xl mx-auto text-gray-600 mb-8 reveal">
+                Our members love the connections they've made on Ansh Vivah.
+            </p>
+        </div>
+
+        @{
+            var feedbackList = ViewBag.FeedbackList as List<GSTLibrary.User>;
+        }
+
+        @if (feedbackList != null && feedbackList.Any())
+        {
+            <div class="marquee-container reveal">
+                <div class="marquee-track">
+                    <!-- Original Items -->
+                    @foreach (var feedback in feedbackList)
+                    {
+                        <div class="marquee-card p-4">
+                            <div class="bg-white rounded-xl shadow-lg p-6 h-full flex flex-col text-left border-b-4 border-[#920042]">
+                                <div class="flex items-center mb-4">
+                                    <img src="@Url.Content("~/Content/FeedbackPhotos/" + feedback.Photo)"
+                                         onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name=@(feedback.FullName)&background=8a003c&color=fff';"
+                                         alt="Photo of @feedback.FullName"
+                                         class="w-16 h-16 rounded-full object-cover mr-4 border-2 border-pink-200">
+                                    <div>
+                                        <h4 class="font-bold text-lg text-gray-800">@feedback.FullName</h4>
+                                        <p class="text-sm text-gray-500">@feedback.UserCode</p> <!-- UserCode contains CityName -->
+                                    </div>
+                                </div>
+                                <div class="flex items-center text-yellow-500 mb-3">
+                                    @for (int i = 0; i < feedback.Rating; i++)
+                                    {
+                                        <i class="fas fa-star"></i>
+                                    }
+                                    @for (int i = 0; i < (5 - feedback.Rating); i++)
+                                    {
+                                        <i class="far fa-star"></i>
+                                    }
+                                </div>
+                                <p class="text-gray-600 italic flex-grow">
+                                    "@feedback.Feedback"
+                                </p>
+                            </div>
+                        </div>
+                    }
+                    <!-- Duplicated Items for seamless loop -->
+                    @foreach (var feedback in feedbackList)
+                    {
+                        <div class="marquee-card p-4">
+                            <div class="bg-white rounded-xl shadow-lg p-6 h-full flex flex-col text-left border-b-4 border-[#920042]">
+                                <div class="flex items-center mb-4">
+                                    <img src="@Url.Content("~/Content/FeedbackPhotos/" + feedback.Photo)"
+                                         onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name=@(feedback.FullName)&background=8a003c&color=fff';"
+                                         alt="Photo of @feedback.FullName"
+                                         class="w-16 h-16 rounded-full object-cover mr-4 border-2 border-pink-200">
+                                    <div>
+                                        <h4 class="font-bold text-lg text-gray-800">@feedback.FullName</h4>
+                                        <p class="text-sm text-gray-500">@feedback.UserCode</p> <!-- UserCode contains CityName -->
+                                    </div>
+                                </div>
+                                <div class="flex items-center text-yellow-500 mb-3">
+                                    @for (int i = 0; i < feedback.Rating; i++)
+                                    {
+                                        <i class="fas fa-star"></i>
+                                    }
+                                    @for (int i = 0; i < (5 - feedback.Rating); i++)
+                                    {
+                                        <i class="far fa-star"></i>
+                                    }
+                                </div>
+                                <p class="text-gray-600 italic flex-grow">
+                                    "@feedback.Feedback"
+                                </p>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    </section>
+
+
+    <!-- FAQ Section -->
+    <section id="faq" class="py-16 md:py-24">
+        <div class="container mx-auto px-6">
+            <h2 class="text-3xl md:text-4xl font-display text-[#6b0030] mb-4 text-center reveal">
+                Frequently Asked Questions
+            </h2>
+            <p class="max-w-2xl mx-auto text-gray-600 mb-12 text-center reveal">Have questions? We've got answers.</p>
+            <div class="max-w-3xl mx-auto space-y-4">
+                <!-- FAQ Item 1 -->
+                <div class="faq-item bg-white rounded-lg shadow-sm border border-gray-200 reveal">
+                    <div class="faq-question flex justify-between items-center p-5 cursor-pointer">
+                        <h4 class="font-semibold text-lg">Is it free to register on Ansh Vivah?</h4>
+                        <i data-lucide="plus" class="faq-icon w-6 h-6 text-[#920042]"></i>
+                    </div>
+                    <div class="faq-answer px-5 text-gray-600">
+                        <p>
+                            Absolutely! You can create your profile for free, browse through profiles, and receive
+                            interests from other members. To initiate contact and use premium features, you will need to
+                            upgrade to a paid membership.
+                        </p>
+                    </div>
+                </div>
+                <!-- FAQ Item 2 -->
+                <div class="faq-item bg-white rounded-lg shadow-sm border border-gray-200 reveal">
+                    <div class="faq-question flex justify-between items-center p-5 cursor-pointer">
+                        <h4 class="font-semibold text-lg">How do you verify profiles?</h4>
+                        <i data-lucide="plus" class="faq-icon w-6 h-6 text-[#920042]"></i>
+                    </div>
+                    <div class="faq-answer px-5 text-gray-600">
+                        <p>
+                            We have a multi-step verification process. We verify mobile numbers via OTP and encourage
+                            members to upload a government-issued ID for a "Verified" badge, ensuring a higher level of
+                            trust and authenticity on the platform.
+                        </p>
+                    </div>
+                </div>
+                <!-- FAQ Item 3 -->
+                <div class="faq-item bg-white rounded-lg shadow-sm border border-gray-200 reveal">
+                    <div class="faq-question flex justify-between items-center p-5 cursor-pointer">
+                        <h4 class="font-semibold text-lg">Can I keep my photos private?</h4>
+                        <i data-lucide="plus" class="faq-icon w-6 h-6 text-[#920042]"></i>
+                    </div>
+                    <div class="faq-answer px-5 text-gray-600">
+                        <p>
+                            Yes, you have full control over your privacy. You can choose to make your photos visible to
+                            all members, only to members you accept, or keep them completely private. You can manage
+                            these settings from your profile dashboard.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- Floating Chat Icon -->
+    <div id="anshv-chat-toggle">
+        <i class="fas fa-comments"></i>
+    </div>
+
+    <!-- AI Assistant Widget (Initially Hidden) -->
+    <div id="anshv-assistant-widget" style="display:none;">
+        <div id="anshv-assistant-header">
+            <span>Help Desk</span>
+            <button id="anshv-close-widget" style="float:right;background:none;border:none;color:white;font-size:16px;">✖</button>
+        </div>
+        <div id="anshv-assistant-messages">
+            <div class="anshv-message assistant-bubble">Welcome! How can I assist you today?</div>
+        </div>
+        <div id="anshv-assistant-input-area">
+            <input type="text" id="anshv-user-text" placeholder="Type your question..." autocomplete="off" />
+            <button id="anshv-send-trigger">Send</button>
+        </div>
+    </div>
+
+    <!-- 2. CSS Styling for the Widget (Unique Class Names) -->
+    <style>
+        /* Main container for the assistant widget */
+        #anshv-assistant-widget {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            width: 360px;
+            background: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            z-index: 1000;
+        }
+
+        /* Header section */
+        #anshv-assistant-header {
+            background-image: linear-gradient(135deg, #920042 0%, #6b0030 100%);
+            color: white;
+            padding: 12px 15px;
+            font-weight: bold;
+            font-size: 16px;
+            text-align: center;
+        }
+
+        /* Message display area */
+        #anshv-assistant-messages {
+            height: 400px;
+            overflow-y: auto;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* General styling for each message bubble */
+        .anshv-message {
+            margin-bottom: 12px;
+            padding: 9px 14px;
+            border-radius: 20px;
+            max-width: 85%;
+            line-height: 1.5;
+        }
+
+            /* Styling for bubbles from the user */
+            .anshv-message.user-bubble {
+                background: linear-gradient(135deg, #920042 0%, #6b0030 100%);
+                color: white;
+                align-self: flex-end; /* Aligns to the right */
+                border-bottom-right-radius: 5px;
+            }
+
+            /* Styling for bubbles from the AI assistant */
+            .anshv-message.assistant-bubble {
+                background-color: #f0f2f5;
+                color: #333;
+                align-self: flex-start; /* Aligns to the left */
+                border-bottom-left-radius: 5px;
+            }
+
+        /* Input area at the bottom */
+        #anshv-assistant-input-area {
+            display: flex;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        /* Text input field */
+        #anshv-user-text {
+            flex-grow: 1;
+            border: none;
+            padding: 14px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        /* Send button */
+        #anshv-send-trigger {
+            border: none;
+            background: linear-gradient(135deg, #920042 0%, #6b0030 100%);
+            color: white;
+            padding: 0 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.2s;
+        }
+
+            #anshv-send-trigger:hover {
+                background: #0056b3;
+            }
+
+        /* Floating chat button */
+        #anshv-chat-toggle {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #920042 0%, #6b0030 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            z-index: 1001;
+            transition: transform 0.2s;
+        }
+
+            #anshv-chat-toggle:hover {
+                transform: scale(1.1);
+            }
+
+        /* Chat widget (same as before, but hidden by default) */
+        #anshv-assistant-widget {
+            position: fixed;
+            bottom: 90px;
+            right: 25px;
+            width: 360px;
+            background: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            z-index: 1000;
+            animation: fadeInUp 0.3s ease;
+        }
+
+        /* Animation for widget opening */
+        @@keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+    <!-- NOTE: This requires jQuery. MVC projects usually include it by default in _Layout.cshtml -->
+    <script src="~/Scripts/jquery-3.7.0.min.js"></script>
+    <script src="~/Scripts/bootstrap.bundle.min.js"></script>
+    <script src="~/Content/Layout/User/Layout.js"></script>
+    <script>
+        // --- AI CHAT WIDGET LOGIC ---
+        $(document).ready(function () {
+            function scrollMessagesToEnd() {
+                var messageContainer = $('#anshv-assistant-messages');
+                messageContainer.scrollTop(messageContainer[0].scrollHeight);
+            }
+
+            function processUserInput(userText) {
+                if (!userText || userText.trim() === "") return;
+
+                $('#anshv-assistant-messages').append(
+                    '<div class="anshv-message user-bubble">' + $('<div>').text(userText).html() + '</div>'
+                );
+
+                $.ajax({
+                    url: '/api/aichat',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({ message: userText }),
+                    success: function (response) {
+                        if (response && response.reply) {
+                            $('#anshv-assistant-messages').append(
+                                '<div class="anshv-message assistant-bubble">' + $('<div>').text(response.reply).html() + '</div>'
+                            );
+                            scrollMessagesToEnd();
+                        }
+                    }
+                });
+
+                $('#anshv-user-text').val("");
+            }
+
+            // ✅ Send button + Enter key
+            $('#anshv-send-trigger').on('click', function () {
+                processUserInput($('#anshv-user-text').val());
+            });
+            $('#anshv-user-text').on('keypress', function (e) {
+                if (e.which === 13) {
+                    processUserInput($(this).val());
+                    e.preventDefault();
+                }
+            });
+
+            // ✅ Toggle widget open/close
+            $('#anshv-chat-toggle').on('click', function () {
+                $(this).hide();
+                $('#anshv-assistant-widget').fadeIn();
+            });
+
+            $('#anshv-close-widget').on('click', function () {
+                $('#anshv-assistant-widget').fadeOut(function () {
+                    $('#anshv-chat-toggle').show();
+                });
+            });
+        });
+    </script>
+
+
+    <!-- Footer -->
+    <footer class="brand-gradient text-white pt-16 pb-8">
+        <div class="container mx-auto px-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
+                <div class="md:col-span-2 lg:col-span-1">
+                    <h3 class="text-2xl font-display font-bold mb-4">Ansh Vivah</h3>
+                    <p class="text-pink-200">
+                        Your search for a perfect life partner ends here. Join us and start a
+                        beautiful journey.
+                    </p>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4 text-lg">Quick Links</h4>
+                    <ul class="space-y-2 text-pink-200">
+                        <li><a href="#how-it-works" class="hover:text-white transition-colors">How It Works</a></li>
+                        <li><a href="#success-stories" class="hover:text-white transition-colors">Stories</a></li>
+                        <li><a href="#pricing" class="hover:text-white transition-colors">Pricing Plans</a></li>
+                        <li><a href="#faq" class="hover:text-white transition-colors">FAQs</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4 text-lg">Legal</h4>
+                    <ul class="space-y-2 text-pink-200">
+                        <li><a href="#" class="hover:text-white transition-colors">Terms of Use</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Privacy Policy</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4 text-lg">Follow Us</h4>
+                    <div class="flex space-x-4">
+                        <a href="#"
+                           class="text-pink-200 hover:text-white transform hover:scale-110 transition-transform">
+                            <i data-lucide="facebook" class="w-6 h-6"></i>
+                        </a>
+                        <a href="#"
+                           class="text-pink-200 hover:text-white transform hover:scale-110 transition-transform">
+                            <i data-lucide="twitter" class="w-6 h-6"></i>
+                        </a>
+                        <a href="#"
+                           class="text-pink-200 hover:text-white transform hover:scale-110 transition-transform">
+                            <i data-lucide="instagram" class="w-6 h-6"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-white/20 mt-10 pt-6 text-center text-pink-200 text-sm">
+                <p>&copy; 2024 Ansh Vivah Matrimony. All Rights Reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- Initialize Lucide Icons ---
+            lucide.createIcons();
+
+            // --- Mobile Menu Toggle ---
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenuButton.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+
+            // --- Header background on scroll ---
+            const header = document.getElementById('header');
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 50) {
+                    header.classList.add('bg-opacity-95', 'backdrop-blur-sm');
+                } else {
+                    header.classList.remove('bg-opacity-95', 'backdrop-blur-sm');
+                }
+            });
+
+            // --- Age Dropdown Population & Validation ---
+            //const ageFromSelect = document.getElementById('age-from');
+            //const ageToSelect = document.getElementById('age-to');
+
+            //const populateAges = (select, start, end, selectedVal) => {
+            //    if (!select) return;
+            //    select.innerHTML = '';
+            //    for (let i = start; i <= end; i++) {
+            //        const option = document.createElement('option');
+            //        option.value = i;
+            //        option.textContent = i;
+            //        if (i === selectedVal) {
+            //            option.selected = true;
+            //        }
+            //        select.appendChild(option);
+            //    }
+            //};
+
+            //populateAges(ageFromSelect, 18, 70, 22);
+            //populateAges(ageToSelect, 18, 70, 30);
+
+            //ageFromSelect.addEventListener('change', () => {
+            //    const fromAge = parseInt(ageFromSelect.value, 10);
+            //    const toAge = parseInt(ageToSelect.value, 10);
+            //    populateAges(ageToSelect, fromAge, 70, Math.max(fromAge, toAge));
+            //});
+
+            // --- Hero Search Form Validation & Submission ---
+            @*const heroSearchForm = document.getElementById('hero-search-form');
+            const loadingOverlay = document.getElementById('loading-overlay');
+            const formErrorMessage = document.getElementById('form-error-message');
+            const errorList = document.getElementById('error-list');
+
+            if (heroSearchForm && loadingOverlay) {
+                heroSearchForm.addEventListener('submit', (event) => {
+                    event.preventDefault();
+
+                    // Reset error states
+                    document.querySelectorAll('.form-error').forEach(el => el.style.display = 'none');
+                    document.querySelectorAll('.form-input').forEach(el => el.classList.remove('error-border'));
+                    formErrorMessage.style.display = 'none';
+                    errorList.innerHTML = '';
+
+                    // Get form values
+                    const lookingFor = document.getElementById('looking-for').value;
+                    const ageFrom = parseInt(document.getElementById('age-from').value, 10);
+                    const ageTo = parseInt(document.getElementById('age-to').value, 10);
+                    const city = document.getElementById('city').value.trim();
+
+                    // Validate form
+                    const errors = [];
+
+                    if (!city) {
+                        errors.push('Please enter a city to search in');
+                        document.getElementById('city-error').textContent = 'Please enter a city';
+                        document.getElementById('city-error').style.display = 'block';
+                        document.getElementById('city').classList.add('error-border');
+                    }
+
+                    if (ageFrom > ageTo) {
+                        errors.push('"Age from" cannot be greater than "Age to"');
+                        document.getElementById('age-error').textContent = '"Age from" cannot be greater than "Age to"';
+                        document.getElementById('age-error').style.display = 'block';
+                        document.getElementById('age-from').classList.add('error-border');
+                        document.getElementById('age-to').classList.add('error-border');
+                    }
+
+                    if (errors.length > 0) {
+                        formErrorMessage.style.display = 'block';
+                        errors.forEach(error => {
+                            const li = document.createElement('li');
+                            li.textContent = error;
+                            errorList.appendChild(li);
+                        });
+                        return;
+                    }
+
+                    // Store search criteria in sessionStorage to repopulate after login
+                    sessionStorage.setItem('searchCriteria', JSON.stringify({
+                        lookingFor,
+                        ageFrom,
+                        ageTo,
+                        city
+                    }));
+
+                    // Show the loading overlay
+                    loadingOverlay.classList.remove('hidden');
+                    loadingOverlay.classList.add('flex');
+
+                    // Wait for 3 seconds then redirect with message
+                    setTimeout(() => {
+                        // Construct the URL with a message parameter
+                        window.location.href = '@Url.Action("Login", "User")?message=login_required&form=login&source=search';
+                    }, 2000); // 3-second delay
+                });
+            }*@
+
+            // --- Scroll Reveal Animation ---
+            const revealObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, { threshold: 0.1 });
+            document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+            // --- Animated Counter ---
+            const statsSection = document.getElementById('stats');
+            if (statsSection) {
+                const counters = statsSection.querySelectorAll('[data-target]');
+                const startCounter = (el) => {
+                    const target = +el.dataset.target;
+                    const duration = 2000;
+                    let current = 0;
+                    const stepTime = 10;
+                    const totalSteps = duration / stepTime;
+                    const increment = target / totalSteps;
+                    const timer = setInterval(() => {
+                        current += increment;
+                        if (current >= target) {
+                            clearInterval(timer);
+                            el.innerText = target.toLocaleString();
+                        } else {
+                            el.innerText = Math.ceil(current).toLocaleString();
+                        }
+                    }, stepTime);
+                };
+
+                const statsObserver = new IntersectionObserver((entries, observer) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            counters.forEach(startCounter);
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.5 });
+                statsObserver.observe(statsSection);
+            }
+
+            // --- Success Stories Carousel ---
+            const track = document.querySelector('.carousel-track');
+            const dotsContainer = document.querySelector('.carousel-dots');
+            if (track && dotsContainer) {
+                const originalSlides = Array.from(track.children);
+                const slideCount = originalSlides.length;
+                let slideWidth = originalSlides[0].getBoundingClientRect().width;
+                let currentIndex = 0;
+                let autoPlayInterval;
+
+                // Clone slides for infinite loop effect
+                originalSlides.forEach(slide => track.appendChild(slide.cloneNode(true)));
+
+                // Clear existing dots and create new ones
+                dotsContainer.innerHTML = '';
+                for (let i = 0; i < slideCount; i++) {
+                    const dot = document.createElement('button');
+                    dot.classList.add('dot');
+                    if (i === 0) dot.classList.add('active');
+                    dot.addEventListener('click', () => {
+                        moveToSlide(i);
+                        resetAutoPlay();
+                    });
+                    dotsContainer.appendChild(dot);
+                }
+                const dots = Array.from(dotsContainer.children);
+
+                const moveToSlide = (index) => {
+                    track.style.transition = 'transform 0.5s ease-in-out';
+                    track.style.transform = 'translateX(-' + slideWidth * index + 'px)';
+                    currentIndex = index;
+                    dots.forEach(d => d.classList.remove('active'));
+                    if (dots[currentIndex % slideCount]) {
+                        dots[currentIndex % slideCount].classList.add('active');
+                    }
+                };
+
+                const handleTransitionEnd = () => {
+                    if (currentIndex >= slideCount) {
+                        track.style.transition = 'none';
+                        currentIndex = 0;
+                        track.style.transform = 'translateX(0)';
+                    }
+                };
+                track.addEventListener('transitionend', handleTransitionEnd);
+
+                const startAutoPlay = () => {
+                    autoPlayInterval = setInterval(() => {
+                        moveToSlide(currentIndex + 1);
+                    }, 4000);
+                };
+
+                const resetAutoPlay = () => {
+                    clearInterval(autoPlayInterval);
+                    startAutoPlay();
+                };
+
+                const updateCarouselDimensions = () => {
+                    slideWidth = originalSlides[0].getBoundingClientRect().width;
+                    moveToSlide(currentIndex);
+                };
+
+                window.addEventListener('resize', updateCarouselDimensions);
+
+                startAutoPlay();
+            }
+
+            // --- Hero Typing Animation ---
+            const headline = document.getElementById('hero-headline');
+            if (headline) {
+                const words = ["Find your Soulmate", "Begin your Story", "Discover True Love"];
+                let i = 0, j = 0, currentWord = "", isDeleting = false;
+
+                function type() {
+                    currentWord = words[i];
+                    let text;
+                    if (isDeleting) {
+                        text = currentWord.substring(0, j--);
+                    } else {
+                        text = currentWord.substring(0, j++);
+                    }
+                    headline.innerHTML = text + '<span class="cursor"></span>';
+                    let typeSpeed = isDeleting ? 50 : 150;
+
+                    if (!isDeleting && j > currentWord.length) {
+                        isDeleting = true;
+                        typeSpeed = 2000; // Pause at end of word
+                    } else if (isDeleting && j < 0) {
+                        isDeleting = false;
+                        j = 0;
+                        i = (i + 1) % words.length;
+                        typeSpeed = 500; // Pause before new word
+                    }
+                    setTimeout(type, typeSpeed);
+                }
+                type();
+            }
+
+            // --- FAQ Accordion ---
+            const faqItems = document.querySelectorAll('.faq-item');
+            faqItems.forEach(item => {
+                const question = item.querySelector('.faq-question');
+                question.addEventListener('click', () => {
+                    // Close other active items
+                    faqItems.forEach(otherItem => {
+                        if (otherItem !== item && otherItem.classList.contains('active')) {
+                            otherItem.classList.remove('active');
+                        }
+                    });
+                    // Toggle current item
+                    item.classList.toggle('active');
+                });
+            });
+
+            // --- Pricing Toggle ---
+            // NOTE: This script is no longer needed for the static plan section but is kept for reference
+            // in case you want to switch back. It won't cause any errors.
+            const pricingToggle = document.getElementById('pricing-toggle-checkbox');
+            if (pricingToggle) {
+                const monthlyLabel = document.getElementById('monthly-label');
+                const yearlyLabel = document.getElementById('yearly-label');
+                const pricePlans = document.querySelectorAll('.price-plan');
+
+                pricingToggle.addEventListener('change', () => {
+                    const isYearly = pricingToggle.checked;
+                    monthlyLabel.classList.toggle('active', !isYearly);
+                    yearlyLabel.classList.toggle('active', isYearly);
+
+                    pricePlans.forEach(plan => {
+                        const priceEl = plan.querySelector('span:first-child');
+                        const periodEl = plan.querySelector('span:last-child');
+                        if (isYearly) {
+                            priceEl.textContent = plan.dataset.yearly;
+                            periodEl.textContent = plan.dataset.yearlyPeriod;
+                        } else {
+                            priceEl.textContent = plan.dataset.monthly;
+                            periodEl.textContent = plan.dataset.monthlyPeriod;
+                        }
+                    });
+                });
+            }
+
+
+            /// for video
+            // --- Member Videos Toggle ---
+            const videoSection = document.getElementById('member-videos');
+            if (videoSection) {
+                const videoTrack = videoSection.querySelector('#video-track');
+                const prevBtn = videoSection.querySelector('#prev-video-btn');
+                const nextBtn = videoSection.querySelector('#next-video-btn');
+                const videoCards = Array.from(videoTrack.querySelectorAll('.video-card'));
+
+                let currentIndex = 0;
+                const totalCards = videoCards.length;
+
+                const getCardsPerPage = () => {
+                    if (window.innerWidth >= 1024) return 3;
+                    if (window.innerWidth >= 768) return 2;
+                    return 1;
+                };
+
+                const updateCarousel = () => {
+                    const cardsPerPage = getCardsPerPage();
+                    const cardWidth = videoCards[0].offsetWidth;
+                    const offset = -currentIndex * cardWidth;
+
+                    videoTrack.style.transform = `translateX(-${offset}px)`;
+
+                    // Update button states
+                    prevBtn.disabled = currentIndex === 0;
+                    nextBtn.disabled = currentIndex >= totalCards - cardsPerPage;
+
+                    prevBtn.classList.toggle('opacity-50', prevBtn.disabled);
+                    prevBtn.classList.toggle('cursor-not-allowed', prevBtn.disabled);
+                    nextBtn.classList.toggle('opacity-50', nextBtn.disabled);
+                    nextBtn.classList.toggle('cursor-not-allowed', nextBtn.disabled);
+                };
+
+                prevBtn.addEventListener('click', () => {
+                    if (currentIndex > 0) {
+                        videoCards.forEach(resetVideoState); // Stop videos before sliding
+                        currentIndex--;
+                        updateCarousel();
+                    }
+                });
+
+                nextBtn.addEventListener('click', () => {
+                    const cardsPerPage = getCardsPerPage();
+                    if (currentIndex < totalCards - cardsPerPage) {
+                        videoCards.forEach(resetVideoState); // Stop videos before sliding
+                        currentIndex++;
+                        updateCarousel();
+                    }
+                });
+
+                window.addEventListener('resize', () => {
+                    const cardsPerPage = getCardsPerPage();
+                    // Adjust currentIndex if it becomes out of bounds
+                    if (currentIndex > totalCards - cardsPerPage) {
+                        currentIndex = totalCards - cardsPerPage;
+                    }
+                    updateCarousel();
+                });
+
+                // --- In-Place Video Playback Logic ---
+                const resetVideoState = (card) => {
+                    const video = card.querySelector('video');
+                    const overlay = card.querySelector('.play-overlay');
+                    if (video) {
+                        video.pause();
+                        video.controls = false;
+                        video.muted = true;
+                        video.currentTime = 0;
+                        if (overlay) overlay.style.opacity = '1';
+                    }
+                };
+
+                videoCards.forEach(card => {
+                    const video = card.querySelector('video');
+                    const overlay = card.querySelector('.play-overlay');
+
+                    card.addEventListener('click', (e) => {
+                        // Prevent click from propagating if it's on a control
+                        if (e.target.tagName === 'VIDEO' && video.controls) return;
+
+                        // Pause all other videos
+                        videoCards.forEach(otherCard => {
+                            if (otherCard !== card) {
+                                resetVideoState(otherCard);
+                            }
+                        });
+
+                        // Toggle play/pause for the clicked video
+                        if (video.paused) {
+                            video.controls = true;
+                            video.muted = false;
+                            video.play();
+                            overlay.style.opacity = '0';
+                        } else {
+                            video.pause();
+                            video.controls = false;
+                            overlay.style.opacity = '1';
+                        }
+                    });
+
+                    video.addEventListener('ended', () => {
+                        resetVideoState(card);
+                    });
+                });
+
+                // Initial setup
+                updateCarousel();
+            }
+        });
+    </script>
+</body>
+
+<script>
+    $(document).ready(function () {
+
+
+        function initializeCustomSelect(selector) {
+            $(selector).each(function () {
+                const $originalSelect = $(this);
+                // Agar dropdown pehle se bana hai toh sirf options update karo
+                if ($originalSelect.parent().is('.custom-select-container')) {
+                    const $container = $originalSelect.parent();
+                    const $optionsList = $container.find('.custom-select-options ul');
+                    const $valueDisplay = $container.find('.custom-select-value');
+                    $optionsList.empty();
+                    $originalSelect.find('option').each(function () {
+                        const $option = $(this);
+                        if ($option.is(':disabled')) return; // Placeholder ko list mein mat dikhao
+                        const text = $option.text();
+                        const value = $option.val();
+                        const $li = $('<li></li>').text(text).attr('data-value', value);
+                        $optionsList.append($li);
+                    });
+                    $valueDisplay.text($originalSelect.find('option:selected').text());
+                    return;
+                }
+
+                // Pehli baar dropdown banane ka code
+                $originalSelect.wrap('<div class="custom-select-container"></div>').hide();
+                const $container = $originalSelect.parent();
+                const selectId = $originalSelect.attr('id');
+                let searchBoxHtml = '';
+                let optionsContainerClass = 'custom-select-options';
+
+                // Sirf Age dropdowns mein search box rakho
+                if (selectId === 'age-from' || selectId === 'age-to') {
+                    searchBoxHtml = `<div class="custom-select-search-container"><input type="text" class="custom-select-search" placeholder="Search..."></div>`;
+                } else {
+                    optionsContainerClass += ' no-search';
+                }
+
+                $container.append('<div class="custom-select-value"></div>');
+                $container.append(`<div class="${optionsContainerClass}">${searchBoxHtml}<ul></ul></div>`);
+ 
+                const $valueDisplay = $container.find('.custom-select-value');
+                const $optionsList = $container.find('.custom-select-options ul');
+                const $searchInput = $container.find('.custom-select-search');
+
+                function updateOptions() {
+                    $optionsList.empty();
+                    $originalSelect.find('option').each(function () {
+                        if ($(this).is(':disabled')) return;
+                        $optionsList.append($('<li></li>').text($(this).text()).attr('data-value', $(this).val()));
+                    });
+                    $valueDisplay.text($originalSelect.find('option:selected').text());
+                }
+                updateOptions();
+
+                $searchInput.on('keyup', function () {
+                    const filter = $(this).val().toUpperCase();
+                    $optionsList.find('li').each(function () {
+                        $(this).toggle($(this).text().toUpperCase().indexOf(filter) > -1);
+                    });
+                });
+
+                $searchInput.on('click', e => e.stopPropagation());
+
+                $valueDisplay.on('click', function (e) {
+                    e.stopPropagation();
+                    $('.custom-select-container').not($container).removeClass('open');
+                    $container.toggleClass('open');
+                    if ($container.hasClass('open') && $searchInput.length) {
+                        $searchInput.focus();
+                    }
+                });
+
+                $optionsList.on('click', 'li', function () {
+                    const $li = $(this);
+                    $originalSelect.val($li.attr('data-value')).trigger('change');
+                    $valueDisplay.text($li.text());
+                    $optionsList.find('.selected').removeClass('selected');
+                    $li.addClass('selected');
+                    $container.removeClass('open');
+                    if ($searchInput.length) {
+                        $searchInput.val('').trigger('keyup');
+                    }
+                });
+            });
+        }
+
+        // --- 1. Sabse pehle, Age dropdowns ko options se bharo ---
+        const ageFromSelect = $('#age-from');
+        const ageToSelect = $('#age-to');
+
+        ageFromSelect.append(new Option('From', '', true, true)).find('option[value=""]').prop('disabled', true);
+        ageToSelect.append(new Option('To', '', true, true)).find('option[value=""]').prop('disabled', true);
+
+        for (let i = 18; i <= 70; i++) {
+            ageFromSelect.append(new Option(i, i));
+            ageToSelect.append(new Option(i, i));
+        }
+
+        // --- 2. Ab saare dropdowns ko stylish banao ---
+        initializeCustomSelect('select.form-control');
+
+        // --- 3. Age ki dynamic logic (Min age select hone par Max age update ho) ---
+        ageFromSelect.on('change', function () {
+            const minAge = parseInt($(this).val(), 10) || 18;
+            const currentMaxAge = parseInt(ageToSelect.val(), 10);
+
+            ageToSelect.empty(); // Max age ko khaali karo
+            ageToSelect.append(new Option('To', '', true, true)).find('option[value=""]').prop('disabled', true);
+
+            for (let i = minAge; i <= 70; i++) { // Naye min age se loop shuru karo
+                ageToSelect.append(new Option(i, i));
+            }
+
+            if (currentMaxAge >= minAge) {
+                ageToSelect.val(currentMaxAge);
+            }
+
+            // Max Age ke stylish dropdown ko naye options ke saath update karo
+            initializeCustomSelect('#age-to');
+        });
+
+        // --- 4. Final Form Validation aur Redirect ka logic ---
+        $('#hero-search-form').on('submit', function (event) {
+            let isValid = true;
+
+            // Pehle purane errors hatao
+            $('.form-error').hide().text('');
+            $('.custom-select-value').removeClass('error-border');
+
+            // Gender check karo
+            if (!$('#looking-for').val()) {
+                isValid = false;
+                $('#looking-for-error').text('Please select a gender.').show();
+                $('#looking-for').siblings('.custom-select-value').addClass('error-border');
+            }
+
+            // Min Age check karo
+            if (!$('#age-from').val()) {
+                isValid = false;
+                $('#age-error').text('Please select a starting age.').show();
+                $('#age-from').siblings('.custom-select-value').addClass('error-border');
+            }
+
+            // Max Age check karo
+            if (!$('#age-to').val()) {
+                isValid = false;
+                const ageError = $('#age-error');
+                ageError.text(ageError.text() ? 'Please select both ages.' : 'Please select an ending age.').show();
+                $('#age-to').siblings('.custom-select-value').addClass('error-border');
+            }
+
+            // Religion check karo
+            if (!$('#religion').val()) {
+                isValid = false;
+                $('#religion-error').text('Please select a religion.').show();
+                $('#religion').siblings('.custom-select-value').addClass('error-border');
+            }
+
+            // Agar sab valid nahi hai, toh form ko submit hone se roko
+            if (!isValid) {
+                event.preventDefault();
+            }
+            // Agar sab valid hai, toh form apne aap Html.BeginForm ki wajah se "GuestSearch" par chala jayega.
+        });
+
+        // Bahar click karne par dropdown band karne ka logic
+        $(document).on('click', function () {
+            $('.custom-select-container').removeClass('open');
+        });
+    });
+</script>
+</html>

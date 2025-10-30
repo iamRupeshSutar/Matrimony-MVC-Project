@@ -1,0 +1,534 @@
+﻿@using System.Data
+@using System.Web.Script.Serialization
+@model AnshVivah.ViewModels.PlanTransactionsViewModel
+
+@{
+    // Determine if this view is for Free Plan users to conditionally change UI elements.
+    var isFreePlan = Model.Title.Contains("Free Plan");
+}
+
+<style>
+    /* Center align table header and body content */
+    #modalDataTable th, #modalDataTable td {
+        text-align: center;
+        vertical-align: middle;
+    }
+
+    #modalDataTable tbody td {
+        padding: 4px !important;
+        white-space: normal;
+        overflow: visible;
+        text-overflow: initial;
+    }
+
+    .btn {
+        padding: 0.375rem 0.75rem;
+        border-radius: 0.25rem;
+        font-size: 0.875rem;
+        transition: background-color 0.2s ease-in-out;
+    }
+
+    .reportrange-wrapper {
+        display: flex;
+        align-items: center;
+        border: 1px solid #d1d5db;
+        border-radius: 0.375rem;
+        box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    }
+
+    #modalReportrange {
+        border: none;
+        box-shadow: none;
+    }
+
+    .dataTables_wrapper .dataTables_paginate .paginate_button {
+        padding: 0 !important;
+    }
+</style>
+
+@functions {
+    public HtmlString GetPlanBadge(string planName)
+    {
+        string badgeClass = "bg-light text-dark"; // Default for Free Plan
+        switch (planName)
+        {
+            case "Gold Plan": badgeClass = "bg-warning"; break;
+            case "Silver Plan": badgeClass = "bg-secondary"; break;
+            case "Premium Gold Plan": badgeClass = "bg-success"; break;
+            case "Elite Membership": badgeClass = "bg-primary"; break;
+            case "Diamond Plan": badgeClass = "bg-info"; break;
+        }
+        return new HtmlString($"<span class=\"badge {badgeClass}\">{planName ?? "N/A"}</span>");
+    }
+
+    public HtmlString GetStatusBadgeForPlan(object expiryDateObj)
+    {
+        if (expiryDateObj == DBNull.Value || expiryDateObj == null)
+        {
+            return new HtmlString(""); // Return nothing for Free Plan or if no expiry date
+        }
+        if (DateTime.TryParse(expiryDateObj.ToString(), out DateTime expiryDate))
+        {
+            return expiryDate.Date < DateTime.Today
+                ? new HtmlString("<span class=\"badge bg-secondary\">Expired</span>")
+                : new HtmlString("<span class=\"badge bg-success\">Active</span>");
+        }
+        if (expiryDateObj.ToString().Equals("Lifetime", StringComparison.OrdinalIgnoreCase))
+        {
+            return new HtmlString("<span class=\"badge bg-success\">Active</span>");
+        }
+        return new HtmlString("");
+    }
+}
+
+<div id="partial-view-data">
+    <div class="modal-header flex justify-between items-center p-4">
+        <h3 class="text-lg font-semibold">@Model.Title</h3>
+        <button id="modal-close-btn" class="text-3xl leading-none btn-close-style">&times;</button>
+    </div>
+    <div class="p-4 modal-body">
+        <div class="flex flex-wrap justify-between items-center gap-3 mb-4 p-3 bg-gray-50 rounded-md border">
+            <div class="flex flex-wrap items-center gap-3">
+                <input type="text" id="modalCustomSearch" class="border-gray-300 rounded-md shadow-sm text-sm p-2 w-full sm:w-auto" placeholder="Search...">
+
+                @if (!isFreePlan)
+                {
+                    <button id="sendSelectedRemindersBtn" class="btn btn-sm text-white bg-blue-600 hover:bg-blue-700" title="Send reminder to selected users">
+                        <i class="fas fa-envelope"></i> Send Reminders (<span id="selectedUserCount">0</span>)
+                    </button>
+                    <select id="statusFilterDropdown" class="border-gray-300 rounded-md shadow-sm text-sm p-2 w-full sm:w-auto">
+                        <option value="All">All Statuses</option>
+                        <option value="Active">Active</option>
+                        <option value="Expired">Expired</option>
+                    </select>
+                }
+
+                <div class="reportrange-wrapper">
+                    <div id="modalReportrange" class="reportrange text-sm w-full sm:w-auto">
+                        <i class="fa fa-calendar"></i>&nbsp;
+                        <span id="dateRangeLabel" class="font-semibold">@(isFreePlan ? "Registration Date" : "Transaction Date")</span>:&nbsp;
+                        <span id="dateRangeText">Select Range</span>
+                    </div>
+                    @if (!isFreePlan)
+                    {
+                        <button id="dateTypeToggleBtn" class="p-2 border-l border-gray-300 text-gray-600 hover:bg-gray-200" title="Switch to filter by Expiry Date">
+                            <i class="fas fa-sync-alt"></i>
+                        </button>
+                    }
+                </div>
+            </div>
+
+            <div class="export-buttons flex items-center gap-2 flex-shrink-0">
+                <button id="modalRefreshBtn" class="btn btn-sm text-white" title="Reset Filters"><i class="fas fa-sync-alt"></i></button>
+                <button id="modalExportPDF" class="btn btn-sm text-white" title="Export PDF"><i class="fas fa-file-pdf"></i></button>
+                <button id="modalExportExcel" class="btn btn-sm text-white" title="Export Excel"><i class="fas fa-file-excel"></i></button>
+                <button id="modalExportCSV" class="btn btn-sm text-white" title="Export CSV"><i class="fas fa-file-csv"></i></button>
+                <button id="modalExportPrint" class="btn btn-sm text-white" title="Print"><i class="fas fa-print"></i></button>
+            </div>
+        </div>
+        <div class="mb-2 pl-1"><span id="appliedFilterText" class="text-sm text-gray-700 italic"></span></div>
+        <div class="overflow-x-auto w-full">
+            <table id="modalDataTable" class="w-full text-sm table-black-header">
+                <thead>
+                    <tr>
+                        <th><input type="checkbox" id="modalSelectAll" class="form-check-input"></th>
+                        <th>Sr no</th>
+                        <th>FullName</th>
+                        <th>PlanName</th>
+                        <th>@(isFreePlan ? "RegistrationDate" : "TransactionDate")</th>
+                        <th>ExpiryDate</th>
+                        @if (!isFreePlan)
+                        {
+                            <th>Status</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Data != null)
+                    {
+                        foreach (System.Data.DataRow row in Model.Data.Rows)
+                        {
+                            <tr data-email="@row["Email"]"
+                                data-fullname="@row["FullName"]"
+                                data-planname="@row["PlanName"]"
+                                data-transactiondate="@(row["TransactionDate"] != DBNull.Value ? ((DateTime)row["TransactionDate"]).ToString("dd-MM-yyyy") : "")"
+                                data-expiry="@(row["ExpiryDate"] != DBNull.Value && row["ExpiryDate"] is DateTime edt ? edt.ToString("dd-MM-yyyy") : (row["ExpiryDate"] != DBNull.Value ? row["ExpiryDate"].ToString() : "N/A"))">
+                                <td><input type="checkbox" class="form-check-input row-checkbox"></td>
+                                <td></td>
+                                <td>@row["FullName"]</td>
+                                <td>@GetPlanBadge(row["PlanName"].ToString())</td>
+                                <td>@(row["TransactionDate"] != DBNull.Value ? ((DateTime)row["TransactionDate"]).ToString("dd-MM-yyyy") : "N/A")</td>
+                                <td>
+                                    @{
+                                        var expiry = row["ExpiryDate"];
+                                        if (expiry == DBNull.Value || expiry == null)
+                                        {
+                                            @("N/A");
+                                        }
+                                        else if (expiry is DateTime dt)
+                                        {
+                                            @dt.ToString("dd-MM-yyyy");
+                                        }
+                                        else
+                                        {
+                                            @expiry.ToString();
+                                        }
+                                    }
+                                </td>
+                                @if (!isFreePlan)
+                                {
+                                    <td>
+                                        @GetStatusBadgeForPlan(row["ExpiryDate"])
+                                    </td>
+                                }
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+$(function() {
+    // Clean up previous instances of DataTable and event handlers to prevent conflicts
+    if ($.fn.DataTable.isDataTable('#modalDataTable')) {
+        $('#modalDataTable').DataTable().destroy();
+    }
+    if ($.fn.dataTable.ext.search.length > 0) {
+        $.fn.dataTable.ext.search.pop();
+    }
+    $('#partial-view-data').find('*').off('.dt');
+
+    const modelTitle = '@Model.Title';
+    const isFreePlanView = @isFreePlan.ToString().ToLower();
+
+    const table = $('#modalDataTable').DataTable({
+        responsive: true, pageLength: 10, lengthChange: false, ordering: false,
+        columnDefs: [{ targets: [0, 1], searchable: false, orderable: false }],
+        dom: '<"top">rt<"bottom" <"flex justify-between items-center w-full" <"dataTables_info"i> <"dataTables_paginate"p>> ><"clear">',
+        language: { paginate: { previous: 'Previous', next: 'Next' }, info: "Showing _START_ to _END_ of _TOTAL_ entries" }
+    });
+
+    table.on('draw.dt', function() {
+        const pageInfo = table.page.info();
+        table.column(1, { page: 'current' }).nodes().each((cell, i) => cell.innerHTML = i + 1 + pageInfo.start);
+
+        updateSelectedCount();
+
+        // After a redraw, sync the "Select All" checkbox
+        const totalInView = $('.row-checkbox', table.rows({ search: 'applied' }).nodes()).length;
+        const checkedInView = $('.row-checkbox:checked', table.rows({ search: 'applied' }).nodes()).length;
+        $('#modalSelectAll').prop('checked', totalInView > 0 && totalInView === checkedInView);
+
+    }).draw();
+
+    let currentFilterDateType = 'TransactionDate';
+    let currentStatusFilter = 'All';
+    const modalRangePicker = $('#modalReportrange');
+    const appliedFilterText = $('#appliedFilterText');
+
+    modalRangePicker.daterangepicker({
+        autoUpdateInput: false,
+        maxDate: moment(),
+        locale: { cancelLabel: 'Clear', format: 'DD-MM-YYYY' },
+        ranges: {
+            'Today': [moment(), moment()], 'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+            'Last 7 Days': [moment().subtract(6, 'days'), moment()], 'Last 30 Days': [moment().subtract(29, 'days'), moment()],
+            'This Month': [moment().startOf('month'), moment().endOf('month')], 'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')],
+            'All Time': [moment('1970-01-01'), moment()]
+        }
+    });
+
+    const picker = modalRangePicker.data('daterangepicker');
+
+    function updateAppliedFiltersText() {
+        let filterTexts = [];
+        const dateRangeText = $('#dateRangeText').html();
+        if (dateRangeText && dateRangeText !== 'Select Range') {
+             if (dateRangeText === 'All Time') {
+                 filterTexts.push(`Filtering by <strong>${$('#dateRangeLabel').text()}</strong> for All Time`);
+             } else {
+                 const [startStr, endStr] = dateRangeText.split(' - ');
+                 filterTexts.push(`Filtering by <strong>${$('#dateRangeLabel').text()}</strong> from ${moment(startStr, 'DD-MM-YYYY').format('MMM D, YYYY')} to ${moment(endStr, 'DD-MM-YYYY').format('MMM D, YYYY')}`);
+             }
+        }
+        if (!isFreePlanView && currentStatusFilter !== 'All') {
+            filterTexts.push(`Status is <strong>${currentStatusFilter}</strong>`);
+        }
+        appliedFilterText.html(filterTexts.join('; '));
+    }
+
+    function updateSelectedCount() {
+        const count = table.rows({ search: 'applied' }).nodes().to$().find('.row-checkbox:checked').length;
+        $('#selectedUserCount').text(count);
+    }
+
+    if(!isFreePlanView) {
+        $('#statusFilterDropdown').on('change.dt', function() {
+            currentStatusFilter = $(this).val();
+            updateAppliedFiltersText();
+            table.draw();
+        });
+
+        $('#dateTypeToggleBtn').on('click.dt', function() {
+            currentFilterDateType = (currentFilterDateType === 'TransactionDate') ? 'ExpiryDate' : 'TransactionDate';
+            $('#dateRangeLabel').text(currentFilterDateType === 'TransactionDate' ? 'Transaction Date' : 'Expiry Date');
+            $(this).attr('title', `Switch to filter by ${currentFilterDateType === 'TransactionDate' ? 'Expiry' : 'Transaction'} Date`);
+            picker.maxDate = (currentFilterDateType === 'TransactionDate') ? moment() : false;
+            picker.setStartDate(moment());
+            picker.setEndDate(moment());
+            $('#dateRangeText').text('Select Range');
+            updateAppliedFiltersText();
+            table.draw();
+        });
+    }
+
+    modalRangePicker.on('apply.daterangepicker.dt', function(ev, picker) {
+        $('#dateRangeText').html(picker.chosenLabel === 'All Time' ? 'All Time' : picker.startDate.format('DD-MM-YYYY') + ' - ' + picker.endDate.format('DD-MM-YYYY'));
+        updateAppliedFiltersText();
+        table.draw();
+    });
+
+    modalRangePicker.on('cancel.daterangepicker.dt', function() {
+        $('#dateRangeText').html('Select Range');
+        updateAppliedFiltersText();
+        table.draw();
+    });
+
+    // --- REVISED DATATABLE CUSTOM FILTER ---
+    $.fn.dataTable.ext.search.push(function(settings, data, dataIndex) {
+        if (settings.nTable.id !== 'modalDataTable') return true;
+
+        const statusFilter = currentStatusFilter;
+        const dateRangeText = $('#dateRangeText').html();
+        const isDateFilterActive = dateRangeText && dateRangeText !== 'Select Range' && dateRangeText !== 'All Time';
+
+        // --- Status Check ---
+        if (!isFreePlanView && statusFilter !== 'All') {
+            const rowNode = settings.aoData[dataIndex].nTr;
+            const statusText = $(rowNode).find('td:last .badge').text().trim();
+
+            if (statusFilter !== statusText) {
+                return false; // Row does not match the selected status, so hide it.
+            }
+        }
+
+        // --- Date Check ---
+        if (isDateFilterActive) {
+            const [startStr, endStr] = dateRangeText.split(' - ');
+            const startDate = moment(startStr, 'DD-MM-YYYY');
+            const endDate = moment(endStr, 'DD-MM-YYYY');
+
+            if (!startDate.isValid() || !endDate.isValid()) {
+                return true; // Invalid date range, so don't filter by date
+            }
+
+            const dateColIndex = isFreePlanView ? 4 : (currentFilterDateType === 'TransactionDate' ? 4 : 5);
+            const cellData = data[dateColIndex] || '';
+
+            if (!isFreePlanView && cellData.toLowerCase() === 'lifetime' && currentFilterDateType === 'ExpiryDate') {
+                return true;
+            }
+
+            const rowDate = moment(cellData, 'DD-MM-YYYY');
+            if (!rowDate.isValid()) {
+                return false;
+            }
+
+            return rowDate.isBetween(startDate, endDate, 'day', '[]');
+        }
+
+        // If we reach here, the row has passed all active filters.
+        return true;
+    });
+
+
+    $('#modalCustomSearch').on('keyup.dt', function() { table.search(this.value).draw(); });
+
+    $('#modalSelectAll').on('change.dt', function() {
+        const isChecked = $(this).prop('checked');
+        $('.row-checkbox', table.rows({ search: 'applied' }).nodes()).prop('checked', isChecked);
+        updateSelectedCount();
+    });
+
+    $('#modalDataTable tbody').on('change.dt', '.row-checkbox', function() {
+        updateSelectedCount();
+        const totalInView = $('.row-checkbox', table.rows({ search: 'applied' }).nodes()).length;
+        const checkedInView = $('.row-checkbox:checked', table.rows({ search: 'applied' }).nodes()).length;
+        $('#modalSelectAll').prop('checked', totalInView > 0 && totalInView === checkedInView);
+    });
+
+    $('#modalRefreshBtn').on('click.dt', function() {
+        $('#modalCustomSearch').val('');
+        modalRangePicker.trigger('cancel.daterangepicker.dt');
+
+        if(!isFreePlanView){
+             $('#statusFilterDropdown').val('All').trigger('change.dt');
+             currentFilterDateType = 'TransactionDate';
+             $('#dateRangeLabel').text('Transaction Date');
+             $('#dateTypeToggleBtn').attr('title', 'Switch to filter by Expiry Date');
+             picker.maxDate = moment();
+        }
+
+        $('#modalSelectAll').prop('checked', false);
+        $('.row-checkbox').prop('checked', false);
+        updateSelectedCount();
+        table.search('').draw();
+    });
+
+    if (!isFreePlanView) {
+        $('#sendSelectedRemindersBtn').on('click.dt', function() {
+            const selectedRows = table.rows({ search: 'applied' }).nodes().to$().find('.row-checkbox:checked');
+            if (selectedRows.length === 0) {
+                toastr.error('Please select a user to send the reminder.');
+                return;
+            }
+            const btn = $(this);
+            btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Sending...');
+            const usersToSend = [];
+            selectedRows.each(function() {
+                const row = $(this).closest('tr');
+                const expiryDateStr = row.data('expiry');
+                const expiryDate = moment(expiryDateStr, 'DD-MM-YYYY');
+                let status = 'Active', daysLeft = null;
+                if(expiryDateStr.toLowerCase() !== 'lifetime' && expiryDate.isValid()) {
+                    if (expiryDate.isBefore(moment(), 'day')) status = 'Expired';
+                    else daysLeft = expiryDate.diff(moment(), 'days');
+                }
+                usersToSend.push({ name: row.data('fullname'), email: row.data('email'), status: status, daysLeft: daysLeft, expiryDate: expiryDateStr, planName: row.data('planname'), transactionDate: row.data('transactiondate') });
+            });
+            $.ajax({
+                url: '@Url.Action("SendPlanRemindersSD", "Admin")', type: 'POST', contentType: 'application/json', data: JSON.stringify(usersToSend),
+                success: function(response) {
+                    if(response.success) {
+                        toastr.success(response.message);
+                        $('#modalSelectAll, .row-checkbox').prop('checked', false);
+                        updateSelectedCount();
+                    } else { toastr.error(response.message || 'An unknown error occurred.'); }
+                },
+                error: function() { toastr.error('Failed to send reminders due to a server error.'); },
+                complete: function() { btn.prop('disabled', false).html(`<i class="fas fa-envelope"></i> Send Reminders (<span id="selectedUserCount">${$('#selectedUserCount').text()}</span>)`); }
+            });
+        });
+    }
+
+    // Export logic
+    function getExportData() {
+        const dataToExport = [];
+        const headers = isFreePlanView
+            ? ["FullName", "PlanName", "RegistrationDate", "ExpiryDate"]
+            : ["FullName", "PlanName", "TransactionDate", "ExpiryDate", "Status"];
+        const exportHeaders = ['Sr no', ...headers];
+        let exportSrNo = 1;
+
+        const checkedRows = table.rows({ search: 'applied' }).nodes().to$().find('.row-checkbox:checked');
+
+        if (checkedRows.length === 0) {
+            toastr.error('Please select at least one row to export.');
+            return null;
+        }
+
+        let rowsToProcess = table.rows(checkedRows.closest('tr'));
+
+        rowsToProcess.data().each(function(rowData) {
+            let sanitizedRow = rowData.slice(2).map(cell => {
+                const tempDiv = document.createElement('div');
+                tempDiv.innerHTML = cell;
+                return (tempDiv.textContent || tempDiv.innerText || "").trim();
+            });
+            if(isFreePlanView && sanitizedRow.length > 4) {
+                 sanitizedRow.splice(4, 1); // Remove the empty status column for free plan export
+            }
+            dataToExport.push([exportSrNo++, ...sanitizedRow]);
+        });
+        return { headers: exportHeaders, data: dataToExport };
+    }
+
+    const getFormattedTimestamp = () => `Exported on: ${moment().format('MMMM Do YYYY, h:mm:ss a')}`;
+    const logoUrl = '@Url.Content("~/Content/Assets/logo/AnshLogo.jpg")';
+    let logoDataUrl = '';
+
+    function toDataURL(url, callback) {
+        const xhr = new XMLHttpRequest();
+        xhr.onload = function () {
+            const reader = new FileReader();
+            reader.onloadend = function () { callback(reader.result); }
+            reader.readAsDataURL(xhr.response);
+        };
+        xhr.open('GET', url);
+        xhr.responseType = 'blob';
+        xhr.send();
+    }
+    toDataURL(logoUrl, function (dataUrl) { logoDataUrl = dataUrl; });
+
+    $('#modalExportPDF').on('click.dt', function () {
+        const exportData = getExportData();
+        if (!exportData) return;
+        pdfMake.createPdf({
+            pageMargins: [40, 40, 40, 40],
+            header: () => ({ text: getFormattedTimestamp(), alignment: 'right', fontSize: 9, color: 'grey', margin: [0, 20, 40, 0] }),
+            content: [
+                { image: logoDataUrl, width: 60, alignment: 'center', marginBottom: 5 },
+                { text: 'Ansh Vivah', style: 'header' }, { text: modelTitle, style: 'subheader', marginBottom: 10 },
+                { table: { headerRows: 1, widths: ['auto', '*', '*', '*', '*', '*'].slice(0, exportData.headers.length), body: [exportData.headers.map(h => ({ text: h, style: 'tableHeader' })), ...exportData.data] } }
+            ],
+            styles: { header: { fontSize: 20, bold: true, alignment: 'center' }, subheader: { fontSize: 14, alignment: 'center', margin: [0, 5, 0, 5] }, tableHeader: { bold: true, fontSize: 10, color: 'white', fillColor: '#000000', alignment: 'center' } },
+            defaultStyle: { fontSize: 9, alignment: 'center' }
+        }).download(`Ansh_Vivah_${modelTitle.replace(/ /g, "_")}.pdf`);
+        toastr.success('PDF export started!');
+    });
+
+    $('#modalExportExcel').on('click.dt', function () {
+        const exportData = getExportData();
+        if (!exportData) return;
+        const sheetData = [ ['Ansh Vivah'], [modelTitle], [getFormattedTimestamp()], [], exportData.headers, ...exportData.data ];
+        const ws = XLSX.utils.aoa_to_sheet(sheetData);
+        const mergeCount = exportData.headers.length - 1;
+        ws['!merges'] = [ { s: { r: 0, c: 0 }, e: { r: 0, c: mergeCount } }, { s: { r: 1, c: 0 }, e: { r: 1, c: mergeCount } }, { s: { r: 2, c: 0 }, e: { r: 2, c: mergeCount } } ];
+        ws['!cols'] = [{ wch: 8 }, ...Array(mergeCount).fill({ wch: 25 })];
+        for (let R = 0; R < sheetData.length; ++R) {
+            if (R === 3) continue;
+            for (let C = 0; C < exportData.headers.length; ++C) {
+                const cellAddress = XLSX.utils.encode_cell({ r: R, c: C });
+                if (!ws[cellAddress]) continue;
+                ws[cellAddress].s = { alignment: { horizontal: 'center', vertical: 'center', wrapText: true }, font: { bold: (R < 3 || R === 4) } };
+            }
+        }
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Data');
+        XLSX.writeFile(wb, `Ansh_Vivah_${modelTitle.replace(/ /g, "_")}.xlsx`);
+        toastr.success('Excel export started!');
+    });
+
+    $('#modalExportCSV').on('click.dt', function () {
+        const exportData = getExportData();
+        if (!exportData) return;
+        let csvContent = `"Ansh Vivah"\n"${modelTitle}"\n"${getFormattedTimestamp()}"\n\n` + exportData.headers.join(',') + '\n';
+        exportData.data.forEach(row => { csvContent += row.map(cell => `"${String(cell || '').replace(/"/g, '""')}"`).join(',') + '\n'; });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(new Blob([csvContent], { type: 'text/csv;charset=utf-8;' }));
+        link.download = `Ansh_Vivah_${modelTitle.replace(/ /g, "_")}.csv`;
+        link.click();
+        toastr.success('CSV export started!');
+    });
+
+    $('#modalExportPrint').on('click.dt', function () {
+        const exportData = getExportData();
+        if (!exportData) return;
+        const printWindow = window.open('', '_blank');
+        printWindow.document.write(`<html><head><title>Print ${modelTitle}</title><style>
+                @@media print { body { -webkit-print-color-adjust: exact; } } body { font-family: Segoe UI, sans-serif; } .print-header { text-align: center; padding-bottom: 8px; border-bottom: 2px solid #000; margin-bottom: 10px; } .header-logo { max-width: 80px; height: auto; margin-bottom: 5px; } .title { font-size: 22px; font-weight: 700; margin: 0; } .subtitle { font-size: 16px; font-weight: normal; margin: 0; } .timestamp { font-size: 10px; color: grey; margin-top: 5px; } table { width: 100%; border-collapse: collapse; } th, td { border: 1px solid #ddd; padding: 8px; } th { background-color: #000 !important; color: #fff !important; text-align: center; } td { text-align: center; } tbody tr:nth-child(odd) { background-color: #f9f9f9 !important; }
+                </style></head><body>
+                <div class="print-header"> <img src="${logoUrl}" class="header-logo" /> <h1 class="title">Ansh Vivah</h1> <h2 class="subtitle">${modelTitle}</h2> <p class="timestamp">${getFormattedTimestamp()}</p> </div>
+                <table> <thead><tr>${exportData.headers.map(h => `<th>${h}</th>`).join('')}</tr></thead> <tbody>${exportData.data.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody> </table>
+            </body></html>`);
+        printWindow.document.close();
+        printWindow.focus();
+        setTimeout(() => printWindow.print(), 500);
+        toastr.success('Print dialog opened!');
+    });
+});
+</script>
+

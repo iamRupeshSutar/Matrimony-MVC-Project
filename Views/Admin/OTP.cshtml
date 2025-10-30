@@ -1,0 +1,297 @@
+﻿@model AdminLayer.AdminProperties
+@{
+    ViewBag.Title = "OTP";
+    Layout = null;
+}
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <div class="container">
+        <div class="card-flipper">
+            <div class="card-face card-face--front">
+                <div class="form-header">
+                    <span class="icon"><i class="fas fa-lock"></i></span>
+                    <h2>Enter OTP</h2>
+                    <p>A One-Time Password has been sent to your email.</p>
+                </div>
+
+                @using (Html.BeginForm("OTP", "Admin", FormMethod.Post))
+                {
+                    <div class="form-group">
+                        <input type="text" id="otp" name="otp" class="form-input" placeholder="Enter OTP" required autofocus />
+                        <span class="input-icon"><i class="fas fa-key"></i></span>
+                    </div>
+
+                    if (ViewBag.Error != null)
+                    {
+                        <p class="error-message">@ViewBag.Error</p>
+                    }
+
+                    <button type="submit" class="btn-submit">Verify OTP</button>
+                }
+
+                <div class="form-footer">
+                    <a href="#" class="form-link">Resend OTP</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+<style>
+    /* --- Base Styles & Variables --- */
+    :root {
+        --primary-color: #1e1e1e;
+        /* Black for icons */
+        --secondary-color: #555555;
+        /* Dark grey for links */
+        --background-color: #f0f2f5;
+        /* Use light grey for background */
+        --card-background: #ffffff;
+        /* Card background is white */
+        --card-text-color: #1e1e1e;
+        /* Black for text */
+        --card-light-text-color: #777777;
+        /* Grey for light text */
+        --input-bg-color: #ffffff;
+        /* White for input backgrounds */
+        --input-border-color: #dddddd;
+        --input-focus-color: #1e1e1e;
+        /* Black for focus */
+        --white-color: #fff;
+        --black-color: #1e1e1e;
+        --danger-color: #e74c3c;
+        --success-color: #2ecc71;
+        --box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        --border-radius: 12px;
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Poppins', sans-serif;
+        background-color: var(--background-color);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        overflow: hidden;
+    }
+
+    /* --- Main Container & Flipper --- */
+    .container {
+        perspective: 1500px;
+    }
+
+    .card-flipper {
+        position: relative;
+        width: 400px;
+        height: auto;
+        /* Changed to auto to fit content */
+        transition: transform 0.9s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+        transform-style: preserve-3d;
+    }
+
+    /* .card-flipper.is-flipped {
+        transform: rotateY(180deg);
+    } */
+
+    .card-face {
+        position: relative;
+        /* Changed from absolute to relative to fit content */
+        width: 100%;
+        height: auto;
+        /* Changed to auto */
+        backface-visibility: hidden;
+        background: var(--card-background);
+        border-radius: var(--border-radius);
+        box-shadow: var(--box-shadow);
+        padding: 40px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        border: 1px solid var(--black-color);
+        /* Black border for the card */
+    }
+
+    .card-face--front {
+        /* No specific styles needed here since it's the only face */
+    }
+
+    /* .card-face--back {
+        transform: rotateY(180deg);
+    } */
+
+    /* --- Form Header --- */
+    .form-header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+        .form-header .icon {
+            font-size: 48px;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            display: inline-block;
+            animation: bounce 2s infinite;
+        }
+
+    @@keyframes bounce {
+        0%,
+        20%,
+        50%,
+        80%,
+        100% {
+            transform: translateY(0);
+        }
+
+        40% {
+            transform: translateY(-20px);
+        }
+
+        60% {
+            transform: translateY(-10px);
+        }
+    }
+
+    .form-header h2 {
+        font-size: 26px;
+        font-weight: 600;
+        color: var(--card-text-color);
+        margin-bottom: 5px;
+    }
+
+    .form-header p {
+        color: var(--card-light-text-color);
+        font-size: 14px;
+    }
+
+    /* --- Form Elements --- */
+    .form-group {
+        position: relative;
+        margin-bottom: 20px;
+    }
+
+    .form-input {
+        width: 100%;
+        padding: 12px 15px 12px 45px;
+        border: 1px solid var(--input-border-color);
+        background-color: var(--input-bg-color);
+        color: var(--card-text-color);
+        border-radius: 8px;
+        font-size: 16px;
+        transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+        .form-input::placeholder {
+            color: var(--card-light-text-color);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--input-focus-color);
+            box-shadow: 0 0 0 3px rgba(30, 30, 30, 0.2);
+        }
+
+    .form-group .input-icon {
+        position: absolute;
+        left: 15px;
+        top: 50%;
+        /* Change to 50% to center vertically */
+        transform: translateY(-50%);
+        color: var(--card-light-text-color);
+        transition: color 0.3s;
+        width: 20px;
+        text-align: center;
+    }
+
+    .form-input:focus + .input-icon {
+        color: var(--input-focus-color);
+    }
+
+    /* --- Validation Styles --- */
+    .error-message {
+        color: var(--danger-color);
+        font-size: 12px;
+        padding-left: 5px;
+        margin-top: -15px;
+        /* Adjusted margin to bring it closer to the input */
+        height: 15px;
+        display: block;
+        /* Ensure it takes up space */
+    }
+
+    .form-input.input-error {
+        border-color: var(--danger-color);
+    }
+
+        .form-input.input-error:focus {
+            box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.2);
+        }
+
+    /* --- Button Styles --- */
+    .btn-submit {
+        width: 100%;
+        padding: 14px;
+        border: 1px solid var(--black-color);
+        border-radius: 8px;
+        background: var(--black-color);
+        color: var(--white-color);
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.3s, color 0.3s;
+        margin-top: 10px;
+    }
+
+        .btn-submit:hover {
+            background-color: var(--black-color);
+            color: var(--white-color);
+        }
+
+    /* --- Links --- */
+    .form-footer {
+        text-align: center;
+        margin-top: 20px;
+    }
+
+    .form-link {
+        color: var(--secondary-color);
+        text-decoration: none;
+        font-size: 14px;
+        cursor: pointer;
+        transition: color 0.3s;
+    }
+
+        .form-link:hover {
+            color: var(--primary-color);
+            text-decoration: underline;
+        }
+
+    /* --- Responsive Design --- */
+    @@media (max-width: 450px) {
+        .card-flipper {
+            width: 90vw;
+            height: auto;
+            min-height: 450px;
+        }
+
+        .card-face {
+            padding: 30px;
+        }
+
+        .form-header h2 {
+            font-size: 22px;
+        }
+    }
+</style>

@@ -1,0 +1,670 @@
+﻿@model AdminLayer.AdminProperties
+
+
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ansh Vivah - View Profile</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary-color: #0d6efd;
+            --success-color: #198754;
+            --danger-color: #dc3545;
+            --warning-color: #ffc107;
+            --light-gray: #f8f9fa;
+            --border-color: #dee2e6;
+            --text-color: #495057;
+            --card-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            --brand-pink: rgb(190, 24, 93);
+        }
+
+        body, #profileModalBody {
+            background-color: #f4f7fc;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .profile-header {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            padding: 2rem 1.5rem;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+
+            .profile-header h2 {
+                font-weight: 700;
+                font-size: 2.25rem;
+                letter-spacing: 1px;
+            }
+
+        .header-meta span {
+            background-color: rgba(255,255,255,0.15);
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .details-card {
+            background-color: #ffffff;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--card-shadow);
+            overflow: hidden;
+        }
+
+        .details-card-header {
+            display: flex;
+            align-items: center;
+            padding: 0.8rem 1.25rem;
+            font-weight: 600;
+            font-size: 1.1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+            .details-card-header i {
+                font-size: 1.2rem;
+                width: 30px;
+                text-align: center;
+                margin-right: 0.75rem;
+            }
+
+        .header-basic {
+            color: #0a58ca;
+            background-color: #e7f1ff;
+        }
+
+        .header-edu {
+            color: #1e7e34;
+            background-color: #e8f5e9;
+        }
+
+        .header-family {
+            color: #b56c00;
+            background-color: #fff8e1;
+        }
+
+        .header-media {
+            color: #6a1b9a;
+            background-color: #f3e5f5;
+        }
+
+        .header-actions {
+            color: #343a40;
+            background-color: #f8f9fa;
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            padding: 1.25rem;
+        }
+
+        .detail-item {
+            color: var(--text-color);
+            font-size: 0.9rem;
+        }
+
+            .detail-item strong {
+                display: block;
+                color: #343a40;
+                font-weight: 500;
+                margin-bottom: 0.1rem;
+            }
+
+        .action-button {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 8px;
+            transition: all 0.2s ease-in-out;
+        }
+
+            .action-button:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            }
+
+        #rejectionSection {
+            background-color: #fff3f3;
+            border: 1px solid #ffc8c8;
+            border-radius: 8px;
+            padding: 1.25rem;
+            margin-top: 1.5rem;
+        }
+
+        .photo-gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 1rem;
+        }
+
+        .photo-verify-item {
+            position: relative;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+            .photo-verify-item img {
+                display: block;
+                width: 100%;
+                height: 150px;
+                object-fit: cover;
+                cursor: pointer; /* Add cursor pointer for enlargeable images */
+            }
+
+        .photo-verify-checkbox {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            z-index: 10;
+        }
+
+            .photo-verify-checkbox input {
+                width: 20px;
+                height: 20px;
+            }
+
+        /* --- STEPPER STYLES --- */
+        .stepper-container {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            margin-bottom: 2rem;
+            background-color: white;
+            padding: 1rem;
+            border-radius: 12px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .stepper-item {
+            flex: 1;
+            text-align: center;
+            position: relative;
+        }
+
+            .stepper-item.clickable {
+                cursor: pointer;
+            }
+
+        .stepper-circle {
+            width: 36px;
+            height: 36px;
+            margin: 0 auto 8px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            transition: all 0.4s ease;
+            background-color: #fff;
+            border: 2px solid var(--border-color);
+            color: #6b7280;
+        }
+
+        .stepper-label {
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #6b7280;
+            transition: all 0.4s ease;
+        }
+
+        .connector-line {
+            flex: 1;
+            height: 3px;
+            background-color: var(--border-color);
+            transition: background-color 0.4s ease;
+            margin: 0 -1px;
+        }
+
+        .stepper-item.completed .stepper-circle {
+            background-color: var(--success-color);
+            border-color: var(--success-color);
+            color: white;
+        }
+
+        .stepper-item.completed .stepper-label {
+            color: #1f2937;
+        }
+
+        .stepper-item.completed + .connector-line {
+            background-color: var(--success-color);
+        }
+
+        .stepper-item.active .stepper-circle {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: white;
+            transform: scale(1.15);
+            box-shadow: 0 0 0 4px rgba(13, 110, 253, 0.25);
+        }
+
+        .stepper-item.active .stepper-label {
+            color: var(--primary-color);
+            font-weight: 700;
+        }
+
+        .stepper-item.rejected .stepper-circle {
+            background-color: var(--danger-color);
+            border-color: var(--danger-color);
+            color: white;
+        }
+
+        .stepper-item.rejected .stepper-label {
+            color: var(--danger-color);
+            font-weight: 700;
+        }
+
+        /* --- TAB PANE STYLES --- */
+        .tab-pane {
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+            .tab-pane.active {
+                display: block;
+            }
+
+        @@keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* --- NEW: Photo Viewer Modal Styles --- */
+        #photoViewerModal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.85);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1050;
+            padding: 1rem;
+            cursor: pointer;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+            #photoViewerModal.active {
+                opacity: 1;
+                pointer-events: auto;
+            }
+
+            #photoViewerModal img {
+                max-width: 90%;
+                max-height: 90%;
+                object-fit: contain;
+                border-radius: 8px;
+                box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+                cursor: default;
+            }
+
+        #closePhotoViewer {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            color: #fff;
+            font-size: 2.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+            #closePhotoViewer:hover {
+                transform: scale(1.2);
+            }
+    </style>
+</head>
+<body>
+    @if (Model != null)
+    {
+        var currentStatusId = Model.StatusId;
+        bool isInitialViewAction = currentStatusId == 6 || currentStatusId == 7;
+
+        <div id="profileModalBody" class="p-3">
+            <div class="max-w-4xl mx-auto" style="max-height: 90vh; overflow-y: auto; padding-right: 10px;">
+
+                <div class="stepper-container">
+                    <div class="stepper-item completed clickable" data-tab="details">
+                        <div class="stepper-circle"><i class="fas fa-file-alt"></i></div>
+                        <div class="stepper-label">Profile Details</div>
+                    </div>
+                    <div class="connector-line completed"></div>
+                    <div class="stepper-item completed clickable" data-tab="media">
+                        <div class="stepper-circle"><i class="fas fa-camera"></i></div>
+                        <div class="stepper-label">Media Uploads</div>
+                    </div>
+                    <div class="connector-line @(currentStatusId == 5 ? "completed" : "")"></div>
+                    <div class="stepper-item @(currentStatusId == 6 ? "active" : (currentStatusId == 5 ? "completed" : (currentStatusId == 7 ? "rejected" : ""))) clickable" data-tab="actions">
+                        <div class="stepper-circle"><i class="fas fa-user-shield"></i></div>
+                        <div class="stepper-label">Verification</div>
+                    </div>
+                </div>
+
+                <div class="profile-header mb-5">
+                    <h2 class="mb-3">@Model.FullName</h2>
+                    <div class="header-meta flex justify-center items-center gap-4">
+                        <span>UserCode: @Model.UserCode</span>
+                        <span><i class="far fa-calendar-alt me-1"></i> Registered: @(Model.RegistrationDate.HasValue ? Model.RegistrationDate.Value.ToString("dd MMM yyyy") : "N/A")</span>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <div id="details" class="tab-pane @(!isInitialViewAction ? "active" : "")">
+                        <div class="space-y-4">
+                            <div class="details-card">
+                                <div class="details-card-header header-basic"><i class="fas fa-user-circle"></i>Basic Details</div>
+                                <div class="details-grid">
+                                    <div class="detail-item"><strong>Gender:</strong> <span>@Model.Gender</span></div>
+                                    <div class="detail-item"><strong>Date of Birth:</strong> <span>@(Model.DOB.HasValue ? Model.DOB.Value.ToString("dd MMM yyyy") : "N/A")</span></div>
+                                    <div class="detail-item"><strong>Email:</strong> <span>@Model.Email</span></div>
+                                    <div class="detail-item"><strong>Mobile:</strong> <span>@Model.MobileNumber</span></div>
+                                    <div class="detail-item"><strong>Blood Group:</strong> <span>@Model.BloodGroup</span></div>
+                                    <div class="detail-item"><strong>City:</strong> <span>@Model.CityName</span></div>
+                                    <div class="detail-item col-span-full"><strong>Address:</strong> <span>@Model.PermanentAddress</span></div>
+                                </div>
+                            </div>
+                            <div class="details-card">
+                                <div class="details-card-header header-edu"><i class="fas fa-graduation-cap"></i>Education</div>
+                                <div class="details-grid">
+                                    <div class="detail-item"><strong>Course:</strong> <span>@Model.CourseName</span></div>
+                                </div>
+                            </div>
+                            <div class="details-card">
+                                <div class="details-card-header header-family"><i class="fas fa-users"></i>Family Info</div>
+                                <div class="details-grid">
+                                    <div class="detail-item"><strong>Father's Name:</strong> <span>@Model.FatherName</span></div>
+                                    <div class="detail-item"><strong>Father's Occupation:</strong> <span>@Model.FatherOccupation</span></div>
+                                    <div class="detail-item"><strong>Mother's Name:</strong> <span>@Model.MotherName</span></div>
+                                    <div class="detail-item"><strong>Mother's Occupation:</strong> <span>@Model.MotherOccupation</span></div>
+                                    <div class="detail-item"><strong>Brothers:</strong> <span>@Model.BrotherCount</span></div>
+                                    <div class="detail-item"><strong>Sisters:</strong> <span>@Model.SisterCount</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="media" class="tab-pane">
+                        <div class="details-card">
+                            <div class="details-card-header header-media"><i class="fas fa-photo-video"></i>Verification Media</div>
+                            <div class="p-4">
+                                @if (!string.IsNullOrWhiteSpace(Model.DocumentPDF))
+                                {
+                                    var pdfPath = Url.Content("~/Content/Assets/Documents/" + Model.DocumentPDF);
+                                    <button type="button" id="toggleDocumentBtn" class="action-button btn btn-primary mb-4 w-full" data-pdf="@pdfPath">
+                                        <i class="fas fa-file-pdf me-1"></i> View Verification Document
+                                    </button>
+                                    <div id="pdfContainer" class="mt-3" style="display:none;">
+                                        <embed class="pdfViewer" src="" type="application/pdf" width="100%" height="500px" />
+                                    </div>
+                                }
+                                else
+                                {
+                                    <p class="text-center text-gray-500 mb-4">No document uploaded.</p>
+                                }
+                                <hr class="my-4" />
+                                <h6 class="font-bold text-lg mb-3 text-gray-700 text-center">Photos for Verification</h6>
+                                @if (Model.PhotoList != null && Model.PhotoList.Any())
+                                {
+                                    <div class="photo-gallery-grid">
+                                        @foreach (var photoFileName in Model.PhotoList)
+                                        {
+                                            if (!string.IsNullOrWhiteSpace(photoFileName))
+                                            {
+                                                var imagePath = Url.Content("~/Content/Assets/Media/" + photoFileName.Trim());
+                                                <div class="photo-verify-item">
+                                                    <img src="@imagePath" alt="User Photo" class="enlarge-photo" />
+                                                    <div class="photo-verify-checkbox">
+                                                        <input type="checkbox" name="selectedPhotos" value="@photoFileName.Trim()" class="form-check-input">
+                                                    </div>
+                                                </div>
+                                            }
+                                        }
+                                    </div>
+                                }
+                                else
+                                {
+                                    <p class="text-center text-gray-500">No photos available for verification.</p>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="actions" class="tab-pane @(isInitialViewAction ? "active" : "")">
+                        <div class="details-card">
+                            <div class="details-card-header header-actions"><i class="fas fa-user-shield"></i>Status & Actions</div>
+                            <div class="p-4 text-center">
+                                <h5 class="mb-1 text-lg font-semibold">Current Status</h5>
+                                <p class="mb-4 text-gray-500 font-medium bg-gray-200 inline-block px-3 py-1 rounded-full">@Model.Status</p>
+                                @if (Model.StatusId == 6)
+                                {
+                                    <p class="text-sm text-gray-600 mb-4">Select photos to verify from the Media tab, then choose an action.</p>
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                        <button class="action-button btn btn-success" onclick="submitStatus('@Model.UserCode', 5)">
+                                            <i class="fas fa-check-circle me-2"></i>Verify Selected & Approve
+                                        </button>
+                                        <button class="action-button btn btn-danger" onclick="handleRejection('@Model.UserCode')">
+                                            <i class="fas fa-times-circle me-2"></i>Reject Profile
+                                        </button>
+                                    </div>
+                                }
+                                else if (Model.StatusId == 5)
+                                {
+                                    <div class="p-3 text-green-800 bg-green-100 border border-green-200 rounded-lg"><i class="fas fa-check-circle"></i> This profile is already Verified.</div>
+                                }
+                                else if (Model.StatusId == 7)
+                                {
+                                    <div class="p-3 text-red-800 bg-red-100 border border-red-200 rounded-lg"><i class="fas fa-times-circle"></i> This profile has been Rejected.</div>
+                                }
+
+                                <div id="rejectionSection" style="display:none;">
+                                    <h6 class="font-bold text-lg mb-2 text-red-700">Reason for Rejection</h6>
+                                    <div class="mb-3">
+                                        <input type="text" class="form-control" id="rejectionReason" placeholder="e.g., Invalid document, unclear photo...">
+                                    </div>
+                                    <button class="action-button btn btn-danger" onclick="submitStatus('@Model.UserCode', 7)">
+                                        <i class="fas fa-paper-plane me-1"></i>Submit Rejection
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="p-4 text-red-800 bg-red-100 border border-red-200 rounded-lg">User not found.</div>
+    }
+
+    <div id="photoViewerModal" class="hidden">
+        <span id="closePhotoViewer">&times;</span>
+        <img id="enlargedPhoto" src="" alt="Enlarged User Photo" />
+    </div>
+
+    <script>
+        $(document).ready(function () {
+            // --- STEPPER NAVIGATION LOGIC ---
+            $('.stepper-container').on('click', '.stepper-item.clickable', function () {
+                const $clickedStep = $(this);
+                const tabId = $clickedStep.data('tab');
+
+                // Update stepper active state only if it's not already active
+                if (!$clickedStep.hasClass('active')) {
+                    $('.stepper-item').removeClass('active');
+                    $clickedStep.addClass('active');
+                }
+
+                // Switch tab content
+                $('.tab-pane').removeClass('active');
+                $('#' + tabId).addClass('active');
+            });
+
+            // --- PHOTO VIEWER MODAL LOGIC ---
+            const $photoModal = $('#photoViewerModal');
+            const $enlargedPhoto = $('#enlargedPhoto');
+
+            // Open modal when an enlargeable photo is clicked
+            $('#profileModalBody').on('click', '.enlarge-photo', function () {
+                const src = $(this).attr('src');
+                $enlargedPhoto.attr('src', src);
+                $photoModal.removeClass('hidden').addClass('active');
+            });
+
+            // Close modal when the close button or overlay is clicked
+            $('#closePhotoViewer, #photoViewerModal').on('click', function (e) {
+                // Prevent closing if the image itself is clicked
+                if (e.target.id === 'enlargedPhoto') {
+                    return;
+                }
+                $photoModal.removeClass('active');
+                // Use a timeout to allow the fade-out animation to complete
+                setTimeout(() => {
+                    $photoModal.addClass('hidden');
+                }, 300);
+            });
+
+
+            // --- All other existing JavaScript from your original file ---
+            const Toast = Swal.mixin({ toast: true, position: 'top-end', showConfirmButton: false, timer: 3000, timerProgressBar: true, didOpen: (t) => { t.addEventListener('mouseenter', Swal.stopTimer); t.addEventListener('mouseleave', Swal.resumeTimer); } });
+
+            $('#toggleDocumentBtn').on('click', function () {
+                var c = $('#pdfContainer');
+                var v = c.find('.pdfViewer');
+                if (v.attr('src') === '') {
+                    v.attr('src', $(this).data('pdf'));
+                }
+                c.slideToggle();
+                $(this).html(c.is(':visible') ? '<i class="fas fa-eye-slash me-1"></i> Hide Document' : '<i class="fas fa-file-pdf me-1"></i> View Document');
+            });
+
+            window.handleRejection = function (userCode) {
+                $('.stepper-item[data-tab="actions"]').click();
+                $('#rejectionSection').slideDown();
+            };
+
+            window.submitStatus = function (userCode, statusId) {
+                let reason = '';
+                let photosToVerify = [];
+
+                if (statusId === 5) {
+                    $('input[name="selectedPhotos"]:checked').each(function () {
+                        photosToVerify.push($(this).val());
+                    });
+                    if (photosToVerify.length === 0) {
+                        Toast.fire({ icon: 'warning', title: 'Please select at least one photo to verify before approving.' });
+                        return;
+                    }
+                }
+
+                if (statusId === 7) {
+                    reason = $('#rejectionReason').val().trim();
+                    if (!reason) {
+                        Toast.fire({ icon: 'error', title: 'Please enter a reason for rejecting the profile.' });
+                        return;
+                    }
+                }
+
+                $.ajax({
+                    url: '/Admin/UpdateProfileStatus',
+                    type: 'POST',
+                    data: { userCode: userCode, statusId: statusId, rejectedReason: reason, photosToVerify: photosToVerify },
+                    success: function (res) {
+                        if (res.success) {
+                            Toast.fire({ icon: 'success', title: 'Profile Status has been updated.' }).then(() => {
+                                setTimeout(() => { location.reload(); }, 1000);
+                            });
+
+                            if (statusId === 5) {
+                                sendVerificationEmail(userCode);
+                            }
+                            // <<< START: NEW CODE >>>
+                            if (statusId === 7) {
+                                sendRejectionEmail(userCode, reason);
+                            }
+                            // <<< END: NEW CODE >>>
+
+                        } else {
+                            Toast.fire({ icon: 'error', title: res.message || 'Something went wrong!' });
+                        }
+                    },
+                    error: function () {
+                        Toast.fire({ icon: 'error', title: 'Request Failed.' });
+                    }
+                });
+            };
+
+            function sendVerificationEmail(userCode) {
+                $.ajax({
+                    url: '/Admin/SendVerificationEmail',
+                    type: 'POST',
+                    data: { userCode: userCode },
+                    success: function (res) {
+                        if (res.success) {
+                            Toast.fire({ icon: 'info', title: 'Verification email sent.' });
+                        } else {
+                            Toast.fire({ icon: 'warning', title: res.message || 'Could not send email.' });
+                        }
+                    },
+                    error: function () {
+                        Toast.fire({ icon: 'error', title: 'Failed to trigger email sending.' });
+                    }
+                });
+            }
+
+            // <<< START: NEW FUNCTION >>>
+            function sendRejectionEmail(userCode, rejectionReason) {
+                $.ajax({
+                    url: '/Admin/SendRejectionEmail',
+                    type: 'POST',
+                    data: {
+                        userCode: userCode,
+                        rejectionReason: rejectionReason
+                    },
+                    success: function (res) {
+                        if (res.success) {
+                            Toast.fire({ icon: 'info', title: 'Rejection email sent.' });
+                        } else {
+                            Toast.fire({ icon: 'warning', title: res.message || 'Could not send rejection email.' });
+                        }
+                    },
+                    error: function () {
+                        Toast.fire({ icon: 'error', title: 'Failed to trigger rejection email sending.' });
+                    }
+                });
+            }
+            // <<< END: NEW FUNCTION >>>
+        });
+    </script>
+</body>
+</html>

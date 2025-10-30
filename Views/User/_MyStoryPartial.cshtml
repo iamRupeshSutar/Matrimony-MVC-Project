@@ -1,0 +1,93 @@
+﻿@using System.Data
+@model DataTable
+
+@if (Model != null && Model.Rows.Count > 0)
+{
+    <div class="my-story-container">
+        @foreach (DataRow row in Model.Rows)
+        {
+            int mediaType = Convert.ToInt32(row["MediaType"]);
+            string mediaPath = Url.Content("~/Content/Gopal/SuccessStory/" + row["Media"].ToString());
+            string groomName = row["GroomName"].ToString();
+            string brideName = row["BrideName"].ToString();
+            string statusName = row["StatusName"].ToString();
+            string statusClass = statusName.ToLower();
+            string rejectionReason = row["RejectionReason"] != DBNull.Value ? row["RejectionReason"].ToString() : "";
+
+            <div class="my-story-card">
+                <div class="my-story-media">
+                    @if (mediaType == 0)
+                    {<img src="@mediaPath" alt="Story of @groomName and @brideName" class="story-image" /> }
+                    else
+                    { <video preload="metadata" muted loop playsinline class="story-image"><source src="@mediaPath" type="video/mp4" /></video>}
+                </div>
+
+                <div class="my-story-content">
+                    <div class="story-body">
+                        <div class="story-header">
+                            <h3 class="couple-name">
+                                @groomName & @brideName
+                                @if (statusClass == "verified")
+                                {
+                                    <span class="status-indicator verified"><i class="fas fa-check-circle"></i> Verified</span>
+                                }
+                                else if (statusClass == "rejected")
+                                {
+                                    <span class="status-indicator unverified"><i class="fas fa-times-circle"></i> Rejected</span>
+                                }
+                                else // Unverified
+                                {
+                                    <span class="status-indicator pending"><i class="fas fa-clock"></i> Unverified</span>
+                                }
+                            </h3>
+                        </div>
+
+                        @if (statusClass == "rejected" && !string.IsNullOrEmpty(rejectionReason))
+                        {
+                            <div class="rejection-reason-box">
+                                <i class="fas fa-info-circle"></i>
+                                <span><strong>Admin's Note:</strong> @rejectionReason</span>
+                            </div>
+                        }
+
+                        <hr style="border: none; border-top: 1px solid #f0f0f0; margin: 15px 0;">
+
+                        <h4 class="story-title">@row["Description"]</h4>
+                        <p class="story-snippet">
+                            Our journey, once just two separate paths...
+                        </p>
+                    </div>
+                    <div class="story-meta-footer">
+                        <div class="story-meta-details">
+                            <span class="meta-item">
+                                <i class="fas fa-calendar-alt"></i>
+                                <strong>Married On:</strong>&nbsp;@Convert.ToDateTime(row["WeddingDate"]).ToString("dd MMM, yyyy")
+                            </span>
+                            <span class="meta-item">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <strong>Location:</strong>&nbsp;@row["CityName"]
+                            </span>
+                        </div>
+                        <div class="my-story-actions">
+                            @*<a href="javascript:void(0);" class="edit-btn" data-storyid="@row["StoryId"]">Edit</a>
+
+                                <a href="#" class="action-btn delete-btn"><i class="fas fa-trash-alt"></i> Delete</a>*@
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="no-story-box">
+        <i class="fas fa-heart-broken no-story-icon"></i>
+        <h3 class="no-story-title">No Story Uploaded Yet</h3>
+        <p class="no-story-text">
+            You haven’t shared your success story yet.
+            Let the world know your beautiful journey 💖
+        </p>
+
+    </div>
+}

@@ -1,0 +1,697 @@
+﻿@model GSTLibrary.User
+
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ansh Vivah - Partner Preferences</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script src="@Url.Content("~/Scripts/Prasad/Register.js")"></script>
+    <script src="@Url.Content("~/Scripts/Prasad/stepper.js")"></script>
+
+    <style>
+        :root {
+            --primary-color: #6366F1;
+            --completed-color: #22C55E;
+            --background-color: #F3F4F6;
+            --error-color: #EF4444;
+            --brand-pink: rgb(190, 24, 93);
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--background-color);
+        }
+
+        .form-wrapper {
+            box-shadow: 0 20px 50px -15px rgba(0, 0, 0, 0.2);
+            transition: all 0.4s ease;
+        }
+
+        .input-field {
+            transition: all 0.3s ease;
+            background-color: #F9FAFB;
+        }
+
+            .input-field:focus, .input-field:focus-within {
+                box-shadow: 0 0 0 3px rgba(190, 24, 93, 0.3);
+                background-color: #fff;
+                border-color: var(--brand-pink);
+            }
+
+        .input-error {
+            border-color: var(--error-color) !important;
+        }
+
+        .input-completed {
+            border-color: var(--completed-color) !important;
+        }
+
+        .error-message {
+            color: var(--error-color);
+            font-size: 0.8rem;
+            height: 1rem;
+            margin-top: 0.25rem;
+        }
+
+        .stepper-item.completed .stepper-circle,
+        .stepper-item.active .stepper-circle {
+            background-color: var(--brand-pink);
+            border-color: var(--brand-pink);
+            color: white;
+        }
+
+        .stepper-item.active .stepper-circle {
+            transform: scale(1.1);
+            box-shadow: 0 4px 12px rgba(190, 24, 93, 0.3);
+        }
+
+        .stepper-item.active .stepper-label {
+            color: var(--brand-pink);
+            font-weight: 600;
+        }
+
+        .connector-line.completed {
+            background-color: var(--brand-pink);
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            background-color: #4338ca;
+            color: #e0e7ff;
+            padding: 4px 12px;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+            .badge .remove-badge {
+                margin-left: 8px;
+                color: #a5b4fc;
+                cursor: pointer;
+                transition: color 0.2s ease, transform 0.2s ease;
+            }
+
+                .badge .remove-badge:hover {
+                    color: #fff;
+                    transform: scale(1.2);
+                }
+
+        /* Styles for Select2 to match the form theme */
+        .select2-container .select2-selection--single {
+            box-sizing: border-box;
+            cursor: pointer;
+            display: block;
+            height: 42px;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .select2-container--default .select2-selection--single {
+            background-color: #F9FAFB;
+            border: 1px solid #D1D5DB;
+            border-radius: 0.5rem;
+        }
+
+        .select2-container .select2-selection--single .select2-selection__rendered {
+            padding-left: 1rem;
+            padding-right: 20px;
+            line-height: 40px;
+            color: #1f2937;
+        }
+
+        .select2-container--default .select2-selection--single .select2-selection__arrow {
+            height: 40px;
+            position: absolute;
+            top: 1px;
+            right: 1px;
+            width: 20px;
+        }
+
+        .select2-container--default.select2-container--open .select2-selection--single {
+            box-shadow: 0 0 0 3px rgba(190, 24, 93, 0.3);
+            border-color: var(--brand-pink);
+        }
+
+        .select2-dropdown {
+            border: 1px solid var(--brand-pink);
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+
+        .select2-container--default .select2-search--dropdown .select2-search__field {
+            border: 1px solid #D1D5DB;
+            border-radius: 0.375rem;
+            margin: 4px;
+        }
+
+            .select2-container--default .select2-search--dropdown .select2-search__field:focus {
+                outline: none;
+                border-color: var(--brand-pink);
+            }
+
+        .select2-container--default .select2-results__option--highlighted[aria-selected] {
+            background-color: var(--brand-pink);
+            color: white;
+        }
+
+        .select2-container .select2-selection--single.input-error {
+            border-color: var(--error-color) !important;
+        }
+
+        .select2-container .select2-selection--single.input-completed {
+            border-color: var(--completed-color) !important;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4">
+
+    <div class="w-full max-w-5xl">
+        <div class="text-center mb-6 animate__animated animate__fadeInDown">
+            <h1 class="text-3xl md:text-4xl font-bold text-gray-800">Profile Setup</h1>
+        </div>
+
+        <div class="bg-white rounded-xl overflow-hidden form-wrapper animate__animated animate__fadeInUp flex flex-col h-[85vh] max-h-[850px]">
+            <div class="p-6 border-b border-gray-200 flex-shrink-0">
+                <div class="flex items-center">
+                    <div class="stepper-item flex-1 text-center completed"><div class="stepper-circle w-10 h-10 mx-auto border-2 rounded-full flex items-center justify-center"><i class="fas fa-check"></i></div><p class="stepper-label mt-2 text-sm">Personal Details</p></div>
+                    <div class="flex-1 h-1 connector-line completed"></div>
+                    <div class="stepper-item flex-1 text-center completed"><div class="stepper-circle w-10 h-10 mx-auto border-2 rounded-full flex items-center justify-center"><i class="fas fa-check"></i></div><p class="stepper-label mt-2 text-sm">Family & Lifestyle</p></div>
+                    <div class="flex-1 h-1 connector-line completed"></div>
+                    <div class="stepper-item flex-1 text-center completed"><div class="stepper-circle w-10 h-10 mx-auto border-2 rounded-full flex items-center justify-center"><i class="fas fa-check"></i></div><p class="stepper-label mt-2 text-sm">Religion & Astrology</p></div>
+                    <div class="flex-1 h-1 connector-line completed"></div>
+                    <div class="stepper-item flex-1 text-center active"><div class="stepper-circle w-10 h-10 mx-auto border-2 rounded-full flex items-center justify-center"><i class="fas fa-heart"></i></div><p class="stepper-label mt-2 text-sm">Partner Preferences</p></div>
+                    <div class="flex-1 h-1 bg-gray-200 connector-line"></div>
+                    <div class="stepper-item flex-1 text-center"><div class="stepper-circle w-10 h-10 mx-auto border-2 rounded-full flex items-center justify-center text-gray-500"><i class="fas fa-briefcase"></i></div><p class="stepper-label mt-2 text-sm text-gray-500">Contact & Career</p></div>
+                </div>
+            </div>
+
+            <div class="flex-grow overflow-y-auto custom-scrollbar">
+                <form id="partnerPreferencesForm" class="p-6 md:p-8" novalidate>
+                    @Html.AntiForgeryToken()
+
+                    <div class="text-left mb-6 bg-blue-50 border border-blue-200 p-3 rounded-lg">
+                        <p class="text-sm text-blue-800">
+                            <i class="fas fa-info-circle mr-2"></i>Specify your preferences for a partner. Fields with <span class="text-red-500 font-semibold">*</span> are mandatory.
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Religion Preference</label>
+                            <div class="flex items-center space-x-2">
+                                <select id="partnerreligion" class="input-field w-full">
+                                    <option value="">Select a religion</option>
+                                </select>
+                                <button type="button" id="btnAddReligion" class="bg-indigo-500 text-white px-4 py-2 rounded-lg font-semibold hover:bg-indigo-600 transition h-[42px]">Add</button>
+                            </div>
+                            <div id="selectedReligionBadges" class="mt-2 flex flex-wrap gap-2"></div>
+                            <input type="hidden" id="selectedReligionIds" name="PartnerReligionIds" />
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Caste Preference</label>
+                            <div class="flex items-center space-x-2">
+                                <select id="partnercast" class="input-field w-full">
+                                    <option value="">Select a caste</option>
+                                </select>
+                                <button type="button" id="btnAddCast" class="bg-indigo-500 text-white px-4 py-2 rounded-lg font-semibold hover:bg-indigo-600 transition h-[42px]">Add</button>
+                            </div>
+                            <div id="selectedCastBadges" class="mt-2 flex flex-wrap gap-2"></div>
+                            <input type="hidden" id="selectedCastIds" name="PartnerCastIds" />
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Marital Status <span class="text-red-500">*</span></label>
+                            <div class="flex items-center space-x-2">
+                                <select id="partnermaritialstatus" class="input-field w-full">
+                                    <option value="">Select a status</option>
+                                </select>
+                                <button type="button" id="btnAddMaritalStatus" class="bg-indigo-500 text-white px-4 py-2 rounded-lg font-semibold hover:bg-indigo-600 transition h-[42px]">Add</button>
+                            </div>
+                            <div id="selectedMaritalStatusBadges" class="mt-2 flex flex-wrap gap-2"></div>
+                            <input type="hidden" id="selectedMaritalStatusIds" name="PartnerMaritialStatusIds" />
+                            <p id="partnermaritialstatusError" class="error-message"></p>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Country<span class="text-red-500">*</span></label>
+                            <div class="flex items-center space-x-2">
+                                <select id="partnercountry" class="input-field w-full">
+                                    <option value="">Select a country</option>
+                                </select>
+                                <button type="button" id="btnAddCountry" class="bg-indigo-500 text-white px-4 py-2 rounded-lg font-semibold hover:bg-indigo-600 transition h-[42px]">Add</button>
+                            </div>
+                            <div id="selectedCountryBadges" class="mt-2 flex flex-wrap gap-2"></div>
+                            <input type="hidden" id="selectedCountryIds" name="PartnerCountryIds" />
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">State<span class="text-red-500">*</span></label>
+                            <div class="flex items-center space-x-2">
+                                <select id="partnerstate" class="input-field w-full">
+                                    <option value="">Select a state</option>
+                                </select>
+                                <button type="button" id="btnAddState" class="bg-indigo-500 text-white px-4 py-2 rounded-lg font-semibold hover:bg-indigo-600 transition h-[42px]">Add</button>
+                            </div>
+                            <div id="selectedStateBadges" class="mt-2 flex flex-wrap gap-2"></div>
+                            <input type="hidden" id="selectedStateIds" name="PartnerStateIds" />
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">City <span class="text-red-500">*</span></label>
+                            <div class="flex items-center space-x-2">
+                                <select id="partnercity" class="input-field w-full">
+                                    <option value="">Select a city</option>
+                                </select>
+                                <button type="button" id="btnAddCity" class="bg-indigo-500 text-white px-4 py-2 rounded-lg font-semibold hover:bg-indigo-600 transition h-[42px]">Add</button>
+                            </div>
+                            <div id="selectedCityBadges" class="mt-2 flex flex-wrap gap-2"></div>
+                            <input type="hidden" id="selectedCityIds" name="PartnerCityIds" />
+                            <p id="partnercityError" class="error-message"></p>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Diet</label>
+                            <div class="flex items-center space-x-2">
+                                <select id="partnerdiet" class="input-field w-full">
+                                    <option value="">Select a diet</option>
+                                </select>
+                                <button type="button" id="btnAddDiet" class="bg-indigo-500 text-white px-4 py-2 rounded-lg font-semibold hover:bg-indigo-600 transition h-[42px]">Add</button>
+                            </div>
+                            <div id="selectedDietBadges" class="mt-2 flex flex-wrap gap-2"></div>
+                            <input type="hidden" id="selectedDietIds" name="PartnerDietIds" />
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Body Type</label>
+                            <div class="flex items-center space-x-2">
+                                <select id="partnerbodytype" class="input-field w-full">
+                                    <option value="">Select a body type</option>
+                                </select>
+                                <button type="button" id="btnAddBodyType" class="bg-indigo-500 text-white px-4 py-2 rounded-lg font-semibold hover:bg-indigo-600 transition h-[42px]">Add</button>
+                            </div>
+                            <div id="selectedBodyTypeBadges" class="mt-2 flex flex-wrap gap-2"></div>
+                            <input type="hidden" id="selectedBodyTypeIds" name="PartnerBodyTypeIds" />
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Skin Color</label>
+                            <div class="flex items-center space-x-2">
+                                <select id="partnerskin" class="input-field w-full">
+                                    <option value="">Select skin color</option>
+                                </select>
+                                <button type="button" id="btnAddSkin" class="bg-indigo-500 text-white px-4 py-2 rounded-lg font-semibold hover:bg-indigo-600 transition h-[42px]">Add</button>
+                            </div>
+                            <div id="selectedSkinBadges" class="mt-2 flex flex-wrap gap-2"></div>
+                            <input type="hidden" id="selectedSkinIds" name="PartnerSkinIds" />
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Working Sector</label>
+                            <div class="flex items-center space-x-2">
+                                <select id="partnersector" class="input-field w-full">
+                                    <option value="">Select a sector</option>
+                                </select>
+                                <button type="button" id="btnAddSector" class="bg-indigo-500 text-white px-4 py-2 rounded-lg font-semibold hover:bg-indigo-600 transition h-[42px]">Add</button>
+                            </div>
+                            <div id="selectedSectorBadges" class="mt-2 flex flex-wrap gap-2"></div>
+                            <input type="hidden" id="selectedSectorIds" name="PartnerSectorIds" />
+                        </div>
+
+                        <div class="md:col-span-2 grid grid-cols-2 gap-x-8">
+                            <div>
+                                <label for="partnerminage" class="block text-sm font-medium text-gray-700 mb-1">Min Age <span class="text-red-500">*</span></label>
+                                <select id="partnerminage" name="PartnerMinAge" class="input-field w-full">
+                                    <option value="">Select Min Age</option>
+                                    @for (int i = 18; i <= 70; i++)
+                                    {
+                                        <option value="@i">@i</option>
+                                    }
+                                </select>
+                                <p id="partnerminageError" class="error-message"></p>
+                            </div>
+                            <div>
+                                <label for="partnermaxage" class="block text-sm font-medium text-gray-700 mb-1">Max Age <span class="text-red-500">*</span></label>
+                                <select id="partnermaxage" name="PartnerMaxAge" class="input-field w-full">
+                                    <option value="">Select Max Age</option>
+                                    @for (int i = 18; i <= 70; i++)
+                                    {
+                                        <option value="@i">@i</option>
+                                    }
+                                </select>
+                                <p id="partnermaxageError" class="error-message"></p>
+                            </div>
+                        </div>
+
+                        <div class="md:col-span-2 grid grid-cols-2 gap-x-8">
+                            <div>
+                                <label for="partnerminheight" class="block text-sm font-medium text-gray-700 mb-1">Min Height</label>
+                                <select id="partnerminheight" name="PartnerMinHeight" class="input-field w-full">
+                                    <option value="">Select Min Height</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="partnermaxheight" class="block text-sm font-medium text-gray-700 mb-1">Max Height</label>
+                                <select id="partnermaxheight" name="PartnerMaxHeight" class="input-field w-full">
+                                    <option value="">Select Max Height</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Education</label>
+                            <div class="flex items-center space-x-2">
+                                <select id="partnereducation" class="input-field w-full">
+                                    <option value="">Select education</option>
+                                </select>
+                                <button type="button" id="btnAddEducation" class="bg-indigo-500 text-white px-4 py-2 rounded-lg font-semibold hover:bg-indigo-600 transition h-[42px]">Add</button>
+                            </div>
+                            <div id="selectedEducationBadges" class="mt-2 flex flex-wrap gap-2"></div>
+                            <input type="hidden" id="selectedEducationIds" name="PartnerEducationIds" />
+                        </div>
+
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Annual Salary</label>
+                            <div class="flex items-center space-x-2">
+                                <select id="partnerincome" class="input-field w-full">
+                                    <option value="">Select a salary range</option>
+                                </select>
+                                <button type="button" id="btnAddIncome" class="bg-indigo-500 text-white px-4 py-2 rounded-lg font-semibold hover:bg-indigo-600 transition h-[42px]">Add</button>
+                            </div>
+                            <div id="selectedIncomeBadges" class="mt-2 flex flex-wrap gap-2"></div>
+                            <input type="hidden" id="selectedIncomeIds" name="PartnerIncomeIds" />
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="p-6 bg-gray-50 border-t border-gray-200 flex-shrink-0 flex items-center justify-center space-x-4">
+                <a href="@Url.Action("Religion","User")" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 px-6 rounded-lg shadow-sm transition duration-200 flex items-center">
+                    <i class="fas fa-arrow-left mr-2"></i>Back
+                </a>
+                <button type="button" id="btnContinue" class="bg-pink-700 hover:bg-pink-800 text-white font-semibold py-2 px-8 rounded-lg shadow-md hover:shadow-lg transition duration-200 transform hover:-translate-y-0.5 flex items-center justify-center">
+                    <span>Continue</span><i class="fas fa-arrow-right ml-2"></i>
+                </button>
+                <button type="button" id="btnClear" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 px-6 rounded-lg shadow-sm transition duration-200 flex items-center">
+                    <i class="fas fa-undo mr-2"></i>Clear
+                </button>
+                <a href="@Url.Action("Register", "User")" class="bg-red-100 hover:bg-red-200 text-red-700 font-semibold py-2 px-6 rounded-lg shadow-sm transition duration-200 flex items-center">
+                    <i class="fas fa-times mr-2"></i>Cancel
+                </a>
+            </div>
+        </div>
+    </div>
+    <script>
+        $(document).ready(function () {
+            $('#partnerPreferencesForm select').select2({
+                width: '100%'
+            });
+
+            // ✅ CHANGE 1: Function to dynamically update range-based dropdowns
+            function updateRangeDropdowns(minSelector, maxSelector, isHeight = false) {
+                const $minDropdown = $(minSelector);
+                const $maxDropdown = $(maxSelector);
+
+                // --- Update Max Dropdown based on Min Dropdown ---
+                $minDropdown.on('change', function () {
+                    const minValue = parseInt($(this).val(), 10);
+                    const currentMaxValue = parseInt($maxDropdown.val(), 10);
+
+                    $maxDropdown.find('option').each(function () {
+                        const optionValue = parseInt($(this).val(), 10);
+                        if (!isNaN(optionValue) && optionValue < minValue) {
+                            $(this).prop('disabled', true);
+                        } else {
+                            $(this).prop('disabled', false);
+                        }
+                    });
+
+                    // If the current max value is now invalid, reset it
+                    if (!isNaN(currentMaxValue) && currentMaxValue < minValue) {
+                        $maxDropdown.val('').trigger('change');
+                    } else {
+                        // Just trigger a refresh for Select2 to notice disabled options
+                        $maxDropdown.trigger('change.select2');
+                    }
+                });
+
+                // --- Update Min Dropdown based on Max Dropdown ---
+                $maxDropdown.on('change', function () {
+                    const maxValue = parseInt($(this).val(), 10);
+                    const currentMinValue = parseInt($minDropdown.val(), 10);
+
+                    $minDropdown.find('option').each(function () {
+                        const optionValue = parseInt($(this).val(), 10);
+                        if (!isNaN(optionValue) && optionValue > maxValue) {
+                            $(this).prop('disabled', true);
+                        } else {
+                            $(this).prop('disabled', false);
+                        }
+                    });
+
+                    if (!isNaN(currentMinValue) && currentMinValue > maxValue) {
+                        $minDropdown.val('').trigger('change');
+                    } else {
+                        $minDropdown.trigger('change.select2');
+                    }
+                });
+            }
+
+            // ✅ CHANGE 2: Apply the dynamic logic to Age and Height dropdowns
+            updateRangeDropdowns('#partnerminage', '#partnermaxage');
+            updateRangeDropdowns('#partnerminheight', '#partnermaxheight', true);
+
+            // ... The rest of your existing $(document).ready() script ...
+            // (toast options, fields, showError, clearError, multi-select setup, validation, etc.)
+
+            const fields = {
+                partnerminage: $('#partnerminage'),
+                partnermaxage: $('#partnermaxage'),
+                partnermaritialstatus: $('#partnermaritialstatus'),
+                selectedMaritalStatusIds: $('#selectedMaritalStatusIds'),
+                partnercity: $('#partnercity'),
+                selectedCityIds: $('#selectedCityIds'),
+            };
+            const showError = (field, message) => {
+                field.removeClass('input-completed').addClass('input-error');
+                field.next('.select2-container').find('.select2-selection').addClass('input-error');
+                $('#' + field.attr('id') + 'Error').text(message);
+            };
+            const clearError = (field) => {
+                field.removeClass('input-error');
+                field.next('.select2-container').find('.select2-selection').removeClass('input-error');
+                $('#' + field.attr('id') + 'Error').text('');
+            };
+            const clearAllErrors = () => {
+                $('.input-field').removeClass('input-error');
+                $('.select2-selection').removeClass('input-error');
+                $('.error-message').text('');
+            };
+            $('#partnerminage, #partnermaxage, #partnerminheight, #partnermaxheight').on('change', function () {
+                const field = $(this);
+                clearError(field);
+                const select2Selection = field.next('.select2-container').find('.select2-selection');
+                if (field.val()) {
+                    select2Selection.addClass('input-completed');
+                } else {
+                    select2Selection.removeClass('input-completed');
+                }
+            });
+            function setupMultiSelect(config) {
+                const $select = $(`#${config.selectId}`);
+                const $addButton = $(`#${config.buttonId}`);
+                const $badgesContainer = $(`#${config.badgesId}`);
+                const $hiddenInput = $(`#${config.hiddenInputId}`);
+                function updateHiddenInput() {
+                    const ids = $badgesContainer.find('.badge').map(function () {
+                        return $(this).data('id');
+                    }).get();
+                    $hiddenInput.val(ids.join(','));
+                }
+                $addButton.on('click', function () {
+                    const selectedOption = $select.find('option:selected');
+                    const id = selectedOption.val();
+                    const text = selectedOption.text();
+                    if (!id) {
+                        toastr.warning('Please select an option to add.');
+                        return;
+                    }
+                    const currentCount = $badgesContainer.find('.badge').length;
+                    if (currentCount >= 4) {
+                        toastr.error('You can select a maximum of 4 preferences for this category.');
+                        return;
+                    }
+                    const isDuplicate = $badgesContainer.find(`.badge[data-id="${id}"]`).length > 0;
+                    if (isDuplicate) {
+                        toastr.info(`'${text}' has already been added.`);
+                        return;
+                    }
+                    clearError($select);
+                    $select.next('.select2-container').find('.select2-selection').addClass('input-completed');
+
+                    let parentAttrs = '';
+                    if (config.parentCountryId) {
+                        parentAttrs += ` data-parent-country-id="${config.parentCountryId}"`;
+                    }
+                    if (config.parentStateId) {
+                        parentAttrs += ` data-parent-state-id="${config.parentStateId}"`;
+                    }
+                    const badgeHTML = `<span class="badge" data-id="${id}" data-type="${config.type}"${parentAttrs}>${text}<i class="fas fa-times remove-badge" title="Remove"></i></span>`;
+                    $badgesContainer.append(badgeHTML);
+                    updateHiddenInput();
+                    $select.val(null).trigger('change');
+                });
+            }
+            function updateAllHiddenInputs() {
+                $(' [id$="Badges"]').each(function () {
+                    const $badgesContainer = $(this);
+                    const hiddenInputId = $badgesContainer.attr('id').replace('Badges', 'Ids');
+                    const $hiddenInput = $(`#${hiddenInputId}`);
+                    if ($hiddenInput.length) {
+                        const ids = $badgesContainer.find('.badge').map(function () {
+                            return $(this).data('id');
+                        }).get();
+                        $hiddenInput.val(ids.join(','));
+                    }
+                });
+            }
+            $('.form-wrapper').on('click', '.remove-badge', function () {
+                const $badgeToRemove = $(this).closest('.badge');
+                const idToRemove = $badgeToRemove.data('id');
+                const type = $badgeToRemove.data('type');
+                $badgeToRemove.remove();
+                if (type === 'country') {
+                    const $dependentStates = $(`#selectedStateBadges .badge[data-parent-country-id="${idToRemove}"]`);
+                    $dependentStates.each(function () {
+                        const stateId = $(this).data('id');
+                        $(`#selectedCityBadges .badge[data-parent-state-id="${stateId}"]`).remove();
+                    });
+                    $dependentStates.remove();
+                } else if (type === 'state') {
+                    $(`#selectedCityBadges .badge[data-parent-state-id="${idToRemove}"]`).remove();
+                }
+                updateAllHiddenInputs();
+            });
+            setupMultiSelect({ selectId: "partnerreligion", buttonId: "btnAddReligion", badgesId: "selectedReligionBadges", hiddenInputId: "selectedReligionIds", type: "religion" });
+            setupMultiSelect({ selectId: "partnercast", buttonId: "btnAddCast", badgesId: "selectedCastBadges", hiddenInputId: "selectedCastIds", type: "caste" });
+            setupMultiSelect({ selectId: "partnermaritialstatus", buttonId: "btnAddMaritalStatus", badgesId: "selectedMaritalStatusBadges", hiddenInputId: "selectedMaritalStatusIds", type: "maritalStatus" });
+            setupMultiSelect({ selectId: "partnercountry", buttonId: "btnAddCountry", badgesId: "selectedCountryBadges", hiddenInputId: "selectedCountryIds", type: "country" });
+            setupMultiSelect({ selectId: "partnerstate", buttonId: "btnAddState", badgesId: "selectedStateBadges", hiddenInputId: "selectedStateIds", type: "state", parentCountryId: () => $('#partnercountry').val() });
+            setupMultiSelect({ selectId: "partnercity", buttonId: "btnAddCity", badgesId: "selectedCityBadges", hiddenInputId: "selectedCityIds", type: "city", parentStateId: () => $('#partnerstate').val() });
+            setupMultiSelect({ selectId: "partnerdiet", buttonId: "btnAddDiet", badgesId: "selectedDietBadges", hiddenInputId: "selectedDietIds", type: "diet" });
+            setupMultiSelect({ selectId: "partnerbodytype", buttonId: "btnAddBodyType", badgesId: "selectedBodyTypeBadges", hiddenInputId: "selectedBodyTypeIds", type: "bodyType" });
+            setupMultiSelect({ selectId: "partnersector", buttonId: "btnAddSector", badgesId: "selectedSectorBadges", hiddenInputId: "selectedSectorIds", type: "sector" });
+            setupMultiSelect({ selectId: "partnerskin", buttonId: "btnAddSkin", badgesId: "selectedSkinBadges", hiddenInputId: "selectedSkinIds", type: "skin" });
+            setupMultiSelect({ selectId: "partnereducation", buttonId: "btnAddEducation", badgesId: "selectedEducationBadges", hiddenInputId: "selectedEducationIds", type: "education" });
+            setupMultiSelect({ selectId: "partnerincome", buttonId: "btnAddIncome", badgesId: "selectedIncomeBadges", hiddenInputId: "selectedIncomeIds", type: "income" });
+
+            function validateForm() {
+                clearAllErrors();
+                let isValid = true;
+                if (!fields.selectedMaritalStatusIds.val()) {
+                    showError(fields.partnermaritialstatus, 'Please add at least one Marital Status.');
+                    isValid = false;
+                }
+                if (!fields.selectedCityIds.val()) {
+                    showError(fields.partnercity, 'Please add at least one City.');
+                    if (isValid) isValid = false;
+                }
+                if (!fields.partnerminage.val()) {
+                    showError(fields.partnerminage, 'Please select a Minimum Age.');
+                    if (isValid) isValid = false;
+                }
+                if (!fields.partnermaxage.val()) {
+                    showError(fields.partnermaxage, 'Please select a Maximum Age.');
+                    if (isValid) isValid = false;
+                }
+                const minAge = parseInt(fields.partnerminage.val(), 10);
+                const maxAge = parseInt(fields.partnermaxage.val(), 10);
+                if (minAge > maxAge) {
+                    showError(fields.partnermaxage, 'Max Age cannot be less than Min Age.');
+                    if (isValid) isValid = false;
+                }
+                if (!isValid) {
+                    $('.input-error').first()[0]?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+                return isValid;
+            }
+
+            $('#btnContinue').click(function () {
+                if (validateForm()) {
+                    var model = {
+                        __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val(),
+                        PartnerMinAge: $('#partnerminage').val(),
+                        PartnerMaxAge: $('#partnermaxage').val(),
+                        PartnerMinHeight: $('#partnerminheight').val(),
+                        PartnerMaxHeight: $('#partnermaxheight').val(),
+                        PartnerReligionIds: $('#selectedReligionIds').val(),
+                        PartnerCastIds: $('#selectedCastIds').val(),
+                        PartnerMaritialStatusIds: $('#selectedMaritalStatusIds').val(),
+                        PartnerCountryIds: $('#selectedCountryIds').val(),
+                        PartnerStateIds: $('#selectedStateIds').val(),
+                        PartnerCityIds: $('#selectedCityIds').val(),
+                        PartnerDietIds: $('#selectedDietIds').val(),
+                        PartnerBodyTypeIds: $('#selectedBodyTypeIds').val(),
+                        PartnerSectorIds: $('#selectedSectorIds').val(),
+                        PartnerSkinIds: $('#selectedSkinIds').val(),
+                        PartnerEducationIds: $('#selectedEducationIds').val(),
+                        PartnerIncomeIds: $('#selectedIncomeIds').val()
+                    };
+                    $.ajax({
+                        url: '/User/SavePartnerPreferences',
+                        type: 'POST',
+                        data: model,
+                        success: function (response) {
+                            if (response.success) {
+                                toastr.success('Partner Preferences saved successfully.');
+                                setTimeout(function () {
+                                    window.location.href = '/User/Carrier';
+                                }, 1500);
+                            } else {
+                                toastr.error('Something went wrong while saving.');
+                            }
+                        },
+                        error: function () {
+                            toastr.error('Could not connect to the server.', 'Server Error');
+                        }
+                    });
+                }
+            });
+
+            $('#btnClear').on('click', function () {
+                const form = $('#partnerPreferencesForm');
+                form.find('select').val(null).trigger('change');
+                form.find('[id$="Badges"]').empty();
+                form.find('input[type=hidden]').val('');
+                form.find('input[type=text], input[type=time]').val('');
+                clearAllErrors();
+                $('.select2-selection').removeClass('input-completed');
+                Swal.fire({
+                    toast: true, icon: 'info', title: 'Preferences cleared!',
+                    position: 'top-end', showConfirmButton: false, timer: 2000, timerProgressBar: true
+                });
+            });
+        });
+    </script>
+</body>
+</html>

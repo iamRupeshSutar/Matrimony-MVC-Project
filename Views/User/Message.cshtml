@@ -1,8 +1,919 @@
-﻿
+﻿@using GSTLibrary
 @{
-    ViewBag.Title = "Message";
+    ViewBag.Title = "Messages";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<h2>Message</h2>
-<p>This is message section</p>
+@section Styles {
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /*
+        ==============================================
+        Modern CSS for the Chat Page
+        - Uses CSS variables from your Layout.css for consistency
+        - Fully responsive design
+        - Replaces the old ChatPD.css content
+        ==============================================
+        */
+
+        :root {
+            --chat-bg: #f7f9fc;
+            --sidebar-bg: #ffffff;
+            --border-color: #e9eaf0;
+            --text-primary: #333;
+            --text-secondary: #777;
+            --hover-bg: #f5f5f5;
+            --font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            font-family: var(--font-family);
+        }
+
+        /* Main container for the chat app */
+        .chat-container {
+            display: flex;
+            height: calc(100vh - 168px); /* Full viewport height minus navbar and padding */
+            background: var(--sidebar-bg);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        }
+
+        /* ===== 1. CHAT SIDEBAR (LEFT PANEL) ===== */
+        .chat-sidebar {
+            width: 340px;
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            background: var(--sidebar-bg);
+        }
+
+        .chat-sidebar__header {
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .chat-sidebar__title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        /* Search Bar in Sidebar */
+        .chat-sidebar__search {
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .search-input-wrapper {
+            position: relative;
+        }
+
+            .search-input-wrapper i {
+                position: absolute;
+                left: 15px;
+                top: 50%;
+                transform: translateY(-50%);
+                color: #aaa;
+            }
+
+        .chat-sidebar__search input {
+            width: 100%;
+            padding: 10px 15px 10px 40px;
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            background: var(--chat-bg);
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+            .chat-sidebar__search input:focus {
+                border-color: var(--primary);
+                box-shadow: 0 0 0 2px rgba(146, 0, 66, 0.1);
+            }
+
+        /* List of user conversations */
+        .chat-list {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        /* Individual chat item in the list */
+        .chat-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+            position: relative;
+        }
+
+            .chat-item:hover {
+                background-color: var(--hover-bg);
+            }
+
+            .chat-item.active-chat {
+                background: var(--primary-gradient);
+                color: white;
+            }
+
+        .chat-item__avatar img {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-right: 15px;
+        }
+
+        .chat-item__info {
+            flex-grow: 1;
+            overflow: hidden;
+        }
+
+        .chat-item__name {
+            font-weight: 600;
+            margin-bottom: 2px;
+            color: var(--text-primary);
+        }
+
+        .chat-item.active-chat .chat-item__name {
+            color: white;
+        }
+
+        .chat-item__message {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .chat-item.active-chat .chat-item__message {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        /* ===== 2. CHAT AREA (RIGHT PANEL) ===== */
+        .chat-area {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--chat-bg);
+        }
+
+        /* Header of the active chat */
+        .chat-area__header {
+            display: flex;
+            align-items: center;
+            padding: 15px 25px;
+            background: white;
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+        }
+
+            .chat-area__header img {
+                width: 45px;
+                height: 45px;
+                border-radius: 50%;
+                object-fit: cover;
+                margin-right: 15px;
+            }
+
+        .chat-area__header-info h3 {
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: var(--text-primary);
+        }
+
+        /* Main message display area */
+        .chat-messages {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .message-bubble {
+            display: flex;
+            max-width: 65%;
+            margin-bottom: 20px;
+        }
+
+        .message-bubble__content {
+            padding: 12px 18px;
+            border-radius: 20px;
+            line-height: 1.5;
+            font-size: 0.9rem;
+            position: relative;
+        }
+
+            .message-bubble__content p {
+                margin: 0;
+                word-wrap: break-word;
+            }
+
+        /* Incoming messages (from the other user) */
+        .message-bubble.incoming {
+            align-self: flex-start;
+        }
+
+            .message-bubble.incoming .message-bubble__content {
+                background: white;
+                color: var(--text-primary);
+                border-top-left-radius: 5px;
+                box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+            }
+
+        /* Outgoing messages (from the current user) */
+        .message-bubble.outgoing {
+            align-self: flex-end;
+        }
+
+            .message-bubble.outgoing .message-bubble__content {
+                background: var(--primary);
+                color: white;
+                border-top-right-radius: 5px;
+                box-shadow: 0 2px 8px rgba(146, 0, 66, 0.2);
+            }
+
+        .message-time {
+            font-size: 0.7rem;
+            color: #aaa;
+            margin-top: 5px;
+            text-align: right;
+        }
+
+        .message-bubble.outgoing .message-time {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        /* Welcome screen when no chat is selected */
+        .no-chat-selected {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+            color: #aaa;
+            text-align: center;
+        }
+
+            .no-chat-selected i {
+                font-size: 4rem;
+                margin-bottom: 20px;
+                color: #ddd;
+            }
+
+            .no-chat-selected p {
+                font-size: 1.1rem;
+                font-weight: 500;
+            }
+
+        /* Message input area at the bottom */
+        .chat-input {
+            padding: 20px 25px;
+            background: white;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+        }
+
+            .chat-input textarea {
+                flex-grow: 1;
+                border: none;
+                background: var(--chat-bg);
+                padding: 15px 20px;
+                border-radius: 25px;
+                resize: none;
+                outline: none;
+                font-family: var(--font-family);
+                font-size: 0.9rem;
+                max-height: 100px;
+                transition: all 0.2s ease;
+            }
+
+                .chat-input textarea:focus {
+                    box-shadow: 0 0 0 2px rgba(146, 0, 66, 0.1);
+                }
+                /* Style for disabled textarea */
+                .chat-input textarea:disabled {
+                    background-color: #f0f0f0;
+                    cursor: not-allowed;
+                }
+
+        .chat-input__send-btn {
+            margin-right: 50px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: none;
+            background: var(--primary-gradient);
+            color: white;
+            margin-left: 15px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+
+            .chat-input__send-btn:hover {
+                transform: scale(1.1) rotate(15deg);
+                box-shadow: 0 4px 15px rgba(146, 0, 66, 0.3);
+            }
+            /* Style for disabled button */
+            .chat-input__send-btn:disabled {
+                background: #ccc;
+                transform: none;
+                cursor: not-allowed;
+                box-shadow: none;
+            }
+
+
+        /* ===== 3. RESPONSIVE DESIGN ===== */
+        @@media (max-width: 992px) {
+            .chat-sidebar {
+                width: 280px;
+            }
+        }
+
+        @@media (max-width: 768px) {
+            .chat-container {
+                height: calc(100vh - 128px);
+                /* Adjust for mobile nav height */
+            }
+
+            .chat-sidebar {
+                position: absolute;
+                left: -100%;
+                top: 0;
+                width: 85%;
+                height: 100%;
+                z-index: 10;
+                transition: left 0.3s ease-in-out;
+                box-shadow: 5px 0 15px rgba(0,0,0,0.1);
+            }
+
+                .chat-sidebar.active {
+                    left: 0;
+                }
+
+            .chat-area__header {
+                padding: 15px;
+            }
+
+            .chat-messages {
+                padding: 15px;
+            }
+
+            .chat-input {
+                padding: 15px;
+            }
+        }
+
+        .chat-back-btn {
+            background: none;
+            border: none;
+            color: #333;
+            font-size: 18px;
+            margin-right: 10px;
+            cursor: pointer;
+        }
+
+            .chat-back-btn:hover {
+                color: #007bff;
+            }
+
+        /* ===== 4. UPGRADE MODAL STYLES ===== */
+        .upgrade-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            /* Hide by default */
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+            /* This class will be toggled by JavaScript to show the popup */
+            .upgrade-modal-overlay.visible {
+                opacity: 1;
+                pointer-events: auto;
+            }
+    </style>
+}
+
+<div class="chat-container chat-containerPD">
+
+    <!-- ===== LEFT SIDEBAR WITH CHAT LIST ===== -->
+    <div class="chat-sidebar sidebarPD">
+        <div class="chat-sidebar__header sidebar-headerPD">
+            <h1 class="chat-sidebar__title">Chats</h1>
+        </div>
+
+        <div class="chat-sidebar__search">
+            <div class="search-input-wrapper">
+                <i class="fas fa-search"></i>
+                <input type="text" placeholder="Search chats...">
+            </div>
+        </div>
+
+        <div class="chat-list chat-listPD">
+            @{
+                var chatlistPD = ViewBag.UserChatPD as List<GSTLibrary.User> ?? new List<User>();
+                var currentFeatures = ViewBag.CurrentFeatures as List<GSTLibrary.UserChatFeatures> ?? new List<UserChatFeatures>();
+            }
+
+            @if (chatlistPD.Any())
+            {
+                foreach (var item in chatlistPD)
+                {
+                    // Find the specific feature data for this user to get the message count
+                    var featureForItem = currentFeatures.FirstOrDefault(f => f.MessagedUser == item.UserCode);
+                    var messagesSent = featureForItem?.MessagesSentToThisUser ?? 0;
+
+                    <div class="chat-item chat-itemPD"
+                         data-user-id="@item.UserCode"
+                         data-messages-sent="@messagesSent">
+
+                        <div class="chat-item__avatar">
+                            <img src="~/Content/Assets/Media/@item.Photo" alt="@item.FullName">
+                        </div>
+                        <div class="chat-item__info chat-infoPD">
+                            <h6 class="chat-item__name">@item.FullName</h6>
+                            <p class="chat-item__message">@item.Message</p>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="no-chat-selected" style="padding: 20px;">
+                    <i class="fas fa-comments"></i>
+                    <p>No conversations yet.</p>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- ===== RIGHT SIDE MAIN CHAT AREA ===== -->
+    <div class="chat-area chat-areaPD">
+        <div class="chat-area__header chat-headerPD">
+            @if (ViewBag.StartNewChat != null)
+            {
+                var newUser = (ViewBag.StartNewChat as List<User>).FirstOrDefault();
+                if (newUser != null)
+                {
+                    <button class="chat-back-btn" onclick="goBack()">
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                    <img id="currentUserPhoto" src="~/Content/Assets/Media/@newUser.Photo" alt="">
+                    <div class="chat-area__header-info chat-infoPD">
+                        <h3 id="currentUserName" data-user-id="@newUser.UserCode">@newUser.FullName</h3>
+                    </div>
+                }
+            }
+            else
+            {
+                <img id="currentUserPhoto" src="" alt="" style="display: none;">
+                <div class="chat-area__header-info chat-infoPD">
+                    <h3 id="currentUserName"></h3>
+                </div>
+            }
+        </div>
+
+        <div class="chat-messages" id="messagesDisplayPD">
+            <!-- Messages will be loaded here dynamically via JavaScript -->
+            <div class="no-chat-selected no-chat-selectedPD">
+                <i class="fas fa-hand-pointer"></i>
+                <p>Select a chat to start messaging</p>
+            </div>
+        </div>
+
+        <div class="chat-input message-inputPD">
+            <textarea id="messageInputPD" placeholder="Type a message..." disabled></textarea>
+            <button class="chat-input__send-btn send-buttonPD" id="sendMessageButtonPD" disabled>
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Main Modal (keep in Message.cshtml, not in partial) -->
+<div class="modal fade" id="limitModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Limit Reached</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                @* Content will be loaded dynamically *@
+                <div id="modalContent"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- Add this directly to your main .cshtml view -->
+<div class="upgrade-modal-overlay" id="upgradeModal">
+    @Html.Partial("_UpgradePlanPartial")
+</div>
+@section Scripts {
+    <script>
+        // Store the user's features/limits passed from the controller in a JS variable
+        const userFeaturesData = @Html.Raw(Json.Encode(ViewBag.CurrentFeatures)) || [];
+    </script>
+
+    <script>
+        // Go back in browser history
+        function goBack() {
+            window.history.back();
+        }
+
+    function showUpgradePopup() {
+     const modalId = '#upgradeModal';
+     const $modal = $(modalId);
+
+     // This is a critical check. If it fails, the HTML from Step 1 is missing.
+     if ($modal.length === 0) {
+         console.error("FATAL ERROR: The popup HTML with ID 'upgradeModal' was not found on the page. Please complete Step 1.");
+         Toastify({
+             text: "Error: Popup component is missing from the page.",
+             backgroundColor: "var(--danger-color)"
+         }).showToast();
+         return;
+     }
+
+     console.log("Showing the upgrade popup.");
+     // Simply add the 'visible' class to trigger the CSS to show the popup.
+     $modal.addClass('visible');
+ }
+
+ /**
+  * Hides the upgrade popup by removing the 'visible' class.
+  */
+ function closeUpgradeModal() {
+     console.log("Hiding the upgrade popup.");
+     // Simply remove the 'visible' class to hide the popup.
+     $('#upgradeModal').removeClass('visible');
+ }
+
+
+
+
+        document.addEventListener('DOMContentLoaded', function () {
+            // Get references to all the important UI elements
+            const chatItemsPD = document.querySelectorAll('.chat-itemPD');
+            const messageInputPD = document.getElementById('messageInputPD');
+            const sendMessageButtonPD = document.getElementById('sendMessageButtonPD');
+            const messagesDisplayPD = document.getElementById('messagesDisplayPD');
+            const currentUserNameEl = document.getElementById('currentUserName');
+            const currentUserPhotoEl = document.getElementById('currentUserPhoto');
+            const searchInput = document.querySelector('.chat-sidebar__search input');
+            const upgradeModal = document.getElementById('upgradeModal');
+
+            // Global variable to keep track of the currently active chat user
+            let currentChatUserId = null;
+
+            // Extract plan limits from the feature data
+            const personLimit = userFeaturesData.length > 0 ? userFeaturesData[0].CanSendMessagetoPersonLimit : 0;
+            const perPersonMessageLimit = userFeaturesData.length > 0 ? userFeaturesData[0].PerPersonMessageLimit : 0;
+
+            // Use 'let' to allow this counter to be updated after sending a message to a new user
+            let distinctMessagedUsers = [...new Set(userFeaturesData.map(f => f.MessagedUser).filter(Boolean))].length;
+
+            // --- EVENT LISTENERS ---
+
+            // Search functionality for the sidebar
+            searchInput.addEventListener('input', function () {
+                const searchTerm = searchInput.value.toLowerCase();
+                chatItemsPD.forEach(item => {
+                    const userName = item.querySelector('.chat-item__name').textContent.toLowerCase();
+                    item.style.display = userName.includes(searchTerm) ? 'flex' : 'none';
+                });
+            });
+
+            // Add click listeners to each user in the sidebar
+            chatItemsPD.forEach(item => {
+                item.addEventListener('click', () => activateChatByElement(item));
+            });
+
+            // Send message when the button is clicked
+            sendMessageButtonPD.addEventListener('click', sendMessagePD);
+
+            // Send message when Enter is pressed (but not Shift+Enter for new lines)
+            messageInputPD.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessageButtonPD.click();
+                }
+            });
+
+            //// --- MODAL HANDLING ---
+            //function showUpgradeModal() {
+            //    if (upgradeModal) {
+            //        upgradeModal.classList.add('show');
+            //    }
+            //}
+
+            //function hideUpgradeModal() {
+            //    if (upgradeModal) {
+            //        upgradeModal.classList.remove('show');
+            //    }
+            //}
+
+            // Close modal if the overlay is clicked
+            //if (upgradeModal) {
+            //    upgradeModal.addEventListener('click', function(e) {
+            //        if (e.target === upgradeModal) {
+            //            hideUpgradeModal();
+            //        }
+            //    });
+            //}
+
+            // A delegated event listener to handle clicks on a close button that might be inside the partial view
+            document.addEventListener('click', function(e) {
+                // Assuming your partial has a close button with this class
+                if (e.target && e.target.closest('.close-modal-btn')) {
+                    hideUpgradeModal();
+                }
+            });
+
+
+            // --- CORE FUNCTIONS ---
+
+            @*/**
+             * Checks if the user has reached their messaging limits.
+             * @returns {boolean} - True if a limit has been reached, otherwise false.
+             */*@
+            function isMessageLimitReached() {
+                if (!currentChatUserId) {
+                    return false; // Not a limit issue if no user is selected.
+                }
+
+                const isExistingContact = userFeaturesData.some(f => f.MessagedUser === currentChatUserId);
+
+                if (isExistingContact) {
+                    const activeChatItem = document.querySelector(`.chat-itemPD[data-user-id="${currentChatUserId}"]`);
+                    if (activeChatItem) {
+                        const messagesSentToThisUser = parseInt(activeChatItem.getAttribute('data-messages-sent'), 10) || 0;
+                        if (messagesSentToThisUser >= perPersonMessageLimit) {
+                            return true; // Per-person message limit reached.
+                        }
+                    }
+                } else {
+                    // This is a new contact.
+                    if (distinctMessagedUsers >= personLimit) {
+                        return true; // Distinct person limit reached.
+                    }
+                }
+                return false; // No limits reached.
+            }
+
+            @*/**
+             * Activates a chat when a user element from the sidebar is clicked.
+             * @param {HTMLElement} chatItem - The user element that was clicked.
+             */*@
+            function activateChatByElement(chatItem) {
+                if (!chatItem) return;
+
+                const userId = chatItem.getAttribute('data-user-id');
+                const userName = chatItem.querySelector('.chat-item__name').textContent;
+                const userImgSrc = chatItem.querySelector('img').src;
+
+                chatItemsPD.forEach(i => i.classList.remove('active-chat'));
+                chatItem.classList.add('active-chat');
+
+                setupActiveChat(userId, userName, userImgSrc);
+            }
+
+            @*/**
+             * Central function to set up the main chat window for a given user.
+             * @param {string} userId - The user code of the active user.
+             * @param {string} userName - The full name of the active user.
+             * @param {string} userImgSrc - The URL for the user's profile picture.
+             */*@
+            function setupActiveChat(userId, userName, userImgSrc) {
+                currentChatUserId = userId;
+                currentUserNameEl.textContent = userName;
+                currentUserPhotoEl.src = userImgSrc;
+                currentUserPhotoEl.alt = userName;
+                currentUserPhotoEl.style.display = 'block';
+
+                // Always enable input when a chat is active. The limit check happens on send.
+                messageInputPD.disabled = false;
+                sendMessageButtonPD.disabled = false;
+                messageInputPD.placeholder = "Type a message...";
+
+                fetchMessages(userId);
+            }
+
+            /**
+             * Sends a message to the currently active user via an AJAX POST request.
+             */
+            function sendMessagePD() {
+                // Perform the limit check *before* sending the message.
+                if (isMessageLimitReached()) {
+                    showUpgradePopup();
+                    return;
+                }
+
+                const message = messageInputPD.value.trim();
+                if (!currentChatUserId) {
+                    alert("Please select a user to chat with.");
+                    return;
+                }
+                if (!message) return;
+
+                const messageData = {
+                    ReceiverIdPD: currentChatUserId,
+                    ContentPD: message,
+                };
+
+                $.ajax({
+                    url: "/User/SendMessage",
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(messageData),
+                    success: function (response) {
+                        if (response.success) {
+                            appendMessageToUI(message, true);
+                            messageInputPD.value = '';
+                            messageInputPD.focus();
+
+                            // Client-side update of message counts to keep limits in sync
+                            const activeChatItem = document.querySelector(`.chat-itemPD[data-user-id="${currentChatUserId}"]`);
+                            const isExistingContact = userFeaturesData.some(f => f.MessagedUser === currentChatUserId);
+
+                            if (activeChatItem) {
+                                let currentCount = parseInt(activeChatItem.getAttribute('data-messages-sent'), 10) || 0;
+                                activeChatItem.setAttribute('data-messages-sent', currentCount + 1);
+                            } else if (!isExistingContact) {
+                                distinctMessagedUsers++;
+                                // You might want to add the user to the userFeaturesData array client-side
+                                // to ensure the isExistingContact check works for subsequent messages in the same session.
+                                userFeaturesData.push({ MessagedUser: currentChatUserId });
+                            }
+
+                        } else {
+                            // If the server-side check fails, also show the modal.
+                            showUpgradePopup();
+                        }
+                    },
+                    error: function () {
+                        alert("A network error occurred. Please try again.");
+                    }
+                });
+            }
+
+            @*/**
+             * Fetches the message history for a given user via an AJAX GET request.
+             * @param {string} userId - The user code for whom to fetch messages.
+             */*@
+            function fetchMessages(userId) {
+                $.ajax({
+                    url: "/User/GetMessages",
+                    type: 'GET',
+                    data: { receiverId: userId },
+                    beforeSend: function () {
+                        messagesDisplayPD.innerHTML = '<div class="no-chat-selected"><i class="fas fa-spinner fa-spin"></i><p>Loading messages...</p></div>';
+                    },
+                    success: function (response) {
+                        if (response.success && response.messages) {
+                            renderMessages(response.messages);
+                        } else {
+                            messagesDisplayPD.innerHTML = '<div class="no-chat-selected"><i class="fas fa-comment-slash"></i><p>No messages found. Start the conversation!</p></div>';
+                        }
+                    },
+                    error: function () {
+                        messagesDisplayPD.innerHTML = '<div class="no-chat-selected"><i class="fas fa-exclamation-circle"></i><p>Error loading messages.</p></div>';
+                    }
+                });
+            }
+
+            @*/**
+             * Renders an array of message objects into the chat window.
+             * @param {Array} messages - Array of message objects from the server.
+             */*@
+            function renderMessages(messages) {
+                messagesDisplayPD.innerHTML = '';
+                if (messages.length === 0) {
+                    messagesDisplayPD.innerHTML = '<div class="no-chat-selected"><i class="fas fa-comment-dots"></i><p>No messages yet. Be the first to say hi!</p></div>';
+                    return;
+                }
+                messages.forEach(message => {
+                    appendMessageToUI(message.Message, message.IsSender === 1, message.Startdatestr);
+                });
+            }
+
+            @*/**
+             * Creates and appends a single message bubble to the chat window.
+             * @param {string} text - The message content.
+             * @param {boolean} isOutgoing - True if the message is from the current user.
+             * @param {string} [time='Just now'] - The timestamp for the message.
+             */*@
+            function appendMessageToUI(text, isOutgoing, time = 'Just now') {
+                const bubble = document.createElement('div');
+                bubble.className = `message-bubble ${isOutgoing ? 'outgoing' : 'incoming'}`;
+
+                const formattedTime = time === 'Just now' ? time : formatDateTime(time);
+
+                bubble.innerHTML = `<div class="message-bubble__content"><p>${escapeHtml(text)}</p><div class="message-time">${formattedTime}</div></div>`;
+
+                if (messagesDisplayPD.querySelector('.no-chat-selected')) {
+                    messagesDisplayPD.innerHTML = '';
+                }
+
+                messagesDisplayPD.appendChild(bubble);
+                messagesDisplayPD.scrollTop = messagesDisplayPD.scrollHeight;
+            }
+
+
+            function formatDateTime(dateString) {
+                if (!dateString) return '';
+                const parts = dateString.split(' ');
+                if (parts.length < 3) return dateString;
+
+                const datePart = parts[0];
+                const timePart = parts[1];
+                const ampmPart = parts[2].toUpperCase();
+                const dateComponents = datePart.split('-');
+                const timeComponents = timePart.split('.');
+                const day = parseInt(dateComponents[0], 10);
+                const month = parseInt(dateComponents[1], 10) - 1;
+                const year = parseInt(dateComponents[2], 10);
+                let hours = parseInt(timeComponents[0], 10);
+                const minutes = parseInt(timeComponents[1], 10);
+
+                if (ampmPart === 'PM' && hours < 12) hours += 12;
+                if (ampmPart === 'AM' && hours === 12) hours = 0;
+
+                const messageDate = new Date(year, month, day, hours, minutes);
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+
+                const yesterday = new Date(today);
+                yesterday.setDate(today.getDate() - 1);
+
+                const timeFormatted = messageDate.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+
+                if (messageDate >= today) return `Today, ${timeFormatted}`;
+                if (messageDate >= yesterday) return `Yesterday, ${timeFormatted}`;
+
+                return `${messageDate.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })}, ${timeFormatted}`;
+            }
+
+            function escapeHtml(unsafe) {
+                return unsafe
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;")
+                    .replace(/'/g, "&#039;");
+            }
+
+            // --- PAGE INITIALIZATION LOGIC ---
+            function initializeChatView() {
+                const activeChatUserCode = '@(ViewBag.ActiveChatUserCode ?? "")';
+
+                if (activeChatUserCode) {
+                    const targetChatItem = document.querySelector(`.chat-itemPD[data-user-id="${activeChatUserCode}"]`);
+
+                    if (targetChatItem) {
+                        activateChatByElement(targetChatItem);
+                    } else if (currentUserNameEl.dataset.userId === activeChatUserCode) {
+                        const newUserName = currentUserNameEl.textContent;
+                        const newUserImgSrc = currentUserPhotoEl.src;
+                        setupActiveChat(activeChatUserCode, newUserName, newUserImgSrc);
+                    }
+                } else if (chatItemsPD.length > 0) {
+                    activateChatByElement(chatItemsPD[0]);
+                } else {
+                    currentUserNameEl.textContent = 'No Messages';
+                    messagesDisplayPD.innerHTML = '<div class="no-chat-selected"><i class="fas fa-comments"></i><p>No conversations yet. Select a member to start a chat.</p></div>';
+                }
+            }
+
+            initializeChatView();
+        });
+    </script>
+}
+

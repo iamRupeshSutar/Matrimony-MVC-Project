@@ -1,6 +1,885 @@
 ﻿@{
-    Layout = "~/Views/Shared/_Layout.cshtml";
-    ViewBag.ActiveSection = "Activity"; 
+    ViewBag.Title = "Activity";
+    string initialType = ViewBag.InitialType ?? "Profile Views";
 }
-<h2>Activity</h2>
-<p>This is your activity view.</p>
+
+<link rel="stylesheet" href="~/Content/Sachin/dashboardSD.css" />
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+
+<style>
+    body {
+        font-family: 'Inter', sans-serif;
+        background-color: #f8f9fa;
+    }
+    /* === ADD THESE NEW BUTTON STYLES === */
+
+    /* Define your theme color variables if they aren't already here */
+    :root {
+        --primary-color: #8d0d2e;
+        --primary-hover: #6d0a24;
+        --secondary-color: #e1b555; /* Gold/Yellow */
+    }
+
+    /* Base style for action buttons in user rows */
+    .btn-activity {
+        font-weight: 600; /* font-bold */
+        padding: 0.5rem 1rem; /* py-2 px-4 */
+        border-radius: 0.5rem; /* rounded-lg */
+        transition: all 0.2s ease-in-out;
+        border: 1px solid transparent;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.875rem; /* 14px */
+        cursor: pointer;
+    }
+
+        .btn-activity i {
+            margin-right: 0.5rem;
+        }
+
+    /* Primary - Solid Fill (Accept, Send Interest) */
+    .btn-primary {
+        background-color: var(--primary-color);
+        color: white;
+        border-color: var(--primary-color);
+    }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+            border-color: var(--primary-hover);
+        }
+
+    /* Secondary - Outlined (Chat) */
+    .btn-secondary {
+        background-color: transparent;
+        color: var(--primary-color);
+        border-color: var(--primary-color);
+    }
+
+        .btn-secondary:hover {
+            background-color: rgba(141, 13, 46, 0.05);
+        }
+
+    /* Tertiary - Neutral/Gray (Remove, Cancel) */
+    .btn-tertiary {
+        background-color: #e5e7eb; /* gray-200 */
+        color: #4b5563; /* gray-600 */
+    }
+
+        .btn-tertiary:hover {
+            background-color: #d1d5db; /* gray-300 */
+        }
+
+    /* Danger - Solid Red (Submit Report) */
+    .btn-danger {
+        background-color: #dc2626; /* red-600 */
+        color: white;
+    }
+
+        .btn-danger:hover {
+            background-color: #b91c1c; /* red-700 */
+        }
+
+    /* Danger Outline - (Decline) */
+    .btn-danger-outline {
+        background-color: transparent;
+        color: #dc2626; /* red-600 */
+        border-color: #dc2626;
+    }
+
+        .btn-danger-outline:hover {
+            background-color: rgba(220, 38, 38, 0.05);
+        }
+
+    /* Warning - Solid Gold (Unblock) */
+    .btn-warning {
+        background-color: var(--secondary-color);
+        color: #1f2937; /* Dark text for better contrast */
+        border-color: var(--secondary-color);
+    }
+
+        .btn-warning:hover {
+            background-color: #d4a743;
+            border-color: #d4a743;
+        }
+
+
+    /* === REPLACE your old .pagination-btn styles with this === */
+    .pagination-btn {
+        padding: 0.5rem 1rem;
+        border: 1px solid var(--primary-color);
+        border-radius: 0.375rem;
+        font-weight: 600;
+        color: var(--primary-color);
+        background-color: transparent;
+        transition: background-color 0.2s, color 0.2s;
+    }
+
+        .pagination-btn.active, .pagination-btn:hover:not(:disabled) {
+            background-color: var(--primary-color);
+            color: #ffffff;
+        }
+
+        .pagination-btn:disabled {
+            color: #d1d5db;
+            border-color: #d1d5db;
+            cursor: not-allowed;
+        }
+
+    .interaction-card {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        border: 1px solid #e5e7eb;
+    }
+
+        .interaction-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.07);
+        }
+
+    a.interaction-card {
+        text-decoration: none;
+    }
+
+    .dropdown-menu {
+        display: none;
+    }
+
+    .dropdown.open .dropdown-menu {
+        display: block;
+    }
+
+    .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 999;
+        display: none;
+        opacity: 0;
+        transition: opacity 0.3s ease-in-out;
+    }
+
+    .modal-content {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%) scale(0.95);
+        background: white;
+        padding: 2rem;
+        border-radius: 12px;
+        width: 90%;
+        max-width: 500px;
+        z-index: 1000;
+        transition: transform 0.3s ease-in-out;
+    }
+
+    .modal-overlay.active {
+        display: block;
+        opacity: 1;
+    }
+
+        .modal-overlay.active .modal-content {
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+    .loader {
+        border: 5px solid #f3f3f3;
+        border-top: 5px solid #3498db;
+        border-radius: 50%;
+        width: 50px;
+        height: 50px;
+        animation: spin 1s linear infinite;
+        margin: 5rem auto;
+    }
+
+    keyframes spin {
+        0%
+
+    {
+        transform: rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
+
+    }
+
+    #main-content.hidden {
+        display: none;
+    }
+
+    #interaction-counts-container {
+        display: flex;
+        overflow-x: auto;
+        gap: 1rem;
+        padding-bottom: 1rem;
+        scroll-behavior: smooth;
+    }
+
+        #interaction-counts-container::-webkit-scrollbar {
+            height: 8px;
+        }
+
+        #interaction-counts-container::-webkit-scrollbar-thumb {
+            background-color: #b30059;
+            border-radius: 4px;
+        }
+
+        #interaction-counts-container::-webkit-scrollbar-track {
+            background-color: #f1f1f1;
+        }
+
+    .interaction-card {
+        flex: 0 0 auto;
+        width: 250px;
+    }
+
+    /* Pagination styles with Brown color */
+    .pagination-btn {
+        padding: 0.5rem 1rem;
+        border: 1px solid #8B4513;
+        border-radius: 0.375rem;
+        font-weight: 600;
+        background-color: #8B4513;
+        color: #ffffff;
+        transition: background-color 0.2s, color 0.2s;
+        margin: 0 0.5rem;
+        display: inline-block;
+        min-width: 3rem;
+    }
+
+        .pagination-btn:hover:not(:disabled) {
+            background-color: #A0522D;
+            color: #ffffff;
+        }
+
+        .pagination-btn:disabled {
+            color: #D2B48C;
+            cursor: not-allowed;
+            background-color: #D2B48C;
+            opacity: 0.6;
+        }
+
+    .pagination-page {
+        padding: 0.5rem 0.75rem;
+        border-radius: 0.375rem;
+        font-weight: 600;
+        color: #8B4513;
+        background-color: #F5F5DC;
+        margin: 0 0.25rem;
+        cursor: default;
+    }
+
+        .pagination-page.active {
+            background-color: #A0522D;
+            color: #ffffff;
+        }
+
+    #search-input {
+        max-width: 300px; /* Adjust width to make textbox smaller */
+        padding: 0.5rem; /* Slightly reduced padding for compact look */
+    }
+</style>
+
+<div id="page-container" class="container mx-auto p-4 sm:p-6 lg:p-8">
+    <div id="loading-indicator">
+        <div class="loader"></div>
+        <p class="text-center text-gray-500">Loading your activity...</p>
+    </div>
+
+    <div id="main-content" class="hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <aside class="sidebar-left-SD">
+                <div id="profile-card-container" class="profile-card-SD"></div>
+            </aside>
+            <div class="lg:col-span-2 space-y-10">
+                <div class="relative">
+                    <!-- Left Arrow -->
+                    <button id="scroll-left" class="absolute left-0 top-1/2 -translate-y-1/2 bg-gray-200 p-2 rounded-full z-10 hover:bg-gray-300">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+
+                    <!-- Scrollable Cards Container -->
+                    <div id="interaction-counts-container" class="flex gap-4 overflow-x-hidden scroll-smooth pb-4"></div>
+
+                    <!-- Right Arrow -->
+                    <button id="scroll-right" class="absolute right-0 top-1/2 -translate-y-1/2 bg-gray-200 p-2 rounded-full z-10 hover:bg-gray-300">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-800 mb-5" id="page-title"></h2>
+                    <div class="bg-white rounded-xl border p-4">
+                        <!-- Search Input -->
+                        <div class="mb-4">
+                            <input type="text" id="search-input" class="w-full p-2 border border-gray-300 rounded-md" placeholder="Search by Name or ID..." />
+                        </div>
+                        <div class="space-y-3" id="user-list-container"></div>
+                        <div id="pagination-container" class="flex justify-center items-center mt-6 pt-4 border-t"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="report-modal" class="modal-overlay">
+    <div class="modal-content">
+        <h3 class="text-xl font-bold mb-4">Report User</h3>
+        <p class="mb-4">You are reporting <strong id="report-user-name"></strong>.</p>
+        <textarea id="report-reason" class="w-full p-2 border border-gray-300 rounded-md" rows="4" placeholder="Please provide a reason for the report..."></textarea>
+        <div class="flex justify-end space-x-4 mt-6">
+            <button id="cancel-report-btn" class="py-2 px-4 bg-gray-200 rounded-lg">Cancel</button>
+            <button id="submit-report-btn" class="py-2 px-4 bg-red-500 text-white rounded-lg">Submit Report</button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+
+    <script>
+        const container = document.getElementById('interaction-counts-container');
+        const scrollAmount = 250;
+
+        document.getElementById('scroll-left').addEventListener('click', () => {
+            container.scrollBy({ left: -scrollAmount, behavior: 'smooth' });
+        });
+
+        document.getElementById('scroll-right').addEventListener('click', () => {
+            container.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+        });
+
+        $(document).ready(function () {
+            // --- STATE & CONFIG ---
+            let currentUserCode = '';
+            let selectedType = '@initialType';
+            let allUsers = [];
+            let originalUsers = []; // Store original user list
+            let currentPage = 1;
+            const pageSize = 3;
+            const cardStyles = {
+                "Accepted": { icon: "fa-heart-circle-check", color: "green" },
+                "Received": { icon: "fa-inbox", color: "blue" },
+                "Declined": { icon: "fa-ban", color: "red" },
+                "Sent": { icon: "fa-paper-plane", color: "purple" },
+                "Sent Accepted": { icon: "fa-user-check", color: "teal" },
+                "Sent Pending": { icon: "fa-hourglass-half", color: "yellow" },
+                "Sent Declined": { icon: "fa-user-times", color: "gray" },
+                "Profile Views": { icon: "fa-eye", color: "indigo" },
+                "Block Users": { icon: "fa-user-slash", color: "slate" },
+                "Reported Users": { icon: "fa-flag", color: "orange" }
+            };
+            const cardDisplayNames = {
+                "Accepted": "Interests You've Accepted",
+                "Received": "New Interest Requests",
+                "Declined": "Interests You've Declined",
+                "Sent": "Total Interests Sent",
+                "Sent Accepted": "Accepted by Others",
+                "Sent Pending": "Sent Requests (Pending)",
+                "Sent Declined": "Declined by Others",
+                "Profile Views": "Who Viewed Your Profile",
+                "Block Users": "Users You've Blocked",
+                "Reported Users": "Users You've Reported"
+            };
+
+            // --- DATA FETCHING ---
+            function fetchDataAndRender(type) {
+                $('#loading-indicator').show();
+                $('#main-content').addClass('hidden');
+                $.ajax({
+                    url: '@Url.Action("GetActivityData", "User")',
+                    type: 'GET',
+                    data: { type: type },
+                    success: function (data) {
+                        if (!data.success) {
+                            Toastify({ text: data.message || "Failed to load data.", backgroundColor: "red" }).showToast();
+                            return;
+                        }
+                        currentUserCode = data.userProfile.UserCode;
+                        selectedType = data.selectedType;
+                        allUsers = data.userList;
+                        originalUsers = [...data.userList]; // Store original list
+                        $('#search-input').val(''); // Clear search input on new data
+                        renderProfileCard(data.userProfile);
+                        renderInteractionCounts(data.userActivityCounts);
+                        renderPageTitle(data.selectedType);
+                        currentPage = 1;
+                        renderUserListPage(currentPage);
+                        $('#loading-indicator').hide();
+                        $('#main-content').removeClass('hidden');
+                    },
+                    error: function (jqXHR) {
+                        if(jqXHR.status === 401) {
+                            Toastify({ text: "Your session has expired. Please log in again.", backgroundColor: "red" }).showToast();
+                            setTimeout(() => window.location.href = '@Url.Action("Index", "Home")', 2000);
+                        } else {
+                            Toastify({ text: "An error occurred fetching activity.", backgroundColor: "red" }).showToast();
+                            $('#loading-indicator').html('<p class="text-center text-red-500">Could not load activity. Please try again.</p>');
+                        }
+                    }
+                });
+            }
+            fetchDataAndRender(selectedType);
+
+            // --- SEARCH FUNCTIONALITY ---
+            function filterUsers(searchTerm) {
+                if (!searchTerm.trim()) {
+                    allUsers = [...originalUsers]; // Restore original list if search is empty
+                } else {
+                    const lowerSearch = searchTerm.toLowerCase();
+                    allUsers = originalUsers.filter(user =>
+                        user.FullName.toLowerCase().includes(lowerSearch) ||
+                        user.UserCode.toLowerCase().includes(lowerSearch)
+                    );
+                }
+                currentPage = 1; // Reset to first page on search
+                renderUserListPage(currentPage);
+            }
+
+            $('#search-input').on('input', function () {
+                const searchTerm = $(this).val();
+                filterUsers(searchTerm);
+            });
+
+            // --- DYNAMIC UI & RENDERING ---
+            function updateCardCount(label, change) {
+                const card = $(`#interaction-counts-container .interaction-card[data-type="${label}"]`);
+                const countElement = card.find('.count-display');
+                if (countElement.length) {
+                    let currentCount = parseInt(countElement.text(), 10) || 0;
+                    let newCount = Math.max(0, currentCount + change);
+                    countElement.text(String(newCount).padStart(2, '0'));
+                }
+            }
+
+            function renderProfileCard(profile) {
+                $('#profile-card-container').html(`
+                    <div class="profile-banner-SD"></div>
+                    <div class="profile-image-container-SD">
+                        <div class="profile-image-placeholder-SD" style="background-image: url('/Content/Assets/Media/${profile.ProfilePhoto}');"></div>
+                        <div class="online-status-SD"></div>
+                    </div>
+                    <div class="profile-content-SD">
+                        <div class="profile-details-SD">
+                            <h4>${profile.FullName}</h4>
+                            <p><i class="fas fa-id-badge"></i> ${profile.UserCode}</p>
+                            <p><i class="fas fa-briefcase"></i> ${profile.WorkingAs}</p>
+                            <p><i class="fas fa-map-marker-alt"></i> ${profile.CityName}, ${profile.CountryName}</p>
+<button class="edit-profile-btn-SD" onclick="window.location.href='@Url.Action("EditProfile", "User")'">
+    <i class="fas fa-edit"></i> Edit Profile
+</button>
+
+                        </div>
+                        <div class="membership-info-container-SD">
+                            <div class="membership-info-SD">
+                                <p><i class="fas fa-crown"></i> Membership: <span>${profile.PlanName}</span></p>
+<button class="upgrade-btn-SD" onclick="window.location.href='@Url.Action("Upgrade", "User")'">
+    <i class="fas fa-rocket"></i> Upgrade
+</button>
+
+                            </div>
+                        </div>
+                    </div>
+                `);
+            }
+
+            function renderInteractionCounts(counts) {
+                const c = $('#interaction-counts-container').empty();
+                counts.forEach(i => {
+                    const s = cardStyles[i.LabelSD] || {icon:'fa-question-circle',color:'gray'};
+                    const t = cardDisplayNames[i.LabelSD] || i.LabelSD;
+                    c.append(`
+                        <a href="#" class="interaction-card bg-white p-6 rounded-xl cursor-pointer" data-type="${i.LabelSD}">
+                            <div class="flex items-center">
+                                <div class="bg-${s.color}-100 text-${s.color}-600 p-4 rounded-full">
+                                    <i class="fa-solid ${s.icon} fa-xl"></i>
+                                </div>
+                                <div class="ml-5">
+                                    <p class="text-3xl font-bold text-gray-800 count-display">${String(i.CountSD).padStart(2,'0')}</p>
+                                    <p class="text-sm text-gray-500">${t}</p>
+                                </div>
+                            </div>
+                        </a>
+                    `);
+                });
+            }
+
+            function renderPageTitle(type) {
+                $('#page-title').text(cardDisplayNames[type] || type);
+            }
+
+            function renderUserListPage(page) {
+                const userContainer = $('#user-list-container').empty();
+                const totalUsers = allUsers.length;
+                const totalPages = Math.ceil(totalUsers / pageSize) || 1;
+                if (page > totalPages) { currentPage = totalPages; page = totalPages; }
+                if (totalUsers === 0) {
+                    userContainer.html('<p class="text-center text-gray-500 py-6">No users to display.</p>');
+                    $('#pagination-container').empty();
+                    return;
+                }
+                const start = (page - 1) * pageSize;
+                allUsers.slice(start, start + pageSize).forEach(user => userContainer.append(generateUserRowHtml(user)));
+                renderPaginationControls(page, totalUsers);
+            }
+
+            function renderPaginationControls(page, totalUsers) {
+                const paginationContainer = $('#pagination-container').empty();
+                const totalPages = Math.ceil(totalUsers / pageSize);
+                if (totalPages <= 1) return;
+
+                const createButton = (text, pageNum, isDisabled = false) => {
+                    return $('<button>', {
+                        text: text,
+                        class: 'pagination-btn' + (isDisabled ? ' disabled' : ''),
+                        'data-page': pageNum,
+                        disabled: isDisabled,
+                        click: function() {
+                            if (!$(this).is(':disabled')) {
+                                changePage(parseInt($(this).data('page')));
+                            }
+                        }
+                    });
+                };
+
+                const createPageNumber = (pageNum, isActive = false) => {
+                    return $('<span>', {
+                        text: pageNum,
+                        class: 'pagination-page' + (isActive ? ' active' : ''),
+                        'data-page': pageNum,
+                        click: function() {
+                            if (!isActive) {
+                                changePage(parseInt($(this).data('page')));
+                            }
+                        }
+                    });
+                };
+
+                if (page > 1) {
+                    paginationContainer.append(createButton('Prev', page - 1, false));
+                }
+
+                const maxPagesToShow = 3;
+                let startPage = Math.max(1, page - 1);
+                let endPage = Math.min(totalPages, startPage + maxPagesToShow - 1);
+                startPage = Math.max(1, endPage - maxPagesToShow + 1);
+
+                for (let i = startPage; i <= endPage; i++) {
+                    paginationContainer.append(createPageNumber(i, i === page));
+                }
+
+                paginationContainer.append(createButton('Next', page + 1, false));
+            }
+
+            //function generateUserRowHtml(user) {
+            //    let a = '';
+            //    if (selectedType === "Block Users" || selectedType === "Reported Users") {
+            //        a = `<button class="bg-yellow-500 text-white font-bold py-2 px-4 rounded-lg unblock-user-btn" data-user-code="${user.UserCode}">Unblock</button>`;
+            //    } else {
+            //        switch (user.Status) {
+            //            case "Accepted":
+            //                a = `<button class="bg-gray-500 text-white font-bold py-2 px-4 rounded-lg remove-interest-btn" data-user-code="${user.UserCode}">Remove</button><button class="bg-blue-500 text-white font-bold py-2 px-4 rounded-lg chat-btn" data-receiver-code="${user.UserCode}">Chat</button>`;
+            //                break;
+            //            case "ReceivedPending":
+            //                a = `<button class="bg-green-500 text-white font-bold py-2 px-4 rounded-lg accept-interest-btn" data-user-code="${user.UserCode}">Accept</button><button class="bg-red-500 text-white font-bold py-2 px-4 rounded-lg decline-interest-btn" data-user-code="${user.UserCode}">Decline</button>`;
+            //                break;
+            //            case "Sent":
+            //                a = `<button class="bg-blue-500 text-white font-bold py-2 px-4 rounded-lg chat-btn" data-receiver-code="${user.UserCode}">Chat</button><button class="bg-gray-500 text-white font-bold py-2 px-4 rounded-lg remove-interest-btn" data-user-code="${user.UserCode}">Remove</button>`;
+            //                break;
+            //            default:
+            //                a = `<button class="bg-purple-500 text-white font-bold py-2 px-4 rounded-lg send-interest-btn" data-receiver-code="${user.UserCode}" data-receiver-name="${user.FullName}" data-receiver-email="${user.Email}">Send Interest</button><button class="bg-blue-500 text-white font-bold py-2 px-4 rounded-lg chat-btn" data-receiver-code="${user.UserCode}">Chat</button>`;
+            //                break;
+            //        }
+            //    }
+            //    return `
+            //        <div class="flex items-center p-2 rounded-lg hover:bg-gray-50 transition-colors user-row">
+            //            <div class="flex-grow flex items-center view-profile-btn cursor-pointer" data-usercode="${user.UserCode}">
+            //                <img src="/Content/Assets/Media/${user.Photo}" class="w-12 h-12 rounded-full flex-shrink-0" />
+            //                <div class="ml-4">
+            //                    <div class="font-semibold">${user.FullName}</div>
+            //                    <div class="text-sm text-gray-500">ID: ${user.UserCode}</div>
+            //                </div>
+            //            </div>
+            //            <div class="flex items-center space-x-2 flex-shrink-0 action-buttons">${a}</div>
+            //            <div class="ml-4 relative dropdown flex-shrink-0">
+            //                <button class="text-gray-500 dropdown-toggle p-2"><i class="fas fa-ellipsis-v"></i></button>
+            //                <div class="dropdown-menu absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg z-10">
+            //                    <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 block-user-btn" data-user-code="${user.UserCode}" data-full-name="${user.FullName}">Block</a>
+            //                    <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 report-user-btn" data-user-code="${user.UserCode}" data-full-name="${user.FullName}">Report</a>
+            //                </div>
+            //            </div>
+            //        </div>
+            //    `;
+            //}
+
+
+            // REPLACE your old function with this new one
+            function generateUserRowHtml(user) {
+                let actionButtonsHtml = '';
+                // Determine which buttons to show based on the user's status and the current view
+                if (selectedType === "Block Users" || selectedType === "Reported Users") {
+                    actionButtonsHtml = `<button class="btn-activity btn-warning unblock-user-btn" data-user-code="${user.UserCode}"><i class="fas fa-unlock"></i>Unblock</button>`;
+                } else {
+                    switch (user.Status) {
+                        case "Accepted":
+                            actionButtonsHtml = `
+                    <button class="btn-activity btn-secondary chat-btn" data-receiver-code="${user.UserCode}"><i class="fas fa-comment-dots"></i>Chat</button>
+                    <button class="btn-activity btn-tertiary remove-interest-btn" data-user-code="${user.UserCode}"><i class="fas fa-user-minus"></i>Remove</button>
+                `;
+                            break;
+                        case "ReceivedPending":
+                            actionButtonsHtml = `
+                    <button class="btn-activity btn-primary accept-interest-btn" data-user-code="${user.UserCode}"><i class="fas fa-check"></i>Accept</button>
+                    <button class="btn-activity btn-danger-outline decline-interest-btn" data-user-code="${user.UserCode}"><i class="fas fa-times"></i>Decline</button>
+                `;
+                            break;
+                        case "Sent":
+                            actionButtonsHtml = `
+                    <button class="btn-activity btn-secondary chat-btn" data-receiver-code="${user.UserCode}"><i class="fas fa-comment-dots"></i>Chat</button>
+                    <button class="btn-activity btn-tertiary remove-interest-btn" data-user-code="${user.UserCode}"><i class="fas fa-user-minus"></i>Remove</button>
+                `;
+                            break;
+                        default: // Default case, e.g., for Profile Views
+                            actionButtonsHtml = `
+                    <button class="btn-activity btn-primary send-interest-btn" data-receiver-code="${user.UserCode}" data-receiver-name="${user.FullName}" data-receiver-email="${user.Email}"><i class="fas fa-heart"></i>Send Interest</button>
+                    <button class="btn-activity btn-secondary chat-btn" data-receiver-code="${user.UserCode}"><i class="fas fa-comment-dots"></i>Chat</button>
+                `;
+                            break;
+                    }
+                }
+
+                // The main HTML structure for the user row
+                return `
+        <div class="flex items-center p-2 rounded-lg hover:bg-gray-50 transition-colors user-row">
+            <div class="flex-grow flex items-center view-profile-btn cursor-pointer" data-usercode="${user.UserCode}">
+                <img src="/Content/Assets/Media/${user.Photo}" class="w-12 h-12 rounded-full flex-shrink-0 object-cover" />
+                <div class="ml-4">
+                    <div class="font-semibold text-gray-800">${user.FullName}</div>
+                    <div class="text-sm text-gray-500">ID: ${user.UserCode}</div>
+                </div>
+            </div>
+            <div class="flex items-center space-x-2 flex-shrink-0 action-buttons">${actionButtonsHtml}</div>
+            <div class="ml-4 relative dropdown flex-shrink-0">
+                <button class="text-gray-500 dropdown-toggle p-2 hover:bg-gray-200 rounded-full"><i class="fas fa-ellipsis-v"></i></button>
+                <div class="dropdown-menu absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg z-10">
+                    <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 block-user-btn" data-user-code="${user.UserCode}" data-full-name="${user.FullName}"><i class="fas fa-user-slash mr-2 w-4 text-center"></i>Block</a>
+                    <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 report-user-btn" data-user-code="${user.UserCode}" data-full-name="${user.FullName}"><i class="fas fa-flag mr-2 w-4 text-center"></i>Report</a>
+                </div>
+            </div>
+        </div>
+    `;
+            }
+
+            // --- HELPER FUNCTIONS ---
+            function postToUrl(path, params) {
+                const form = document.createElement('form');
+                form.method = 'post';
+                form.action = path;
+                for (const key in params) {
+                    if (params.hasOwnProperty(key)) {
+                        const hiddenField = document.createElement('input');
+                        hiddenField.type = 'hidden';
+                        hiddenField.name = key;
+                        hiddenField.value = params[key];
+                        form.appendChild(hiddenField);
+                    }
+                }
+                document.body.appendChild(form);
+                form.submit();
+            }
+
+            // --- ACTION HANDLERS ---
+            function handleUserListAction(button, actionUrl, successMessage, countUpdates = []) {
+                const userCode = $(button).data('user-code');
+                $.ajax({
+                    url: actionUrl,
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({ SenderCode: userCode, ReceiverCode: currentUserCode }),
+                    success: function (response) {
+                        if (response.success) {
+                            Toastify({ text: successMessage, backgroundColor: "green" }).showToast();
+                            countUpdates.forEach(update => updateCardCount(update.label, update.change));
+                            allUsers = allUsers.filter(u => u.UserCode !== userCode);
+                            originalUsers = originalUsers.filter(u => u.UserCode !== userCode); // Update original list
+                            renderUserListPage(currentPage);
+                        } else {
+                            Toastify({ text: response.message || "Action failed.", backgroundColor: "red" }).showToast();
+                        }
+                    },
+                    error: function () {
+                        Toastify({ text: "An error occurred.", backgroundColor: "red" }).showToast();
+                    }
+                });
+            }
+
+            // --- NEW PAGINATION LOGIC ---
+            window.changePage = function (page) {
+                const totalPages = Math.ceil(allUsers.length / pageSize);
+                if (page < 1) page = 1;
+                if (page > totalPages) page = totalPages;
+                currentPage = page;
+                renderUserListPage(currentPage);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            };
+
+            // --- EVENT LISTENERS ---
+            $(document).on('click', '.interaction-card', function(e) {
+                e.preventDefault();
+                const type = $(this).data('type');
+                history.pushState(null, '', '/User/Activity?type=' + type);
+                fetchDataAndRender(type);
+            });
+
+            $(document).on('click', '.pagination-btn, .pagination-page', function() {
+                const page = parseInt($(this).data('page'));
+                if (!isNaN(page) && !$(this).hasClass('active') && !$(this).is(':disabled')) {
+                    changePage(page);
+                }
+            });
+
+            $(document).on('click', '.accept-interest-btn', function () {
+                handleUserListAction(this, '@Url.Action("AcceptInterest", "User")', "Interest Accepted!", [{ label: 'Received', change: -1 }, { label: 'Accepted', change: 1 }]);
+            });
+
+            $(document).on('click', '.decline-interest-btn', function () {
+                handleUserListAction(this, '@Url.Action("DeclineInterest", "User")', "Interest Declined.", [{ label: 'Received', change: -1 }, { label: 'Declined', change: 1 }]);
+            });
+
+            $(document).on('click', '.remove-interest-btn', function () {
+                const updates = [{ label: selectedType, change: -1 }];
+                if (selectedType.startsWith('Sent ')) updates.push({ label: 'Sent', change: -1 });
+                handleUserListAction(this, '@Url.Action("RemoveInterest", "User")', "Interest Removed.", updates);
+            });
+
+            $(document).on('click', '.block-user-btn', function (e) {
+                e.preventDefault();
+                handleUserListAction(this, '@Url.Action("BlockUser", "User")', `User blocked.`, [{ label: 'Block Users', change: 1 }]);
+            });
+
+            $(document).on('click', '.unblock-user-btn', function () {
+                handleUserListAction(this, '@Url.Action("UnblockUser", "User")', "User unblocked.", [{ label: 'Block Users', change: -1 }]);
+            });
+
+            $(document).on('click', '.chat-btn', function () {
+                postToUrl('@Url.Action("Message", "User")', { receiverId: $(this).data('receiver-code') });
+            });
+
+            $(document).on('click', '.view-profile-btn', function(e) {
+                e.preventDefault();
+                const viewedUserCode = $(this).data('usercode');
+                if (!viewedUserCode) return;
+                $.post('@Url.Action("CheckProfileViewPermission", "User")').done(function(permResponse) {
+                    if (permResponse.canView) {
+                        if (currentUserCode && viewedUserCode) $.post("@Url.Action("LogProfileView", "User")", { viewerUserCode: currentUserCode, viewedUserCode: viewedUserCode });
+                        postToUrl('/User/ViewProfile', { userCode: viewedUserCode });
+                    } else {
+                        Toastify({ text: permResponse.message || "Cannot view profile.", backgroundColor: "red" }).showToast();
+                    }
+                }).fail(function() {
+                    Toastify({ text: "Could not verify permissions.", backgroundColor: "red" }).showToast();
+                });
+            });
+
+            $(document).on('click', '.send-interest-btn', function () {
+                var $button = $(this);
+                if ($button.is(':disabled')) return;
+                var interestData = {
+                    SenderCode: currentUserCode,
+                    ReceiverCode: $button.data('receiver-code'),
+                    ReceiverName: $button.data('receiver-name'),
+                    ReceiverEmail: $button.data('receiver-email')
+                };
+                $.ajax({
+                    url: '@Url.Action("SendInterest", "User")',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(interestData),
+                    beforeSend: function() {
+                        $button.prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Sending...');
+                    },
+                    success: function (response) {
+                        if (response.success) {
+                            Toastify({ text: "Interest sent successfully!", backgroundColor: "green" }).showToast();
+                            updateCardCount('Sent', 1);
+                            updateCardCount('Sent Pending', 1);
+                            // This part is updated to use the new theme classes
+                            $button.closest('.action-buttons').html(`
+        <button class="btn-activity btn-secondary chat-btn" data-receiver-code="${interestData.ReceiverCode}"><i class="fas fa-comment-dots"></i>Chat</button>
+        <button class="btn-activity btn-tertiary remove-interest-btn" data-user-code="${interestData.ReceiverCode}"><i class="fas fa-user-minus"></i>Remove</button>
+    `);
+                        } else {
+                            $button.prop('disabled', false).text('Send Interest');
+                            Toastify({ text: response.message || "Failed to send interest.", backgroundColor: "red" }).showToast();
+                        }
+                    },
+                    error: function () {
+                        $button.prop('disabled', false).text('Send Interest');
+                        Toastify({ text: "Error sending interest.", backgroundColor: "red" }).showToast();
+                    }
+                });
+            });
+
+            // --- MODAL & DROPDOWN LOGIC ---
+            let reportData = {};
+            $(document).on('click', '.report-user-btn', function (e) {
+                e.preventDefault();
+                reportData = { userCode: $(this).data('user-code'), fullName: $(this).data('full-name') };
+                $('#report-user-name').text(reportData.fullName);
+                $('#report-modal').addClass('active');
+            });
+
+            $('#cancel-report-btn').on('click', () => $('#report-modal').removeClass('active'));
+
+            $('#submit-report-btn').on('click', function () {
+                const reason = $('#report-reason').val();
+                if (!reason.trim()) {
+                    Toastify({ text: "Please provide a reason.", backgroundColor: "orange" }).showToast();
+                    return;
+                }
+                $.ajax({
+                    url: '@Url.Action("ReportUser", "User")',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({ ReporterCode: currentUserCode, ReportedCode: reportData.userCode, Reason: reason }),
+                    success: function (response) {
+                        if (response.success) {
+                            Toastify({ text: "User reported successfully.", backgroundColor: "green" }).showToast();
+                            updateCardCount('Reported Users', 1);
+                            $('#report-modal').removeClass('active');
+                            $('#report-reason').val('');
+                        } else {
+                            Toastify({ text: response.message || "Failed to submit report.", backgroundColor: "red" }).showToast();
+                        }
+                    },
+                    error: function () {
+                        Toastify({ text: "An error occurred.", backgroundColor: "red" }).showToast();
+                    }
+                });
+            });
+
+            $(document).on('click', '.dropdown-toggle', function (e) {
+                e.stopPropagation();
+                var d = $(this).closest('.dropdown');
+                $('.dropdown.open').not(d).removeClass('open');
+                d.toggleClass('open');
+            });
+
+            $(document).on('click', function () {
+                $('.dropdown.open').removeClass('open');
+            });
+        });
+    </script>
+}

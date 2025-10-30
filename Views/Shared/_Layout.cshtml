@@ -4,56 +4,278 @@
     <meta charset="utf-8" />
     <title>@ViewBag.Title - MyV Matrimony</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-
-    <!-- Local Font Awesome -->
     <link rel="stylesheet" href="~/Content/Layout/User/fontawesome/css/all.min.css" />
-
-
-
-    <!-- Custom CSS -->
-    <!-- Correct CSS Order -->
     <link rel="stylesheet" href="~/Content/bootstrap.min.css" />
     <link rel="stylesheet" href="~/Content/Layout/User/Layout.css" />
+    <style>
 
+        /* --- Popup Modal Styles --- */
+        .lm-popup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            visibility: hidden;
+            opacity: 0;
+            transition: visibility 0s 0.3s, opacity 0.3s ease;
+        }
+
+            .lm-popup-overlay.lm-visible {
+                visibility: visible;
+                opacity: 1;
+                transition: visibility 0s, opacity 0.3s ease;
+            }
+
+        .lm-popup-box {
+            background-color: white;
+            padding: 30px 24px;
+            border-radius: 12px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+            text-align: center;
+            max-width: 360px;
+            width: 90%;
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+
+        .lm-popup-overlay.lm-visible .lm-popup-box {
+            transform: scale(1);
+        }
+
+        .lm-popup-icon {
+            margin-bottom: 1rem;
+            color: #600029;
+            font-size: 2.5rem;
+        }
+
+        .lm-popup-box h3 {
+            margin-top: 0;
+            margin-bottom: 8px;
+            font-size: 1.5rem;
+            color: #1c1e21;
+        }
+
+        .lm-popup-box p {
+            font-size: 0.95rem;
+            color: #606770;
+            margin-bottom: 24px;
+        }
+
+        .lm-popup-actions {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+        }
+
+            .lm-popup-actions button {
+                border: none;
+                padding: 12px 24px;
+                border-radius: 8px;
+                font-size: 1rem;
+                font-weight: 600;
+                cursor: pointer;
+                transition: background-color 0.2s ease, transform 0.2s ease;
+                flex: 1;
+            }
+
+                .lm-popup-actions button:active {
+                    transform: scale(0.95);
+                }
+
+        #logout-cancel-btn {
+            background-color: #e4e6eb;
+            color: #333;
+            border: 1px solid #d8dbdf;
+            font-weight: 500;
+        }
+
+            #logout-cancel-btn:hover {
+                background-color: #d8dbdf;
+            }
+
+        #logout-confirm-btn {
+            background: linear-gradient(135deg, #920042 0%, #6b0030 100%);
+            color: white;
+        }
+
+            #logout-confirm-btn:hover {
+                background: linear-gradient(135deg, #a0004a 0%, #750036 100%);
+            }
+
+            #logout-confirm-btn:hover {
+                background: linear-gradient(135deg, #a0004a 0%, #750036 100%); /* Slightly darker on hover */
+                transform: scale(0.98);
+            }
+        /* Update popup box to be wider for more breathing room */
+        .lm-popup-box {
+            max-width: 420px; /* Increased from 360px */
+        }
+
+        /* Update Icon style for a more professional, rounded look */
+        .lm-popup-icon {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background-color: #fce7f3; /* Light brand pink */
+            color: #8a003c; /* Dark brand pink */
+            font-size: 1.75rem;
+        }
+
+        /* Tweak heading size to balance the new layout */
+        .lm-popup-box h3 {
+            font-size: 1.4rem;
+        }
+
+        /* New: Subtle footer style for the promo text */
+        .lm-popup-promo {
+            margin-top: 24px; /* Space above the promo text */
+            padding-top: 20px; /* Space with a line */
+            border-top: 1px solid #e4e6eb; /* Subtle separator line */
+            font-size: 0.8rem; /* Smaller text */
+            color: #606770; /* Lighter color */
+            text-align: center;
+        }
+
+
+
+        .user-avatar-icon, .user-avatar-image {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            font-size: 40px;
+            line-height: 1;
+            padding: 5px;
+        }
+
+        .lm-popup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            visibility: hidden;
+            opacity: 0;
+            transition: visibility 0s 0.3s, opacity 0.3s ease;
+        }
+
+            .lm-popup-overlay.lm-visible {
+                visibility: visible;
+                opacity: 1;
+                transition: visibility 0s, opacity 0.3s ease;
+            }
+
+        .lm-popup-box {
+            background-color: white;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            max-width: 320px;
+            width: 90%;
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+
+        .lm-popup-overlay.lm-visible .lm-popup-box {
+            transform: scale(1);
+        }
+
+        .lm-popup-box h3 {
+            margin-top: 0;
+            margin-bottom: 12px;
+            font-size: 1.25rem;
+            color: #1c1e21;
+        }
+
+        .lm-popup-box p {
+            margin-bottom: 24px;
+            color: #606770;
+        }
+
+        .lm-popup-actions {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+        }
+
+            .lm-popup-actions button {
+                border: none;
+                padding: 10px 20px;
+                border-radius: 8px;
+                font-size: 1rem;
+                font-weight: 600;
+                cursor: pointer;
+                transition: background-color 0.2s ease, transform 0.2s ease;
+            }
+
+                .lm-popup-actions button:active {
+                    transform: scale(0.95);
+                }
+
+        #lm-action-confirm-logout {
+            background-color: #e4e6eb;
+            color: #1c1e21;
+        }
+
+        #lm-action-cancel-confirm-logout {
+            background-color: #d8dbdf;
+        }
+
+        #lm-action-cancel {
+            background: linear-gradient(135deg, #920042 0%, #6b0030 100%);
+            color: white;
+        }
+    </style>
 </head>
-<body>
-    <!-- Top Navbar -->
+<body class="has-fixed-nav">
+    <!-- Your existing navbar and layout HTML -->
     <header class="navbar">
         <button class="hamburger"><i class="fas fa-bars"></i></button>
         <a href="@Url.Action("Dashboard", "User")" class="logo"></a>
-
         <nav class="nav-links">
             <ul>
-                <li><a href="@Url.Action("Dashboard", "User")"><i class="fas fa-home"></i> My Vivah</a></li>
-                <li class="search-menu">
-                    <a href="#"><i class="fas fa-search"></i> Search</a>
-                    <div class="search-dropdown">
-                        <a href="@Url.Action("Search", "User", new { type = "basic" })"><i class="fas fa-search"></i> Basic Search</a>
-                        <a href="@Url.Action("Search", "User", new { type = "advanced" })"><i class="fas fa-cogs"></i> Advanced Search</a>
-                        <a href="@Url.Action("Search", "User", new { type = "id" })"><i class="fas fa-fingerprint"></i> ID Search</a>
-                    </div>
-                </li>
-                <li><a href="@Url.Action("Matches", "User")"><i class="fas fa-heart"></i> Matches</a></li>
-                <li><a href="@Url.Action("Activity", "User")"><i class="fas fa-bell"></i> Activity</a></li>
-                <li><a href="@Url.Action("Message", "User")"><i class="fas fa-comments"></i> Messages</a></li>
-                <li><a href="@Url.Action("Upgrade", "User")"><i class="fas fa-crown"></i> Upgrade</a></li>
-                <li><a href="@Url.Action("SuccessStories", "User")"><i class="fas fa-trophy"></i> Success Stories</a></li>
+                <li><a href="@Url.Action("Dashboard", "User")" class="@(ViewBag.ActiveMainSection == "Dashboard" ? "active" : "")"><i class="fas fa-home"></i> My Vivah</a></li>
+                <li><a href="@Url.Action("Search", "User")" class="@(ViewBag.ActiveMainSection == "Search" ? "active" : "")"><i class="fas fa-search"></i> Search</a></li>
+                <li><a href="@Url.Action("Matches", "User")" class="@(ViewBag.ActiveMainSection == "Matches" ? "active" : "")"><i class="fas fa-heart"></i> Matches</a></li>
+                <li><a href="@Url.Action("Activity", "User")" class="@(ViewBag.ActiveMainSection == "Activity" ? "active" : "")"><i class="fas fa-bell"></i> Activity</a></li>
+                <li><a href="@Url.Action("Message", "User")" class="@(ViewBag.ActiveMainSection == "Message" ? "active" : "")"><i class="fas fa-comments"></i> Messages</a></li>
+                <li><a href="@Url.Action("Upgrade", "User")" class="@(ViewBag.ActiveMainSection == "Upgrade" ? "active" : "")"><i class="fas fa-crown"></i> Upgrade</a></li>
+                <li><a href="@Url.Action("SuccessStories", "User")" class="@(ViewBag.ActiveMainSection == "SuccessStories" ? "active" : "")"><i class="fas fa-trophy"></i> Success Stories</a></li>
             </ul>
         </nav>
-
-        <div class="notification-bell">
-            <i class="fas fa-bell"></i>
-            <span class="notification-count">3</span>
-            <div class="notification-dropdown">
-                <div class="notification-list"></div>
-            </div>
-        </div>
-
+        @*<div class="notification-bell">
+                <i class="fas fa-bell"></i><span class="notification-count">3</span>
+                <div class="notification-dropdown"><div class="notification-list"></div></div>
+            </div>*@
         <div class="user-profile-info">
-            <i class="fas fa-user-circle user-avatar-icon"></i>
+            @if (string.IsNullOrEmpty(Session["Photo"]?.ToString()))
+            {
+                <i class="fas fa-user-circle user-avatar-icon"></i>
+            }
+            else
+            {
+                <img src="~/Content/Assets/Media/@Session["Photo"]" alt="User Photo" class="user-avatar-image" />
+            }
             <div class="user-text-details">
-                <span>Pratik Mane</span>
-                <small class="tooltip">A529912001</small>
+                <span>@Session["FullName"]</span>
+                <small class="tooltip">@Session["UserCode"]</small>
             </div>
             <i class="fas fa-chevron-down profile-toggle-arrow"></i>
             <div class="user-dropdown-menu">
@@ -61,30 +283,329 @@
                 <a href="@Url.Action("ContactUs", "User")"><i class="fas fa-headset"></i> Contact Us</a>
                 <a href="@Url.Action("Feedback", "User")"><i class="fas fa-info-circle"></i> Feedback</a>
                 <a href="@Url.Action("Settings", "User", new { tab = "password" })"><i class="fas fa-key"></i> Change Password</a>
-                <a href="@Url.Action("Logout", "User")"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                <a href="@Url.Action("login", "User")" onclick="showLogoutPopup(event, this.href)"><i class="fas fa-sign-out-alt"></i> Logout</a>
             </div>
         </div>
     </header>
-
-    <!-- Secondary Navbar -->
     <nav class="secondary-nav-bar">
         <div class="secondary-nav-container">
             <a href="@Url.Action("Dashboard", "User")" class="@(ViewBag.ActiveSection == "Dashboard" ? "active" : "")"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
             <a href="@Url.Action("EditProfile", "User")" class="@(ViewBag.ActiveSection == "EditProfile" ? "active" : "")"><i class="fas fa-user-edit"></i> Edit Profile</a>
-            <a href="@Url.Action("MyGallery", "User")" class="@(ViewBag.ActiveSection == "MyGallery" ? "active" : "")"><i class="fas fa-images"></i> My Gallery</a>
-            <a href="@Url.Action("Settings", "User")" class="@(ViewBag.ActiveSection == "Settings" ? "active" : "")"><i class="fas fa-cog"></i> Settings</a>
+            <a href="@Url.Action("MyGallery", "User")" class="@(ViewBag.ActiveSection == "MyGallery" ? "active" : "")"><i class="fas fa-images"></i> My Photos</a>
+
         </div>
     </nav>
-
-    <!-- Content Area -->
     <div class="main-container">
         @RenderBody()
     </div>
+    <div id="logout-popup" class="lm-popup-overlay">
 
-    <!-- Scripts -->
+        <div class="lm-popup-box">
+            <div class="lm-popup-icon">
+                <i class="fas fa-sign-out-alt"></i>
+            </div>
+            <h3>Confirm Logout</h3>
+            <p>Are you sure you want to end your session?</p>
+
+            <div class="lm-popup-actions">
+                <button id="logout-cancel-btn">Cancel</button>
+                <button id="logout-confirm-btn">Logout</button>
+            </div>
+
+        </div>
+    </div>
+    <!-- Floating Chat Icon -->
+    <div id="anshv-chat-toggle">
+        <i class="fas fa-comments"></i>
+    </div>
+
+    <!-- AI Assistant Widget (Initially Hidden) -->
+    <div id="anshv-assistant-widget" style="display:none;">
+        <div id="anshv-assistant-header">
+            <span>Help Desk</span>
+            <button id="anshv-close-widget" style="float:right;background:none;border:none;color:white;font-size:16px;">X</button>
+        </div>
+        <div id="anshv-assistant-messages">
+            <div class="anshv-message assistant-bubble">Welcome! How can I assist you today?</div>
+        </div>
+        <div id="anshv-assistant-input-area">
+            <input type="text" id="anshv-user-text" placeholder="Type your question..." autocomplete="off" />
+            <button id="anshv-send-trigger">Send</button>
+        </div>
+    </div>
+
+
+
+    <!-- 2. CSS Styling for the Widget (Unique Class Names) -->
+    <style>
+        /* Main container for the assistant widget */
+        #anshv-assistant-widget {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            width: 360px;
+            background: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            z-index: 1000;
+        }
+
+        /* Header section */
+        #anshv-assistant-header {
+            background-image: linear-gradient(135deg, #920042 0%, #6b0030 100%);
+            color: white;
+            padding: 12px 15px;
+            font-weight: bold;
+            font-size: 16px;
+            text-align: center;
+        }
+
+        /* Message display area */
+        #anshv-assistant-messages {
+            height: 400px;
+            overflow-y: auto;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* General styling for each message bubble */
+        .anshv-message {
+            margin-bottom: 12px;
+            padding: 9px 14px;
+            border-radius: 20px;
+            max-width: 85%;
+            line-height: 1.5;
+        }
+
+            /* Styling for bubbles from the user */
+            .anshv-message.user-bubble {
+                background: linear-gradient(135deg, #920042 0%, #6b0030 100%);
+                color: white;
+                align-self: flex-end; /* Aligns to the right */
+                border-bottom-right-radius: 5px;
+            }
+
+            /* Styling for bubbles from the AI assistant */
+            .anshv-message.assistant-bubble {
+                background-color: #f0f2f5;
+                color: #333;
+                align-self: flex-start; /* Aligns to the left */
+                border-bottom-left-radius: 5px;
+            }
+
+        /* Input area at the bottom */
+        #anshv-assistant-input-area {
+            display: flex;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        /* Text input field */
+        #anshv-user-text {
+            flex-grow: 1;
+            border: none;
+            padding: 14px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        /* Send button */
+        #anshv-send-trigger {
+            border: none;
+            background: linear-gradient(135deg, #920042 0%, #6b0030 100%);
+            color: white;
+            padding: 0 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.2s;
+        }
+
+            #anshv-send-trigger:hover {
+                background: #0056b3;
+            }
+
+        /* Floating chat button */
+        /* Floating chat button */
+        #anshv-chat-toggle {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #920042 0%, #6b0030 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            z-index: 1001;
+            transition: transform 0.2s;
+        }
+
+            #anshv-chat-toggle:hover {
+                transform: scale(1.1);
+            }
+
+        /* Chat widget (same as before, but hidden by default) */
+        #anshv-assistant-widget {
+            position: fixed;
+            bottom: 90px;
+            right: 25px;
+            width: 360px;
+            background: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            z-index: 1000;
+            animation: fadeInUp 0.3s ease;
+        }
+
+        /* Animation for widget opening */
+        @@keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+
+
+    <!-- SCRIPT FILES -->
     <script src="~/Scripts/jquery-3.7.0.min.js"></script>
     <script src="~/Scripts/bootstrap.bundle.min.js"></script>
     <script src="~/Content/Layout/User/Layout.js"></script>
+    <script>
+        // --- AI CHAT WIDGET LOGIC ---
+        $(document).ready(function () {
+            function scrollMessagesToEnd() {
+                var messageContainer = $('#anshv-assistant-messages');
+                messageContainer.scrollTop(messageContainer[0].scrollHeight);
+            }
 
+            function processUserInput(userText) {
+                if (!userText || userText.trim() === "") return;
+
+                $('#anshv-assistant-messages').append(
+                    '<div class="anshv-message user-bubble">' + $('<div>').text(userText).html() + '</div>'
+                );
+
+                $.ajax({
+                    url: '/api/aichat',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({ message: userText }),
+                    success: function (response) {
+                        if (response && response.reply) {
+                            $('#anshv-assistant-messages').append(
+                                '<div class="anshv-message assistant-bubble">' + $('<div>').text(response.reply).html() + '</div>'
+                            );
+                            scrollMessagesToEnd();
+                        }
+                    }
+                });
+
+                $('#anshv-user-text').val("");
+            }
+
+            // ✅ Send button + Enter key
+            $('#anshv-send-trigger').on('click', function () {
+                processUserInput($('#anshv-user-text').val());
+            });
+            $('#anshv-user-text').on('keypress', function (e) {
+                if (e.which === 13) {
+                    processUserInput($(this).val());
+                    e.preventDefault();
+                }
+            });
+
+            // ✅ Toggle widget open/close
+            $('#anshv-chat-toggle').on('click', function () {
+                $(this).hide();
+                $('#anshv-assistant-widget').fadeIn();
+            });
+
+            $('#anshv-close-widget').on('click', function () {
+                $('#anshv-assistant-widget').fadeOut(function () {
+                    $('#anshv-chat-toggle').show();
+                });
+            });
+        });
+        // --- LOGOUT POPUP LOGIC ---
+        // --- LOGOUT POPUP LOGIC (UPGRADED) ---
+        const logoutPopup = document.getElementById('logout-popup');
+        const cancelBtn = document.getElementById('logout-cancel-btn');
+        const confirmBtn = document.getElementById('logout-confirm-btn');
+        let logoutUrl = '';
+
+        // Array of random marketing messages
+        const promoMessages = [
+            "✨ <strong>Free Chat with All Members</strong> — A Premium Feature, on us!",
+            "🔒 <strong>100% Verified Profiles</strong> for your safety and trust.",
+            "📈 Members with photos get <strong>3x more responses</strong>. Add yours!"
+        ];
+
+        // Function to show the popup
+        function showLogoutPopup(event, url) {
+            event.preventDefault();
+            logoutUrl = url;
+
+            // Randomly select and set the promo message
+            const promoElement = document.querySelector('.lm-popup-promo');
+            if (promoElement) {
+                const randomIndex = Math.floor(Math.random() * promoMessages.length);
+                promoElement.innerHTML = promoMessages[randomIndex];
+            }
+
+            logoutPopup.classList.add('lm-visible');
+        }
+
+        // Function to hide the popup
+        function hideLogoutPopup() {
+            logoutPopup.classList.remove('lm-visible');
+            logoutUrl = '';
+        }
+
+        // Event Listeners
+        confirmBtn.addEventListener('click', () => {
+            if (logoutUrl) {
+                window.location.href = logoutUrl;
+            }
+        });
+        cancelBtn.addEventListener('click', hideLogoutPopup);
+        logoutPopup.addEventListener('click', (event) => {
+            if (event.target === logoutPopup) {
+                hideLogoutPopup();
+            }
+        });
+
+
+        // --- LOGOUT POPUP LOGIC ---
+        //  const logoutPopup = document.getElementById('lm-logout-popup'), cancelAction = document.getElementById('lm-action-cancel'), confirmLogoutAction = document.getElementById('lm-action-confirm-logout');
+        // let logoutUrl = '';
+        // function showLogoutPopup(event, url) { event.preventDefault(); logoutUrl = url; logoutPopup.classList.add('lm-visible'); }
+        //  function hideLogoutPopup() { logoutPopup.classList.remove('lm-visible'); logoutUrl = ''; }
+        //  confirmLogoutAction.addEventListener('click', () => { if (logoutUrl) window.location.href = logoutUrl; });
+        //  cancelAction.addEventListener('click', hideLogoutPopup);
+        //  logoutPopup.addEventListener('click', (event) => { if (event.target === logoutPopup) hideLogoutPopup(); });
+    </script>
+
+    @RenderSection("Styles", required: false)
+    @RenderSection("Scripts", required: false)
 </body>
 </html>
+

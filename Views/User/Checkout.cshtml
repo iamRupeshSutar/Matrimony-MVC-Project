@@ -1,0 +1,462 @@
+﻿@{
+    ViewBag.Title = "Checkout";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@using System.Linq;
+<link rel="stylesheet" href="~/Content/Sachin/UpgradeSD.css">
+<link rel="stylesheet" href="~/Content/Sachin/CheckoutSD.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+    .checkout-headerSD {
+        position: relative;
+        padding-top: 60px;
+    }
+
+    .back-to-plans-btnSD {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px;
+        background-color: transparent;
+        color: var(--primary);
+        border: none;
+        font-weight: 700;
+        font-size: 1rem;
+        transition: color 0.3s ease;
+        position: absolute;
+        top: 30px;
+        left: 30px;
+        cursor: pointer;
+    }
+
+    .back-to-plans-btnSD:hover {
+        color: var(--primary-dark);
+    }
+
+    /* --- UPDATED STYLES FOR FULL-SCREEN ANIMATED POPUP --- */
+    .sa-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background: rgba(0, 0, 0, 0.8); /* Darker overlay */
+        backdrop-filter: blur(8px); /* Add a blur effect */
+        z-index: 9999;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.4s ease, visibility 0.4s ease;
+    }
+
+    .sa-overlay.visible {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    /* Wrapper for the content, replaces the old modal box */
+    .sa-content-wrapper {
+        text-align: center;
+        transform: scale(0.7);
+        transition: transform 0.4s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+    }
+
+    .sa-overlay.visible .sa-content-wrapper {
+        transform: scale(1);
+    }
+
+    .sa-icon {
+        width: 100px; /* Larger icon */
+        height: 100px;
+        border: 4px solid #4CAF50; /* A vibrant green */
+        border-radius: 50%;
+        margin: 0 auto 30px auto;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        animation: sa-icon-pulse 2s infinite;
+    }
+
+    .sa-icon i {
+        color: #4CAF50;
+        font-size: 50px;
+    }
+
+    .sa-title {
+        font-size: 3rem; /* Larger title */
+        font-weight: 800;
+        color: #ffffff; /* White text for dark background */
+        margin-bottom: 15px;
+        text-shadow: 0 2px 15px rgba(0,0,0,0.5);
+    }
+
+    .sa-text {
+        font-size: 1.25rem; /* Larger text */
+        color: #e0e0e0; /* Light gray text */
+        margin-bottom: 40px;
+        max-width: 500px;
+    }
+
+    .sa-button {
+        padding: 15px 45px;
+        font-size: 1.1rem;
+        font-weight: 700;
+        background: var(--primary);
+        color: white;
+        border: none;
+        border-radius: 50px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+    }
+
+    .sa-button:hover {
+        background: var(--primary-dark);
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+    }
+
+   keyframes sa-icon-pulse {
+        0% { box-shadow: 0 0 0 0 rgba(76, 175, 80, 0.5); }
+        70% { box-shadow: 0 0 0 20px rgba(76, 175, 80, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(76, 175, 80, 0); }
+    }
+
+</style>
+
+<div class="main-content-wrapperSD">
+    <div class="background-animationSD">
+        <div class="circleSD circle-1SD"></div>
+        <div class="circleSD circle-2SD"></div>
+        <div class="circleSD circle-3SD"></div>
+        <div class="circleSD circle-4SD"></div>
+        <div class="circleSD circle-5SD"></div>
+    </div>
+    <div class="shape-animation-layerSD">
+        <div class="animated-shapeSD shape-1SD"></div>
+        <div class="animated-shapeSD shape-2SD"></div>
+        <div class="animated-shapeSD shape-3SD"></div>
+    </div>
+
+    <div class="checkout-containerSD" id="checkout-form-container">
+        <a href="@Url.Action("Upgrade", "User")" class="back-to-plans-btnSD">
+            <i class="fas fa-arrow-left"></i> Back to Plans
+        </a>
+        <div class="checkout-headerSD">
+            <div class="progress-indicatorSD">
+                <span class="active">1. Plan Selected</span>
+                <span><i class="fas fa-chevron-right"></i></span>
+                <span class="active">2. Payment</span>
+                <span><i class="fas fa-chevron-right"></i></span>
+                <span>3. Confirmation</span>
+            </div>
+            <h1 class="page-titleSD">Complete Your Subscription</h1>
+        </div>
+
+        @using GSTLibrary;
+
+        @{
+            List<User> selectedPlanFeatures = ViewBag.UserupgradeList as List<User>;
+            int selectedPlanId = ViewBag.SelectedPlanId ?? 0;
+            string razorpayOrderId = ViewBag.RazorpayOrderIdSD as string;
+            string razorpayKeyId = ViewBag.RazorpayKeyIdSD as string;
+            string userCode = ViewBag.UserCodeSD as string;
+            string errorMessage = ViewBag.ErrorMessage as string;
+        }
+
+        @if (selectedPlanFeatures != null && selectedPlanFeatures.Any())
+        {
+            var planDetails = selectedPlanFeatures.First();
+
+            <div class="plan-summary-cardSD">
+                <div class="plan-detailsSD">
+                    <h2 id="plan-name-summary">@planDetails.PlanName</h2>
+                    <p class="priceSD">₹@planDetails.AmountSD <span class="durationSD">for @planDetails.Duration</span></p>
+                    <p class="descriptionSD">Unlock the best features for serious connections.</p>
+                    @if (planDetails.IsbestValueSD == 1)
+                    {
+                        <p class="best-value-noteSD">This is our best value plan!</p>
+                    }
+                </div>
+                <div class="feature-listSD">
+                    <h3>Key Benefits Included:</h3>
+
+                    <ul class="summary-feature-list">
+                        <li>
+                            <div class="icon-container">
+                                @if (planDetails.InterestSD > 0)
+                                {<i class="fas fa-check-circle included-featureSD"></i>}
+                                else
+                                {<i class="fas fa-times-circle excluded-featureSD"></i>}
+                            </div>
+                            <div class="text-container">
+                                @if (planDetails.InterestSD > 0)
+                                {<span>Send up to <strong>@planDetails.InterestSD</strong> Interests</span>}
+                            else
+                            {<span class="feature-unavailable">Send Interests</span>}
+                            </div>
+                        </li>
+
+                        <li>
+                            <div class="icon-container">
+                                @if (planDetails.ProfileCardSD > 0)
+                                {<i class="fas fa-check-circle included-featureSD"></i>}
+                                else
+                                {<i class="fas fa-times-circle excluded-featureSD"></i>}
+                            </div>
+                            <div class="text-container">
+                                @if (planDetails.ProfileCardSD > 0)
+                                {<span>View up to <strong>@planDetails.ProfileCardSD</strong> Profile Cards</span>}
+                            else
+                            {<span class="feature-unavailable">View Profile Cards</span>}
+                            </div>
+                        </li>
+
+                        <li>
+                            <div class="icon-container">
+                                @if (planDetails.MessageLimitSD > 0)
+                                {<i class="fas fa-check-circle included-featureSD"></i>}
+                                else
+                                {<i class="fas fa-times-circle excluded-featureSD"></i>}
+                            </div>
+                            <div class="text-container">
+                                @if (planDetails.MessageLimitSD > 0)
+                                {<span>Up to <strong>@planDetails.MessageLimitSD</strong> Messages Daily</span>}
+                            else
+                            {<span class="feature-unavailable">Daily Message Limit</span>}
+                            </div>
+                        </li>
+
+                        <li>
+                            <div class="icon-container">
+                                @if (planDetails.ViewProfileSD > 0)
+                                {<i class="fas fa-check-circle included-featureSD"></i>}
+                                else
+                                {<i class="fas fa-times-circle excluded-featureSD"></i>}
+                            </div>
+                            <div class="text-container">
+                                @if (planDetails.ViewProfileSD > 0)
+                                {<span>View up to <strong>@planDetails.ViewProfileSD</strong> Full Profiles</span>}
+                            else
+                            {<span class="feature-unavailable">View Full Profiles</span>}
+                            </div>
+                        </li>
+
+                        <li>
+                            <div class="icon-container">
+                                @if (planDetails.MessagePersonSD > 0)
+                                {<i class="fas fa-check-circle included-featureSD"></i>}
+                                else
+                                {<i class="fas fa-times-circle excluded-featureSD"></i>}
+                            </div>
+                            <div class="text-container">
+                                @if (planDetails.MessagePersonSD > 0)
+                                {<span>Message up to <strong>@planDetails.MessagePersonSD</strong> New People</span>}
+                            else
+                            {<span class="feature-unavailable">Message New People</span>}
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+                <div class="total-amountSD">
+                    <span>Total Amount:</span>
+                    <span class="amount">₹@planDetails.AmountSD</span>
+                </div>
+            </div>
+
+            <div class="payment-formSD">
+                <h2>Proceed to Payment</h2>
+                <div class="terms-checkboxSD">
+                    <input type="checkbox" id="terms-agree" required>
+                    <label for="terms-agree">
+                        I agree to the <a href="#" target="_blank">Terms & Conditions</a> and <a href="#" target="_blank">Privacy Policy</a>.
+                    </label>
+                </div>
+                <button class="pay-buttonSD" id="pay-button" disabled
+                        data-amount="@(planDetails.AmountSD * 100)"
+                        data-order-id="@razorpayOrderId"
+                        data-key-id="@razorpayKeyId"
+                        data-plan-id="@selectedPlanId"
+                        data-user-code="@userCode">
+                    Pay Now ₹@planDetails.AmountSD
+                </button>
+                @if (!string.IsNullOrEmpty(errorMessage))
+                {
+                    <p class="error-messageSD" style="color: red; margin-top: 10px;">@errorMessage</p>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="plan-summary-cardSD" style="text-align: center;">
+                <p>No plan details found. Please go back to the upgrade page to select a plan.</p>
+                <a href="@Url.Action("Upgrade", "User")" class="back-to-plans-btnSD" style="position: static; margin-top: 25px; display: inline-flex;">
+                    <i class="fas fa-arrow-left"></i> Back to Plans
+                </a>
+            </div>
+            <div class="payment-formSD">
+                <h2>Proceed to Payment</h2>
+                <p>Please select a plan first to proceed with payment.</p>
+                <button class="pay-buttonSD" disabled>Pay Now</button>
+            </div>
+        }
+
+        <div class="security-sectionSD">
+            <div class="trust-badgeSD"><i class="fas fa-lock"></i> SSL Secured</div>
+            <div class="trust-badgeSD"><i class="fas fa-shield-alt"></i> 100% Secure Payments</div>
+            <div class="trust-badgeSD"><i class="fas fa-handshake"></i> Trusted Payment Partners</div>
+        </div>
+    </div>
+
+    <!-- UPDATED FULL-SCREEN POPUP -->
+    <div class="sa-overlay" id="sa-overlay">
+        <div class="sa-content-wrapper">
+            <div class="sa-icon"><i class="fas fa-check"></i></div>
+            <h2 class="sa-title">Congratulations!</h2>
+            <p class="sa-text" id="sa-text"></p>
+            <button class="sa-button" id="sa-button">OK</button>
+        </div>
+    </div>
+
+    <div class="footer-sectionSD">
+        <div class="trust-info-containerSD">
+            <div class="trust-itemSD"><i class="fas fa-users-line"></i><span>Trusted by 10M+ users</span></div>
+            <div class="trust-itemSD"><i class="fas fa-magnifying-glass-heart"></i><span>Verified Profiles</span></div>
+            <div class="trust-itemSD"><i class="fas fa-hands-holding-child"></i><span>Dedicated Support</span></div>
+        </div>
+        <div class="branding-infoSD">
+            &copy; 2025 <span class="anshviva-brandSD">ANSHVivah Matrimony</span>. All rights reserved.
+            <p class="tagline-footerSD">Your journey to a happy marriage starts here.</p>
+        </div>
+    </div>
+</div>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+@* Removed the potentially conflicting external script: <script src="~/Content/Sachin/CheckoutSD.js"></script> *@
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const termsAgreeCheckbox = document.getElementById('terms-agree');
+        const payButton = document.getElementById('pay-button');
+        const saOverlay = document.getElementById('sa-overlay');
+        const saButton = document.getElementById('sa-button');
+
+        if (termsAgreeCheckbox && payButton) {
+            termsAgreeCheckbox.addEventListener('change', function () {
+                payButton.disabled = !this.checked;
+            });
+        }
+
+        if (payButton) {
+            payButton.addEventListener('click', function () {
+                if (!termsAgreeCheckbox || !termsAgreeCheckbox.checked) {
+                    alert('Please agree to the Terms & Conditions and Privacy Policy to proceed.');
+                    return;
+                }
+
+                const amount = this.dataset.amount;
+                const orderId = this.dataset.orderId;
+                const keyId = this.dataset.keyId;
+                const selectedPlanId = this.dataset.planId;
+                const userCode = this.dataset.userCode;
+
+                if (!amount || !orderId || !keyId || !selectedPlanId || !userCode) {
+                    alert("Payment processing failed due to missing information.");
+                    return;
+                }
+
+                const options = {
+                    "key": keyId,
+                    "amount": amount,
+                    "currency": "INR",
+                    "name": "ANSHVivah Matrimony",
+                    "description": "Subscription Payment",
+                    "image": "https://example.com/your_logo.png",
+                    "order_id": orderId,
+                    "handler": function (response) {
+                        verifyPaymentOnServer(response, selectedPlanId, userCode);
+                    },
+                    // --- FIX: Ensures mobile number is not pre-filled ---
+                    "prefill": {
+                        // By leaving these fields blank, we ensure your application does not
+                        // send any pre-filled data to Razorpay.
+                    },
+                    "readonly": {
+                        // This ensures the user can always edit the contact and email fields,
+                        // even if Razorpay auto-fills them from a previous browser session.
+                        "contact": false,
+                        "email": false
+                    },
+                    // --- End of fix ---
+                    "notes": {
+                        "selectedPlanId": selectedPlanId,
+                        "userCode": userCode
+                    },
+                    "theme": { "color": "#B82601" },
+                    "methods": { "upi": 1, "card": 1, "netbanking": 1, "wallet": 1 }
+                };
+
+                const rzp1 = new Razorpay(options);
+
+                rzp1.on('payment.failed', function (response) {
+                    console.error("Payment failed:", response);
+                    alert("Payment failed: " + response.error.description);
+                });
+
+                rzp1.open();
+            });
+        }
+
+        function verifyPaymentOnServer(response, selectedPlanId, userCode) {
+            fetch('/User/VerifyPayment', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify({
+                    razorpay_payment_id: response.razorpay_payment_id,
+                    razorpay_order_id: response.razorpay_order_id,
+                    razorpay_signature: response.razorpay_signature,
+                    selectedPlanId: selectedPlanId,
+                    userCode: userCode
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    const planName = document.getElementById('plan-name-summary').innerText;
+                    showSuccessModal(planName, data.redirectUrl);
+                } else {
+                    alert("Payment verification failed: " + data.message);
+                }
+            })
+            .catch(error => {
+                console.error("Error during server verification:", error);
+                alert("An error occurred during payment verification.");
+            });
+        }
+
+        function showSuccessModal(planName, redirectUrl) {
+            if (saOverlay) {
+                // Populate the success message
+                document.getElementById('sa-text').innerText = `Your subscription to the ${planName} plan is now active!`;
+
+                // Show the modal
+                saOverlay.classList.add('visible');
+
+                // Scroll the page to the top
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+
+                // Handle the OK button click
+                saButton.onclick = function() {
+                    window.location.href = redirectUrl || '@Url.Action("Dashboard", "User")';
+                };
+            }
+        }
+    });
+</script>

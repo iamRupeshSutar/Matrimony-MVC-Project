@@ -1,8 +1,251 @@
-﻿
-@{
-    ViewBag.Title = "Terms";
-    Layout = "~/Views/Shared/_Layout.cshtml";
-}
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terms and Conditions - Anshvivah</title>
 
-<h2>Terms</h2>
-<p>Terms</p>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Playfair Display for headings, Manrope for body text -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: #fdfbfa;
+            font-family: 'Manrope', sans-serif;
+            color: #331a24;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .font-heading {
+            font-family: 'Playfair Display', serif;
+        }
+
+        .brand-gradient-bg {
+            background: linear-gradient(135deg, #8a003c 0%, #600029 100%);
+        }
+
+        .brand-gradient-text {
+            background: linear-gradient(135deg, #8a003c 0%, #600029 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Hero Section Background */
+        .hero-bg {
+            background-color: #600029;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Custom styles for the legal text content */
+        .terms-content h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.875rem; /* text-3xl */
+            line-height: 2.25rem; /* leading-9 */
+            color: #600029;
+            margin-top: 2.5rem; /* mt-10 */
+            margin-bottom: 1rem; /* mb-4 */
+            padding-bottom: 0.5rem; /* pb-2 */
+            border-bottom: 2px solid #fde8ef;
+        }
+
+        .terms-content h3 {
+            font-family: 'Manrope', sans-serif;
+            font-weight: 600;
+            font-size: 1.25rem; /* text-xl */
+            color: #331a24;
+            margin-top: 1.5rem; /* mt-6 */
+            margin-bottom: 0.75rem; /* mb-3 */
+        }
+
+        .terms-content p {
+            line-height: 1.75;
+            margin-bottom: 1rem; /* mb-4 */
+            color: #4b5563; /* text-gray-600 */
+        }
+
+        .terms-content ul {
+            list-style-type: disc;
+            padding-left: 1.5rem; /* pl-6 */
+            margin-bottom: 1rem; /* mb-4 */
+            color: #4b5563;
+        }
+
+        .terms-content li {
+            margin-bottom: 0.5rem; /* mb-2 */
+        }
+
+        .terms-sidebar a {
+            display: block;
+            padding: 0.5rem 1rem;
+            margin: 0.25rem 0;
+            border-radius: 0.375rem;
+            color: #4b5563;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+        }
+
+            .terms-sidebar a:hover {
+                background-color: #fdf2f5;
+                color: #600029;
+                border-left-color: #8a003c;
+            }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Header Section -->
+    <header class="hero-bg text-white py-16 md:py-20 text-center">
+        <div class="container mx-auto px-6 relative z-10">
+            <h1 class="font-heading text-5xl md:text-6xl font-bold">Terms and Conditions</h1>
+            <p class="mt-4 text-lg opacity-80 max-w-2xl mx-auto">Please read these terms carefully before using our service. Your access to and use of the service is conditioned on your acceptance of and compliance with these Terms.</p>
+            <p class="text-sm mt-2 opacity-70">Last updated: August 12, 2025</p>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="py-16 md:py-20">
+        <div class="container mx-auto px-6">
+            <div class="grid lg:grid-cols-4 gap-12">
+
+                <!-- Left Sidebar Navigation -->
+                <aside class="lg:col-span-1 lg:sticky top-8 h-max">
+                    <nav class="terms-sidebar">
+                        <h3 class="font-semibold text-lg mb-3 px-4 text-[#600029]">Sections</h3>
+                        <a href="#acceptance">1. Acceptance of Terms</a>
+                        <a href="#eligibility">2. Eligibility</a>
+                        <a href="#registration">3. Registration & Account</a>
+                        <a href="#conduct">4. Code of Conduct</a>
+                        <a href="#privacy">5. Privacy</a>
+                        <a href="#liability">6. Limitation of Liability</a>
+                        <a href="#indemnity">7. Indemnity</a>
+                        <a href="#termination">8. Termination</a>
+                        <a href="#governing-law">9. Governing Law</a>
+                        <a href="#contact">10. Contact Information</a>
+                    </nav>
+                </aside>
+
+                <!-- Right Content Area -->
+                <div class="lg:col-span-3 terms-content">
+
+                    <section id="acceptance">
+                        <h2>1. Acceptance of Terms</h2>
+                        <p>Welcome to Anshvivah. This agreement ("Agreement") sets forth the legally binding terms for your use of the Anshvivah website and services. By registering for Anshvivah, you agree to be bound by these Terms and Conditions. If you do not agree with any part of these terms, you must not use the service.</p>
+                    </section>
+
+                    <section id="eligibility">
+                        <h2>2. Eligibility</h2>
+                        <p>To register as a member of Anshvivah or use this Site, you must be of legal marriageable age as per the laws of India (currently, 18 years or over for females and 21 years or over for males).</p>
+                        <p>The Anshvivah site is only to facilitate personal advertisement for lawful marriage alliance between persons who are legally competent to enter into matrimony under the laws to which they are subject. Membership in the Service is void where prohibited.</p>
+                    </section>
+
+                    <section id="registration">
+                        <h2>3. Registration & Account Security</h2>
+                        <p>You are responsible for maintaining the confidentiality of your login credentials you designate during the registration process, and you are solely responsible for all activities that occur under your account. You agree to immediately notify us of any disclosure or unauthorized use of your login credentials or any other breach of security.</p>
+                        <h3>Account Information</h3>
+                        <p>You represent and warrant that all information you provide during registration and at all other times will be true, accurate, current, and complete. You agree to update your information as necessary to maintain its truth and accuracy.</p>
+                    </section>
+
+                    <section id="conduct">
+                        <h2>4. Member Conduct and Prohibited Activities</h2>
+                        <p>You agree to use Anshvivah's services in a manner consistent with any and all applicable laws and regulations. You will not post on the service, or transmit to other members, any defamatory, inaccurate, abusive, obscene, profane, offensive, sexually oriented, threatening, harassing, racially offensive, or illegal material.</p>
+                        <ul>
+                            <li>You will not engage in advertising to, or solicitation of, other members to buy or sell any products or services through the Service.</li>
+                            <li>You will not post, distribute or reproduce in any way any copyrighted material, trademarks, or other proprietary information without obtaining the prior consent of the owner.</li>
+                            <li>You are solely responsible for your interactions with other Anshvivah Members. Anshvivah reserves the right, but has no obligation, to monitor disputes between you and other Members.</li>
+                        </ul>
+                    </section>
+
+                    <section id="privacy">
+                        <h2>5. Privacy</h2>
+                        <p>Your privacy is very important to us. Use of the Anshvivah website and/or its services is governed by our Privacy Policy. We encourage you to read it to understand how we collect, use, and share your information.</p>
+                    </section>
+
+                    <section id="liability">
+                        <h2>6. Limitation of Liability</h2>
+                        <p>Anshvivah will not be liable for any incidental, special, consequential, or indirect damages arising out of or relating to the use or inability to use the services, including, without limitation, damages for loss or corruption of data or programs, service interruptions, and procurement of substitute services, even if Anshvivah knows or has been advised of the possibility of such damages.</p>
+                    </section>
+
+                    <section id="indemnity">
+                        <h2>7. Indemnity</h2>
+                        <p>You agree to indemnify and hold Anshvivah, its subsidiaries, affiliates, officers, agents, and other partners and employees, harmless from any loss, liability, claim, or demand, including reasonable attorney's fees, made by any third party due to or arising out of your use of the Service in violation of this Agreement and/or arising from a breach of this Agreement.</p>
+                    </section>
+
+                    <section id="termination">
+                        <h2>8. Termination</h2>
+                        <p>This Agreement will remain in full force and effect while you use the Website and/or are a Member. You may terminate your membership at any time, for any reason, by following the instructions on the "Settings" page. Anshvivah may terminate your membership for any reason, effective upon sending notice to you at the email address you provide in your application for membership.</p>
+                    </section>
+
+                    <section id="governing-law">
+                        <h2>9. Governing Law and Dispute Resolution</h2>
+                        <p>This Agreement shall be governed by and construed in accordance with the laws of India, without regard to its conflict of law principles.</p>
+                        <p>You agree that any dispute arising out of or relating to this Agreement shall be subject to the exclusive jurisdiction of the courts located in Pune, Maharashtra, India.</p>
+                    </section>
+
+                    <section id="contact">
+                        <h2>10. Contact Information</h2>
+                        <p>If you have any questions about these Terms and Conditions, please contact us through the contact form available on our website.</p>
+                    </section>
+
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="brand-gradient-bg text-white pt-16 pb-8">
+        <div class="container mx-auto px-6">
+            <div class="grid md:grid-cols-4 gap-8 mb-10">
+                <div class="col-span-4 md:col-span-1">
+                    <h3 class="font-heading text-2xl font-bold mb-2">Anshvivah</h3>
+                    <p class="opacity-80 text-sm">Connecting hearts, creating families.</p>
+                    <div class="mt-4 flex space-x-4">
+                        <a href="#" class="text-white/80 hover:text-white transition-colors"><i class="fab fa-facebook-f text-lg"></i></a>
+                        <a href="#" class="text-white/80 hover:text-white transition-colors"><i class="fab fa-instagram text-lg"></i></a>
+                        <a href="#" class="text-white/80 hover:text-white transition-colors"><i class="fab fa-twitter text-lg"></i></a>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="font-semibold text-base mb-3">Quick Links</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="#" class="opacity-80 hover:opacity-100 transition-opacity">Home</a></li>
+                        <li><a href="#" class="opacity-80 hover:opacity-100 transition-opacity">Search</a></li>
+                        <li><a href="#" class="opacity-80 hover:opacity-100 transition-opacity">Login</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold text-base mb-3">Legal</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="#" class="opacity-80 hover:opacity-100 transition-opacity">Privacy Policy</a></li>
+                        <li><a href="#" class="opacity-80 hover:opacity-100 transition-opacity">Terms of Use</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold text-base mb-3">Company</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="#" class="opacity-80 hover:opacity-100 transition-opacity">About Us</a></li>
+                        <li><a href="#" class="opacity-80 hover:opacity-100 transition-opacity">Contact Us</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-white/20 pt-6 text-center text-xs opacity-70">
+                &copy; 2025 Anshvivah. All Rights Reserved.
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>

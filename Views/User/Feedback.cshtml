@@ -1,8 +1,275 @@
-﻿
-@{
+﻿@{
     ViewBag.Title = "Feedback";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<h2>Feedback</h2>
+@section Styles {
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
 
+    <!-- Sunishchit karein ki yeh path aapke project mein sahi hai -->
+    <link rel="stylesheet" href="~/Content/Gopal/Gopalfedback.css" />
+}
+
+@using (Html.BeginForm("SubmitFeedback", "User", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+    <input type="hidden" id="Rating" name="Rating" value="0" />
+
+    <!-- Naya Wrapper Div (Overlay ki jagah) -->
+    <div class="feedback-page-wrapper">
+        <div class="feedback-container">
+
+            <div class="feedback-header">
+                <div class="feedback-icon">
+                    <i class="fas fa-comment-dots"></i>
+                </div>
+                <h2>Share Your Experience</h2>
+                <p>Your feedback helps us improve and serve you better.</p>
+            </div>
+
+            <div class="info-note">
+                <i class="fas fa-info-circle"></i>
+                <span>Please note: You can only <strong>submit feedback once</strong>.</span>
+            </div>
+
+            <div class="rating-container">
+                <div class="rating-stars">
+                    <div class="rating-star" data-rating="1">★</div>
+                    <div class="rating-star" data-rating="2">★</div>
+                    <div class="rating-star" data-rating="3">★</div>
+                    <div class="rating-star" data-rating="4">★</div>
+                    <div class="rating-star" data-rating="5">★</div>
+                </div>
+            </div>
+
+            <textarea class="feedback-textarea" name="Feedback" placeholder="Tell us about your experience..."></textarea>
+
+            <div class="feedback-buttons">
+                <button type="submit" class="feedback-button button-submit">Submit Feedback</button>
+            </div>
+        </div>
+    </div>
+
+    <input type="hidden" id="feedbackMsg" value="@TempData["Msg"]" />
+}
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<!-- FINAL AND CORRECTED JAVASCRIPT -->
+<script>
+    // ⭐ Feedback + Rating Validation
+    document.addEventListener("DOMContentLoaded", function () {
+        const ratingStars = document.querySelectorAll(".rating-star");
+        const ratingInput = document.getElementById("Rating");
+        const form = document.querySelector("form");
+        const feedbackTextarea = document.querySelector("textarea[name='Feedback']");
+
+        // 🔴 Error message container (for length)
+        const lengthError = document.createElement("div");
+        lengthError.className = "text-danger";
+        lengthError.style.display = "none";
+        lengthError.innerText = "Feedback length maximum 50 characters is allowed.";
+        feedbackTextarea.after(lengthError);
+
+        let currentRating = 0;
+
+        // ⭐ Star click logic
+        ratingStars.forEach(star => {
+            star.addEventListener("click", () => {
+                const selectedRating = parseInt(star.getAttribute("data-rating"));
+                // This logic allows deselecting by clicking the same star again
+                currentRating = selectedRating;
+                ratingInput.value = currentRating;
+
+                ratingStars.forEach(s => {
+                    const r = parseInt(s.getAttribute("data-rating"));
+                    s.classList.toggle("active", r <= currentRating);
+                });
+            });
+
+            star.addEventListener("mouseover", () => {
+                const hoverRating = parseInt(star.getAttribute("data-rating"));
+                ratingStars.forEach(s => {
+                    s.classList.toggle("hover", parseInt(s.getAttribute("data-rating")) <= hoverRating);
+                });
+            });
+
+            star.addEventListener("mouseout", () => {
+                ratingStars.forEach(s => s.classList.remove("hover"));
+            });
+        });
+
+        // 🚫 Stop typing after 50 chars + show red message
+        feedbackTextarea.addEventListener("input", function () {
+            if (this.value.length > 50) {
+                this.value = this.value.slice(0, 50); // cut extra characters
+            }
+            lengthError.style.display = this.value.length >= 50 ? "block" : "none";
+        });
+
+        // ✅ Form submit validation
+        form.addEventListener("submit", function (e) {
+            // Remove old messages except lengthError
+            document.querySelectorAll(".text-danger")?.forEach(el => {
+                if (el !== lengthError) el.remove();
+            });
+
+            let isValid = true;
+
+            // ⭐ Validate Rating
+            if (!ratingInput.value || parseInt(ratingInput.value) === 0) {
+                const error = document.createElement("div");
+                error.className = "text-danger";
+                error.innerText = "Please select a rating.";
+                form.querySelector(".rating-container").after(error);
+                isValid = false;
+            }
+
+            // ✍ Validate Feedback
+            const feedback = feedbackTextarea.value.trim();
+            if (!feedback) {
+                const error = document.createElement("div");
+                error.className = "text-danger";
+                error.innerText = "Please enter your feedback.";
+                // Place it after lengthError so it appears below
+                lengthError.after(error);
+                isValid = false;
+            } else {
+                if (/^\d+$/.test(feedback)) {
+                    const error = document.createElement("div");
+                    error.className = "text-danger";
+                    error.innerText = "Feedback cannot be only numbers.";
+                    lengthError.after(error);
+                    isValid = false;
+                }
+            }
+
+            if (!isValid) {
+                e.preventDefault(); // 🚫 Stop form submission
+            }
+        });
+    });
+
+    // --- Toast Alert Logic ---
+    const msg = document.getElementById("feedbackMsg")?.value;
+
+    if (msg) {
+        // Your requested "Thank you" toast
+        if (msg.includes("Feedback submitted")) {
+            Swal.fire({
+                toast: true,
+                position: 'top-end',
+                icon: 'success',
+                title: 'Thank you for your feedback!',
+                text: 'We appreciate your input ❤️',
+                showConfirmButton: false,
+                timer: 4000,
+                timerProgressBar: true,
+                didOpen: (toast) => {
+                    toast.addEventListener('mouseenter', Swal.stopTimer)
+                    toast.addEventListener('mouseleave', Swal.resumeTimer)
+                },
+                customClass: {
+                    popup: 'swal2-toast-custom'
+                }
+            });
+
+            setTimeout(() => {
+                window.location.href = "/User/Dashboard";
+            }, 3000);
+        }
+        // General toast for other messages (like "already submitted")
+        else {
+            let type = "info";
+            if (msg.includes("⚠") || msg.toLowerCase().includes("error") || msg.toLowerCase().includes("already")) {
+                type = "error";
+            }
+
+            Swal.fire({
+                toast: true,
+                position: 'top-end',
+                icon: type,
+                title: msg,
+                showConfirmButton: false,
+                timer: 4000,
+                timerProgressBar: true
+            });
+        }
+    }
+
+
+    // --- Disable Form if Already Feedback Submitted ---
+    if (msg && (msg.includes("already") || msg.includes("⚠"))) {
+        // Disable all stars
+        document.querySelectorAll(".rating-star").forEach(star => {
+            star.style.pointerEvents = "none"; // stars not clickable
+            star.style.opacity = "0.4"; // faded look
+        });
+
+        // Disable textarea
+        const feedbackTextarea = document.querySelector("textarea[name='Feedback']");
+        if (feedbackTextarea) {
+            feedbackTextarea.disabled = true;
+            feedbackTextarea.style.opacity = "0.5";
+        }
+
+        // Disable submit button
+        const submitBtn = document.querySelector(".feedback-button");
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.style.opacity = "0.5";
+            submitBtn.innerText = "Feedback Already Submitted";
+            submitBtn.style.cursor = "not-allowed";
+        }
+
+        // Optional: show a note text under heading
+        const header = document.querySelector(".feedback-header");
+        if (header) {
+            const note = document.createElement("p");
+            note.textContent = "You have already shared your feedback 😊";
+            note.style.color = "red";
+            note.style.fontWeight = "600";
+            header.appendChild(note);
+        }
+    }
+
+
+
+    const alreadyFeedback = '@ViewBag.HasFeedback'.toLowerCase() === 'true';
+
+if (alreadyFeedback) {
+    // Disable all stars
+    document.querySelectorAll(".rating-star").forEach(star => {
+        star.style.pointerEvents = "none";
+        star.style.opacity = "0.4";
+    });
+
+    // Disable textarea
+    const feedbackTextarea = document.querySelector("textarea[name='Feedback']");
+    if (feedbackTextarea) {
+        feedbackTextarea.disabled = true;
+        feedbackTextarea.style.opacity = "0.5";
+    }
+
+    // Disable submit button
+    const submitBtn = document.querySelector(".feedback-button");
+    if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.style.opacity = "0.5";
+        submitBtn.innerText = "Feedback Already Submitted";
+        submitBtn.style.cursor = "not-allowed";
+    }
+
+    // Show message
+    const header = document.querySelector(".feedback-header");
+    if (header) {
+        const note = document.createElement("p");
+        note.textContent = "You have already shared your feedback 😊";
+        note.style.color = "red";
+        note.style.fontWeight = "600";
+        header.appendChild(note);
+    }
+}
+
+</script>

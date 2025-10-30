@@ -1,0 +1,388 @@
+﻿@using AdminLayer
+@using System.Linq
+@using System.Collections.Generic
+
+@{
+    Layout = null;
+
+    // C# Logic to determine status badge class for the profile card
+    var statusBadgeClass = "bg-secondary";
+    switch (Model.Status?.ToLower())
+    {
+        case "banned":
+        case "rejected":
+            statusBadgeClass = "bg-danger";
+            break;
+        case "suspended":
+            statusBadgeClass = "bg-warning text-dark";
+            break;
+        case "verified":
+        case "active":
+            statusBadgeClass = "bg-success";
+            break;
+        case "pending":
+            statusBadgeClass = "bg-info text-dark";
+            break;
+    }
+}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+<link href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" rel="stylesheet" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+
+<style>
+    body {
+        background-color: #eef2f7;
+        font-family: 'Poppins', sans-serif;
+    }
+
+    .details-wrapper {
+        border-radius: 1rem;
+        box-shadow: 0 15px 45px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        background-color: #fff;
+        display: flex;
+    }
+
+    /* --- Profile Sidebar --- */
+    .profile-sidebar {
+        background-color: #f8f9fc;
+        padding: 2.5rem 2rem;
+        width: 320px;
+        flex-shrink: 0;
+        border-right: 1px solid #e9ecef;
+    }
+
+    .profile-photo {
+        width: 130px;
+        height: 130px;
+        object-fit: cover;
+        border-radius: 50%;
+        border: 6px solid #fff;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        margin-top: -80px;
+        position: relative;
+        z-index: 2;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .profile-header {
+        background: linear-gradient(135deg, #6b73ff 0%, #00c6ff 100%);
+        height: 120px;
+        margin: -2.5rem -2rem 0;
+    }
+
+    .profile-sidebar h4 {
+        font-weight: 600;
+        color: #2c3e50;
+        margin-top: 1rem;
+    }
+
+    .status-badge {
+        font-size: 0.85rem;
+        font-weight: 600;
+        padding: 0.4rem 1rem;
+        border-radius: 50rem;
+    }
+
+    .profile-contact-info p {
+        color: #525f7f;
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+    }
+
+        .profile-contact-info p i {
+            width: 20px;
+            text-align: center;
+        }
+
+    /* --- Details Content Area --- */
+    .details-content {
+        padding: 2.5rem;
+        width: 100%;
+        max-height: 90vh;
+        overflow-y: auto;
+    }
+
+        /* Custom scrollbar */
+        .details-content::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .details-content::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .details-content::-webkit-scrollbar-thumb {
+            background: #aab7cf;
+            border-radius: 10px;
+        }
+
+            .details-content::-webkit-scrollbar-thumb:hover {
+                background: #555;
+            }
+
+    /* Section Styling */
+    .detail-section {
+        margin-bottom: 2.5rem;
+    }
+
+    .section-header {
+        display: flex;
+        align-items: center;
+        font-size: 1.2rem;
+        font-weight: 600;
+        margin-bottom: 1.5rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 2px solid #e9ecef;
+    }
+
+        .section-header i {
+            font-size: 1.3rem;
+            margin-right: 0.8rem;
+            width: 30px;
+            text-align: center;
+        }
+
+    /* Row Item Styling */
+    .detail-row {
+        display: flex;
+        padding: 0.75rem 0;
+        font-size: 0.95rem;
+    }
+
+        .detail-row .detail-label {
+            color: #8898aa;
+            width: 200px;
+            font-weight: 500;
+            flex-shrink: 0;
+        }
+
+        .detail-row .detail-value {
+            color: #344767;
+            font-weight: 500;
+        }
+
+    /* Icon & Header Colors */
+    .header-report {
+        color: #e83e8c;
+    }
+
+    .header-personal {
+        color: #0d6efd;
+    }
+
+    .header-family {
+        color: #17a2b8;
+    }
+
+    .header-astro {
+        color: #6f42c1;
+    }
+
+    .header-career {
+        color: #fd7e14;
+    }
+
+    .header-action {
+        color: #343a40;
+    }
+
+    /* Action Section */
+    .action-section {
+        background-color: #f8f9fc;
+        padding: 1.5rem;
+        border-radius: 0.8rem;
+        border: 1px solid #e9ecef;
+    }
+</style>
+
+@Html.AntiForgeryToken()
+
+<div class="container-fluid py-4">
+    <div class="details-wrapper">
+        <div class="profile-sidebar text-center">
+            <div class="profile-header"></div>
+            <img src="@(string.IsNullOrEmpty(Model.Photo) ? "https://via.placeholder.com/150/0d6efd/FFFFFF?text=User" : Url.Content("~/Content/Assets/Media/" + Model.Photo))"
+                 class="profile-photo" alt="User Photo" />
+
+            <h4 class="mb-1">@Model.ReportedName</h4>
+            <p class="text-muted mb-3">UserCode: @Model.ReportedUserCode</p>
+            <span class="status-badge @statusBadgeClass">@Model.Status</span>
+            <hr class="my-4">
+            <div class="text-start profile-contact-info">
+                <p class="mb-2"><i class="fas fa-envelope fa-fw me-2"></i> @Model.Email</p>
+                <p class="mb-2"><i class="fas fa-phone fa-fw me-2"></i> @Model.MobileNumber</p>
+                <p class="mb-0"><i class="far fa-calendar-alt fa-fw me-2"></i> Joined: @Model.RegistrationDate.ToString("dd-MM-yyyy")</p>
+            </div>
+        </div>
+
+        <div class="details-content">
+            <section class="detail-section">
+                <h5 class="section-header header-report"><i class="fas fa-flag"></i>Report Information</h5>
+                <div class="detail-row"><div class="detail-label">Reporter</div><div class="detail-value">@Model.ReporterName (@Model.ReporterUserCode)</div></div>
+                <div class="detail-row"><div class="detail-label">Report Date</div><div class="detail-value">@Model.Date.ToString("dd-MM-yyyy")</div></div>
+                <div class="detail-row"><div class="detail-label">Reason</div><div class="detail-value">@Model.Reason</div></div>
+            </section>
+
+            <section class="detail-section">
+                <h5 class="section-header header-personal"><i class="fas fa-user-circle"></i>Personal Details</h5>
+                <div class="detail-row"><div class="detail-label">Date of Birth</div><div class="detail-value">@Model.DOB.ToString("dd-MM-yyyy")</div></div>
+                <div class="detail-row"><div class="detail-label">Gender</div><div class="detail-value">@Model.Gender</div></div>
+                <div class="detail-row"><div class="detail-label">Marital Status</div><div class="detail-value">@Model.MaritialStatus</div></div>
+                <div class="detail-row"><div class="detail-label">Height</div><div class="detail-value">@Model.Height</div></div>
+                <div class="detail-row"><div class="detail-label">Address</div><div class="detail-value">@Model.PermanentAddress</div></div>
+            </section>
+
+            <section class="detail-section">
+                <h5 class="section-header header-career"><i class="fas fa-briefcase"></i>Career & Education</h5>
+                <div class="detail-row"><div class="detail-label">Education</div><div class="detail-value">@Model.CourseName at @Model.CollegeName</div></div>
+                <div class="detail-row"><div class="detail-label">Profession</div><div class="detail-value">@Model.WorkingAs at @Model.CompanyName</div></div>
+                <div class="detail-row"><div class="detail-label">Income</div><div class="detail-value">@Model.IncomeRange</div></div>
+            </section>
+
+            <section class="detail-section">
+                <h5 class="section-header header-family"><i class="fas fa-users"></i>Family Background</h5>
+                <div class="detail-row"><div class="detail-label">Father's Name</div><div class="detail-value">@Model.FatherName (@Model.FatherOccupation)</div></div>
+                <div class="detail-row"><div class="detail-label">Mother's Name</div><div class="detail-value">@Model.MotherName (@Model.MotherOccupation)</div></div>
+                <div class="detail-row"><div class="detail-label">Siblings</div><div class="detail-value">@Model.BrotherCount Brothers, @Model.SisterCount Sisters</div></div>
+            </section>
+
+            <section class="detail-section action-section">
+                <h5 class="section-header header-action"><i class="fas fa-gavel"></i>Admin Action</h5>
+
+                @if (Model.StatusId == 1) // Pending
+                {
+                    <div>
+                        <div class="mb-3">
+                            <label for="RejectedReason" class="form-label fw-bold">Reason for Action</label>
+                            <textarea id="RejectedReason" class="form-control" rows="3" placeholder="A reason is required to perform an action..."></textarea>
+                            <div id="reasonError" class="text-danger d-none small mt-1">Please provide a reason.</div>
+                        </div>
+                        <div class="text-center mt-3 d-flex justify-content-center gap-3">
+                            <button class="flex items-center justify-center px-4 py-2 text-sm font-semibold text-white bg-red-600 rounded-lg shadow-md hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-opacity-75 transition action-button" data-usercode="@Model.ReportedUserCode" data-status="9">
+                                <i class="fas fa-user-slash me-2"></i>Ban User
+                            </button>
+                            <button class="flex items-center justify-center px-4 py-2 text-sm font-semibold text-dark bg-yellow-400 rounded-lg shadow-md hover:bg-yellow-500 focus:outline-none focus:ring-2 focus:ring-yellow-400 focus:ring-opacity-75 transition action-button" data-usercode="@Model.ReportedUserCode" data-status="10">
+                                <i class="fas fa-pause-circle me-2"></i>Suspend
+                            </button>
+                        </div>
+                    </div>
+                }
+                else if (Model.StatusId == 9) // Banned
+                {
+                    <div class="text-center p-3 bg-red-100 border border-red-200 rounded-lg">
+                        <p class="font-semibold text-red-800">This user is Banned.</p>
+                        <p class="text-sm text-red-600">No further actions can be taken.</p>
+                    </div>
+                }
+                else if (Model.StatusId == 10) // Suspended
+                {
+                    <div class="text-center p-3 bg-yellow-100 border border-yellow-200 rounded-lg">
+                        <p class="font-semibold text-yellow-800">This user is currently Suspended.</p>
+                    </div>
+                }
+                else // Any other status
+                {
+                    <div class="text-center p-3 bg-blue-100 border border-blue-200 rounded-lg">
+                        <p class="font-semibold text-blue-800">This user's status is '@Model.Status' and does not require action.</p>
+                    </div>
+                }
+            </section>
+        </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+<script>
+    $(function () {
+        if (typeof toastr !== "undefined") {
+            toastr.options = { "closeButton": true, "progressBar": true, "positionClass": "toast-top-right", "timeOut": 4000 };
+        }
+
+        $(document).on('click', '.action-button', function () {
+            const button = $(this);
+            const reason = $('#RejectedReason').val()?.trim() || "";
+
+            $('#reasonError').addClass('d-none');
+            if (reason === '') {
+                $('#reasonError').removeClass('d-none');
+                toastr.warning('A reason is required to perform this action.');
+                return;
+            }
+            performAjaxAction(button);
+        });
+
+        function performAjaxAction(button) {
+            const userCode = button.data('usercode');
+            const statusId = parseInt(button.data('status'));
+            const reason = $('#RejectedReason').val()?.trim() || "";
+            const originalHtml = button.html();
+            button.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Processing...');
+
+            $.ajax({
+                url: '/Admin/UpdateReportStatus',
+                type: 'POST',
+                data: {
+                    __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val(),
+                    userCode: userCode,
+                    statusId: statusId,
+                    reason: reason,
+                    adminCode: '@(Session["AdminCode"] ?? "AAD001")'
+                },
+                success: function (response) {
+                    if (response.success) {
+                        toastr.success(response.message || 'Report Status updated successfully!', 'Success!');
+
+                        if (statusId === 10) { // Suspended
+                            sendSuspensionEmail(userCode, reason);
+                        } else if (statusId === 9) { // Banned
+                            sendBanEmail(userCode, reason);
+                        }
+
+                        setTimeout(() => location.reload(), 2000);
+                    } else {
+                        toastr.error(response.message || 'Failed to update status.', 'Failed!');
+                    }
+                },
+                error: function () {
+                    toastr.error('An unexpected error occurred. Please try again.', 'Error!');
+                },
+                complete: function() {
+                    button.prop('disabled', false).html(originalHtml);
+                }
+            });
+        }
+
+        function sendSuspensionEmail(userCode, reason) {
+            $.post('/Admin/SendSuspensionEmail', { userCode: userCode, reason: reason })
+                .done(function(res) {
+                    if(res.success) {
+                        toastr.info('Suspension email sent to the user.');
+                    } else {
+                        toastr.warning('Could not send suspension email.');
+                    }
+                });
+        }
+
+        function sendBanEmail(userCode, reason) {
+            $.post('/Admin/SendBanEmail', { userCode: userCode, reason: reason })
+                .done(function(res) {
+                    if(res.success) {
+                        toastr.info('Ban email sent to the user.');
+                    } else {
+                        toastr.warning('Could not send ban email.');
+                    }
+                });
+        }
+    });
+</script>

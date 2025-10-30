@@ -1,0 +1,317 @@
+﻿@model GSTLibrary.User
+
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ansh Vivah - OTP Verification</title>
+
+    @* --- STYLES & FONTS --- *@
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css">
+
+    @* --- SCRIPTS --- *@
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+
+    <style>
+        /* --- Core Theme Styles --- */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #fdf2f8;
+            background-image: linear-gradient(135deg, #fdf2f8 0%, #fce7f3 100%);
+            overflow: hidden;
+        }
+
+        .font-display {
+            font-family: 'Playfair Display', serif;
+        }
+
+        .brand-gradient-text {
+            background: linear-gradient(135deg, #8a003c 0%, #600029 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* --- OTP Input Styles --- */
+        .otp-input {
+            width: 48px;
+            height: 52px;
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: 600;
+            border: 2px solid #E5E7EB;
+            border-radius: 0.5rem;
+            transition: all 0.2s ease-in-out;
+            color: #1F2937;
+            background-color: #F9FAFB;
+        }
+
+            .otp-input:focus {
+                outline: none;
+                border-color: #8a003c;
+                box-shadow: 0 0 0 3px rgba(138, 0, 60, 0.4);
+            }
+
+        /* --- Success Modal Styles --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
+        }
+
+            .modal-overlay:not(.hidden) {
+                opacity: 1;
+            }
+
+        .modal-content {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            width: 90%;
+            max-width: 400px;
+            transform: translateY(-50px);
+            transition: transform 0.3s ease-in-out;
+        }
+
+        .modal-overlay:not(.hidden) .modal-content {
+            transform: translateY(0);
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div class="w-full max-w-4xl mx-auto">
+        <div class="mb-4 px-2">
+            <div class="text-center mb-2">
+                <a href="@Url.Action("Index", "User")" class="text-5xl font-display font-bold brand-gradient-text" style="top: 29px; position: relative;">Ansh Vivah</a>
+            </div>
+            <div class="flex justify-end items-center">
+                <a href="@Url.Action("Index", "User")" class="flex items-center space-x-2 text-sm font-semibold text-gray-600 hover:text-pink-700 transition">
+                    <i data-lucide="home" class="w-5 h-5"></i>
+                    <span>Home</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="w-full bg-white rounded-2xl shadow-2xl grid lg:grid-cols-2">
+            <div class="hidden lg:flex relative flex-col justify-center items-center p-10 bg-cover bg-center rounded-l-2xl" style="background-image: url('https://images.unsplash.com/photo-1611104825592-3a5c9d64384a?q=80&w=1887&auto=format&fit=crop');">
+                <div class="absolute inset-0 bg-gradient-to-t from-[#600029] to-[#8a003c] opacity-80 rounded-l-2xl"></div>
+                <div class="relative text-center text-white z-10">
+                    <i data-lucide="key-round" class="w-16 h-16 mx-auto mb-4"></i>
+                    <h2 class="font-display text-4xl font-bold mb-2">One Final Step</h2>
+                    <p class="text-white/80 mt-4">"Security is the foundation upon which trust is built. Let's verify it's really you."</p>
+                </div>
+            </div>
+
+            <div class="p-8 flex flex-col justify-center">
+                <div class="text-center">
+                    <div class="flex items-center justify-center mb-5">
+                        <div class="w-20 h-20 bg-pink-100 rounded-full flex items-center justify-center">
+                            <i class="fas fa-envelope-open-text text-4xl text-pink-600"></i>
+                        </div>
+                    </div>
+                    <h2 class="font-display text-2xl lg:text-3xl font-bold text-gray-800">Verify Your Email</h2>
+                    <p class="mt-2 text-gray-600">Please enter the 6-digit code sent to your email.</p>
+                </div>
+
+                @using (Html.BeginForm("VerifyOTP", "User", FormMethod.Post, new { id = "otpForm", @class = "space-y-6 mt-6" }))
+                {
+                    @Html.AntiForgeryToken()
+                    @Html.Hidden("enteredOtp", null, new { id = "enteredOtp" })
+                    <div id="otp-container" class="flex justify-center gap-2 sm:gap-3">
+                        <input type="text" class="otp-input" maxlength="1" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+                        <input type="text" class="otp-input" maxlength="1" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+                        <input type="text" class="otp-input" maxlength="1" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+                        <input type="text" class="otp-input" maxlength="1" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+                        <input type="text" class="otp-input" maxlength="1" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+                        <input type="text" class="otp-input" maxlength="1" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+                    </div>
+                    <div>
+                        <button type="submit" class="w-full bg-pink-600 hover:bg-pink-700 text-white font-bold py-3 px-4 rounded-lg focus:outline-none focus:shadow-outline transition-colors duration-300">
+                            Verify & Proceed
+                        </button>
+                    </div>
+                }
+                <div class="text-sm text-center text-gray-600 mt-6">
+                    Didn't receive the code?
+                    <button type="button" id="resendBtn" class="font-semibold text-pink-600 hover:text-pink-700 hover:underline disabled:text-gray-400 disabled:no-underline disabled:cursor-not-allowed">
+                        Resend Code
+                    </button>
+                    <span id="timerText" class="font-semibold text-gray-500 ml-1"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="success-modal-overlay" class="modal-overlay hidden">
+        <div id="success-modal" class="modal-content">
+            <video id="success-video" width="150" height="150" class="mx-auto" preload="auto" loop muted playsinline>
+                <source src="~/Content/Assets/Ad/success.webm" type="video/webm">
+            </video>
+            <h2 class="text-2xl font-bold font-display text-gray-800 mt-4">Account Created!</h2>
+            <p class="text-gray-600 mt-2">Your basic account is ready. What would you like to do next?</p>
+
+            <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <a id="complete-profile-link" href="#" class="w-full bg-pink-600 hover:bg-pink-700 text-white font-bold py-3 px-4 rounded-lg transition-colors duration-300 inline-block text-center">
+                    Complete Profile
+                </a>
+                <a id="login-link" href="#" class="w-full bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-3 px-4 rounded-lg transition-colors duration-300 inline-block text-center">
+                    Login Now
+                </a>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+    $(document).ready(function () {
+        toastr.options = { closeButton: true, progressBar: true, positionClass: "toast-top-right", timeOut: 5000 };
+        lucide.createIcons();
+
+        var serverMessage = '@Html.Raw(HttpUtility.JavaScriptStringEncode(ViewBag.Message))';
+        if (serverMessage) { toastr.error(serverMessage); }
+
+        const otpInputs = $('#otp-container .otp-input');
+        otpInputs.on('input', function() {
+            const currentInput = $(this);
+            const nextInput = currentInput.next('.otp-input');
+            if (currentInput.val().length === 1 && nextInput.length > 0) { nextInput.focus(); }
+            updateHiddenOtpField();
+        });
+        otpInputs.on('keydown', function(e) {
+            const currentInput = $(this);
+            const prevInput = currentInput.prev('.otp-input');
+            if (e.key === 'Backspace' && currentInput.val() === '' && prevInput.length > 0) { prevInput.focus(); }
+            setTimeout(updateHiddenOtpField, 0);
+        });
+        otpInputs.on('paste', function(e) {
+            e.preventDefault();
+            const pasteData = (e.originalEvent.clipboardData || window.clipboardData).getData('text').trim();
+            if (/^\d{1,6}$/.test(pasteData)) {
+                for (let i = 0; i < pasteData.length; i++) { $(otpInputs[i]).val(pasteData[i]); }
+                $(otpInputs[pasteData.length] || otpInputs[5]).focus();
+                updateHiddenOtpField();
+            }
+        });
+        function updateHiddenOtpField() {
+            let otp = '';
+            otpInputs.each(function() { otp += $(this).val(); });
+            $('#enteredOtp').val(otp);
+        }
+
+        $('#otpForm').on('submit', function (e) {
+            e.preventDefault();
+            var otp = $('#enteredOtp').val().trim();
+            if (!otp || otp.length < 6) {
+                toastr.warning("Please enter all 6 digits of the OTP.");
+                return;
+            }
+            var form = $(this);
+            $.ajax({
+                type: 'POST',
+                url: form.attr('action'),
+                data: form.serialize(),
+                success: function(response) {
+                    if (response.success) {
+                        if (response.showOptions) {
+                            toastr.success(response.message || 'Verification successful!');
+                            $('#complete-profile-link').attr('href', response.completeProfileUrl);
+                            $('#login-link').attr('href', response.loginUrl);
+                            $('#success-modal-overlay').removeClass('hidden');
+                            document.getElementById('success-video').play();
+                        }
+                    } else {
+                        toastr.error(response.message || 'Invalid OTP. Please try again.');
+                    }
+                },
+                error: function() {
+                    toastr.error('An unexpected error occurred. Please try again later.');
+                }
+            });
+        });
+
+        const resendBtn = $('#resendBtn');
+        const timerText = $('#timerText');
+        let timer;
+
+        // ✅✅✅ TIMER FUNCTION 2 MINUTE SATHI UPDATE KELA AHE ✅✅✅
+        function startTimer() {
+            let timeLeft = 120; // 120 seconds = 2 minutes
+            resendBtn.prop('disabled', true);
+            clearInterval(timer);
+
+            timer = setInterval(function() {
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    timerText.text('');
+                    resendBtn.prop('disabled', false);
+                    toastr.info('Your OTP has expired. Please request a new one.');
+                } else {
+                    let minutes = Math.floor(timeLeft / 60);
+                    let seconds = timeLeft % 60;
+
+                    // Format asa disel: 01:59
+                    let formattedTime = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+
+                    timerText.html(`in <span class="text-pink-700">${formattedTime}</span>`);
+                    timeLeft--;
+                }
+            }, 1000);
+        }
+
+        resendBtn.on('click', function() {
+            if ($(this).is(':disabled')) return;
+            startTimer();
+            $.post('@Url.Action("ResendOTP", "User")', { __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val() })
+                .done(function(response) {
+                    if (response.success) {
+                        toastr.success(response.message);
+                    } else {
+                        toastr.warning(response.message);
+                        if(response.message.includes('wait')) {
+                            clearInterval(timer);
+                            timerText.text('');
+                            resendBtn.prop('disabled', false);
+                        }
+                    }
+                })
+                .fail(function() {
+                    toastr.error('Failed to resend OTP. Please try again later.');
+                    clearInterval(timer);
+                    timerText.text('');
+                    resendBtn.prop('disabled', false);
+                });
+        });
+
+        otpInputs.first().focus();
+        startTimer();
+    });
+    </script>
+</body>
+</html>

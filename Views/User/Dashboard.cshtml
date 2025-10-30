@@ -1,7 +1,1448 @@
-﻿
-@{
+﻿@{
+    ViewBag.Title = "Dashboard";
     Layout = "~/Views/Shared/_Layout.cshtml";
-    ViewBag.ActiveSection = "Dashboard";
 }
-<h2>Dashboard</h2>
-<p>This is your dashboard. Welcome!</p>
+
+@* Link your CSS files. Ensure paths are correct. *@
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+<link rel="stylesheet" href="~/Content/Sachin/dashboardSD.css">
+<link href="~/Content/Sachin/fonts.css" rel="stylesheet" />
+<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+
+<style>
+    /* Styles for the loading spinners in each section */
+    .spinner-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 150px;
+        width: 100%;
+        color: #8a003c;
+    }
+
+    .spinner-SD {
+        border: 4px solid #f3f3f3;
+        border-top: 4px solid #8a003c;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        animation: spin 1s linear infinite;
+    }
+
+    @@keyframes spin {
+        0% {
+            transform: rotate(0deg);
+        }
+
+        100% {
+            transform: rotate(360deg);
+        }
+    }
+
+    /* This class is used by JS to hide ads for premium users */
+    .hidden-by-js {
+        display: none !important;
+    }
+
+    /* FIX: Add padding to the bottom to avoid mobile nav overlap */
+    .main-content-SD {
+        padding-bottom: 100px;
+    }
+
+    .activity-card-SD {
+        -webkit-text-decoration: inherit;
+        text-decoration: inherit;
+    }
+    /* --- STYLES for Activity Cards --- */
+    a.activity-card-SD:hover {
+        text-decoration: none;
+    }
+
+    .activity-card-SD p {
+        text-decoration: none !important;
+    }
+
+    /* --- MODIFIED: Styles for Profile Completeness Ring --- */
+    .profile-image-container-SD {
+        position: relative; /* Required for positioning the ring */
+        cursor: pointer;
+        margin-bottom: 30px; /* Increased margin for the text below */
+    }
+
+    .profile-completeness-ring {
+        position: absolute;
+        top: -5px; /* Make the ring slightly larger than the image */
+        left: -5px;
+        width: calc(100% + 10px);
+        height: calc(100% + 10px);
+        border-radius: 50%;
+        /* The gradient is set by JavaScript */
+        background: #e0e0e0; /* Default background color */
+        z-index: 0; /* Place it behind the profile photo */
+        transition: background 0.2s ease-out; /* Smooth transition for animation steps */
+    }
+
+    .profile-image-placeholder-SD {
+        position: relative; /* Ensures the image stays on top of the ring */
+        z-index: 1;
+    }
+
+    .profile-completeness-text {
+        position: absolute;
+        bottom: -28px; /* Positioned below the container */
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 1rem;
+        font-weight: 600;
+        color: #333;
+    }
+    /* --- END MODIFIED STYLES --- */
+
+
+    /* --- IMPROVED STYLES for REGULAR Match Cards --- */
+
+    .match-list-SD {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 20px;
+    }
+
+    .match-card-SD {
+        background-color: #fff;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+    }
+
+    /* The main content of the card is the new clickable area */
+    .card-main-content-SD {
+        cursor: pointer;
+    }
+
+    .match-card-SD:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+    }
+
+    .card-main-content-SD {
+        display: flex;
+        padding: 15px;
+        gap: 15px;
+        align-items: center;
+    }
+
+    .match-image-placeholder-SD {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background-size: cover;
+        background-position: center;
+        border: 2px solid #f0f0f0;
+    }
+
+    .match-details-SD {
+        flex: 1;
+    }
+
+        .match-details-SD h4 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin: 0 0 5px 0;
+            display: flex;
+            align-items: center;
+        }
+
+        .match-details-SD .verified-icon-SD {
+            color: #2ecc71;
+            margin-left: 8px;
+            font-size: 0.9rem;
+        }
+
+        .match-details-SD p {
+            font-size: 0.85rem;
+            color: #666;
+            margin: 0;
+            line-height: 1.4;
+        }
+
+    .match-actions-SD {
+        display: flex;
+        gap: 10px;
+        padding: 0 15px 15px;
+        align-items: center;
+    }
+
+        .match-actions-SD button {
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 12px;
+        }
+
+    /* --- NEW, IMPROVED STYLES for PREMIUM Match Cards --- */
+
+    .premium-match-list-locked-SD {
+        display: grid;
+        grid-template-columns: 1fr; /* Single column layout */
+        gap: 15px;
+    }
+
+    .locked-match-card-SD {
+        background-color: #fff;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        display: flex; /* Horizontal layout */
+        align-items: center;
+        padding: 15px;
+        transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        cursor: pointer;
+    }
+
+        .locked-match-card-SD:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+        }
+
+    .locked-actions-SD {
+        display: flex;
+        gap: 10px;
+        margin-left: auto; /* Pushes buttons to the right */
+    }
+
+        .locked-actions-SD button {
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 12px;
+        }
+
+    /* NEW: Class to blur photos for free users */
+    .blur-photo {
+        filter: blur(4px);
+    }
+
+
+    /* --- General Button Styles (Applied to both card types) --- */
+    .chat-now-btn-SD, .locked-chat-btn-SD {
+        flex-shrink: 0;
+        background: #f0f4ff;
+        color: #4a69bd;
+        border: 1px solid #dbe4ff;
+    }
+
+        .chat-now-btn-SD:hover, .locked-chat-btn-SD:hover {
+            background: #dbe4ff;
+        }
+
+    .send-interest-btn, .premium-interest-trigger {
+        flex-shrink: 0;
+        background-color: transparent;
+        color: #D63031;
+        border: 1px solid #fcdde1;
+    }
+
+        .send-interest-btn:hover, .premium-interest-trigger:hover {
+            background-color: #fbecec;
+        }
+
+    .interest-sent-btn {
+        flex-shrink: 0;
+        background-color: transparent;
+        color: #888;
+        border: 1px solid #e5e5e5;
+        cursor: pointer;
+    }
+
+        .interest-sent-btn:hover {
+            background-color: #f5f5f5;
+        }
+
+    button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+    /* --- NEW STYLES for Premium Ad Section --- */
+    .premium-ad-wrapper-SD {
+        background: linear-gradient(135deg, #920042 0%, #6b0030 100%);
+        border-radius: 16px;
+        padding: 2rem;
+        color: white;
+        display: flex;
+        align-items: center;
+        gap: 2rem;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 10px 20px rgba(37, 117, 252, 0.3);
+    }
+
+    .premium-ad-icon-SD {
+        font-size: 4rem;
+        flex-shrink: 0;
+        opacity: 0.8;
+    }
+
+    .premium-ad-content-SD h4 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+
+    .premium-ad-content-SD p {
+        font-size: 1rem;
+        margin-bottom: 1.5rem;
+        opacity: 0.9;
+        max-width: 400px;
+    }
+
+    .premium-ad-content-SD ul {
+        list-style: none;
+        padding: 0;
+        margin-bottom: 1.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+        .premium-ad-content-SD ul li {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            opacity: 0.95;
+        }
+
+            .premium-ad-content-SD ul li i {
+                color: #4ade80; /* A bright green for checkmarks */
+            }
+
+    .premium-ad-cta-SD {
+        background: linear-gradient(135deg, #920042 0%, #6b0030 100%);
+        color: white;
+        font-weight: 700;
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        border: 1px solid;
+        cursor: pointer;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+        .premium-ad-cta-SD:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(255, 255, 255, 0.2);
+        }
+
+    /* Decorative background elements */
+    .premium-ad-wrapper-SD::before,
+    .premium-ad-wrapper-SD::after {
+        content: '';
+        position: absolute;
+        border-radius: 50%;
+        background-color: rgba(255, 255, 255, 0.05);
+        z-index: 0;
+    }
+
+    .premium-ad-wrapper-SD::before {
+        width: 200px;
+        height: 200px;
+        top: -50px;
+        right: -50px;
+    }
+
+    .premium-ad-wrapper-SD::after {
+        width: 150px;
+        height: 150px;
+        bottom: -75px;
+        left: -25px;
+    }
+
+    .premium-ad-content-SD > * {
+        position: relative;
+        z-index: 1;
+    }
+
+
+    /* --- STYLES FOR ACTIVITY MODAL --- */
+    #activity-modal-container {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0,0,0,0.6);
+        display: none; /* Hidden by default */
+        justify-content: center;
+        align-items: center;
+        z-index: 1050;
+        backdrop-filter: blur(5px);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+        #activity-modal-container.visible {
+            display: flex;
+            opacity: 1;
+        }
+
+    .activity-modal-content {
+        background: #f9fafb;
+        border-radius: 16px;
+        width: 90%;
+        max-width: 700px;
+        height: 80vh;
+        max-height: 700px;
+        display: flex;
+        flex-direction: column;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        transform: scale(0.95);
+        transition: transform 0.3s ease;
+    }
+
+    #activity-modal-container.visible .activity-modal-content {
+        transform: scale(1);
+    }
+
+    .activity-modal-header {
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid #e5e7eb;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+        .activity-modal-header h4 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #1f2937;
+        }
+
+    .activity-modal-close-btn {
+        background: none;
+        border: none;
+        font-size: 1.5rem;
+        color: #9ca3af;
+        cursor: pointer;
+    }
+
+    .activity-modal-body {
+        flex-grow: 1;
+        overflow-y: auto;
+        padding: 1rem 1.5rem;
+    }
+
+    #activity-user-search {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        margin-bottom: 1rem;
+        font-size: 1rem;
+    }
+
+    .user-row-modal {
+        display: flex;
+        align-items: center;
+        padding: 0.75rem 0.5rem;
+        border-bottom: 1px solid #f3f4f6;
+    }
+
+        .user-row-modal:last-child {
+            border-bottom: none;
+        }
+
+    .user-info-modal {
+        flex-grow: 1;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        cursor: pointer;
+    }
+
+        .user-info-modal img {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+        }
+
+    .user-details-modal h5 {
+        font-weight: 600;
+        color: #1f2937;
+    }
+
+    .user-details-modal p {
+        font-size: 0.875rem;
+        color: #6b7280;
+    }
+
+    .action-buttons-modal {
+        display: flex;
+        gap: 0.5rem;
+        flex-shrink: 0;
+    }
+
+        .action-buttons-modal button {
+            padding: 6px 10px;
+            font-size: 13px;
+        }
+
+    /* Dropdown for modal */
+    .dropdown-menu {
+        display: none;
+    }
+
+    .dropdown.open .dropdown-menu {
+        display: block;
+    }
+
+    .dropdown-menu.hidden {
+        display: none;
+    }
+
+    /* Report Modal Styles */
+    .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.6);
+        z-index: 1060; /* Higher than activity modal */
+        display: none;
+        opacity: 0;
+        transition: opacity 0.3s ease-in-out;
+    }
+
+    .modal-content {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%) scale(0.95);
+        background: white;
+        padding: 2rem;
+        border-radius: 12px;
+        width: 90%;
+        max-width: 500px;
+        z-index: 1070;
+        transition: transform 0.3s ease-in-out;
+    }
+
+    .modal-overlay.active {
+        display: block;
+        opacity: 1;
+    }
+
+        .modal-overlay.active .modal-content {
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+
+    /* --- STYLES FOR UPGRADE MODAL --- */
+    #modal-container {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0,0,0,0.6);
+        display: none; /* Hidden by default */
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+        backdrop-filter: blur(5px);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+        #modal-container.visible {
+            display: flex;
+            opacity: 1;
+        }
+
+        /* FIX: Transition for inner modal content */
+        #modal-container .upgrade-modal-content-split {
+            opacity: 0;
+            transform: scale(0.95);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        #modal-container.visible .upgrade-modal-content-split {
+            opacity: 1;
+            transform: scale(1);
+        }
+</style>
+
+<div class="main-content-SD">
+    <div class="dashboard-layout-SD">
+        <!-- Left Sidebar Section -->
+        <aside class="sidebar-left-SD">
+            <!-- Profile Card -->
+            <div class="profile-card-SD" id="profile-card-container">
+                <div class="spinner-container"><div class="spinner-SD"></div></div>
+            </div>
+            <!-- Advertisement Section (JS will hide/show) -->
+            <div class="advertisement-SD" id="advertisement-section">
+                <div class="ad-content-SD">
+                    <h4>Premium Membership</h4>
+                    <p>Get 10x more matches and unlimited messages</p>
+                    <button class="ad-cta-SD">Unlock Now</button>
+                </div>
+                <div class="sparkles-SD">
+                    <div class="sparkle-SD"></div> <div class="sparkle-SD"></div> <div class="sparkle-SD"></div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Dashboard Content -->
+        <main class="dashboard-main-SD">
+            <!-- My Activity Section -->
+            <section class="my-activity-SD">
+                <h3>My Activity</h3>
+                <div id="activity-rows-container">
+                    <div class="spinner-container"><div class="spinner-SD"></div></div>
+                </div>
+            </section>
+
+            <!-- Static sections -->
+            <section class="improve-profile-SD" id="improve-profile-section">
+                <h3>Improve Your Profile</h3>
+                <div class="premium-ad-wrapper-SD">
+                    <div class="premium-ad-icon-SD">
+                        <i class="fas fa-gem"></i>
+                    </div>
+                    <div class="premium-ad-content-SD">
+                        <h4>Unlock Your Best Matches with Premium!</h4>
+                        <p>Upgrade now to get noticed, see who likes you, and send unlimited messages.</p>
+                        <ul>
+                            <li><i class="fas fa-check-circle"></i> Stand out with a Premium Badge</li>
+                            <li><i class="fas fa-check-circle"></i> See who viewed your profile</li>
+                            <li><i class="fas fa-check-circle"></i> Send unlimited interests & messages</li>
+                        </ul>
+                        <button class="upgrade-now-btn-SD premium-ad-cta-SD">Upgrade Now <i class="fas fa-arrow-right"></i></button>
+                    </div>
+                </div>
+            </section>
+            <section class="quick-actions-SD">
+                <h3>Quick Actions</h3>
+                <div class="action-buttons-SD">
+                    <button class="action-btn-SD" onclick="window.location.href='@Url.Action("MyGallery", "User")'"><i class="fas fa-images"></i><span>My Gallery</span></button>
+                    <button class="action-btn-SD" onclick="window.location.href='@Url.Action("Search", "User")'"><i class="fas fa-search"></i><span>Search</span></button>
+                    <button class="action-btn-SD" onclick="window.location.href='@Url.Action("Message", "User")'"><i class="fas fa-comments"></i><span>Messages</span></button>
+                    <button class="action-btn-SD" onclick="window.location.href='@Url.Action("Matches", "User")'"><i class="fas fa-heart"></i><span>Matches</span></button>
+                </div>
+            </section>
+
+            <!-- Matches Section -->
+            <section class="regular-matches-SD">
+                <div class="section-header-SD">
+                    <h3>Matches For You</h3>
+                    <a href="@Url.Action("Matches", "User")" class="view-all-SD">View All <i class="fas fa-chevron-right"></i></a>
+                </div>
+                <div class="match-list-SD" id="user-matches-container">
+                    <div class="spinner-container"><div class="spinner-SD"></div></div>
+                </div>
+            </section>
+
+            <!-- Premium Benefits Section -->
+            <section class="premium-benefits-SD" id="premium-benefits-section">
+                <div class="premium-lock-icon-SD" id="premium-lock-icon"><i class="fas fa-lock"></i></div>
+                <div class="premium-benefits-content-SD">
+                    <h4>Premium Member Benefits</h4>
+                    <div class="premium-match-list-locked-SD" id="premium-matches-container">
+                        <div class="spinner-container" style="min-height: 250px;"><div class="spinner-SD"></div></div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Right Sidebar Section -->
+        <aside class="sidebar-right-SD">
+            <div class="chat-alerts-tabs-SD">
+                <div class="tab-header-SD">
+                    <button class="tab-btn-SD active-tab-SD" data-tab="chats">Inbox</button>
+                </div>
+                <div class="tab-content-container-SD">
+                    <div id="chats-content" class="tab-content-SD active-content-SD">
+                        <div class="spinner-container"><div class="spinner-SD"></div></div>
+                    </div>
+                </div>
+            </div>
+            <div class="upgrade-ad-right-SD" id="upgrade-ad-right-section">
+                <h4>Upgrade Now - Get more genuine</h4>
+                <button class="upgrade-ad-btn-SD">Upgrade</button>
+            </div>
+        </aside>
+    </div>
+</div>
+
+<!-- Container for the dynamically loaded upgrade modal -->
+<div id="modal-container"></div>
+
+<!-- NEW: Container for the Activity List Modal -->
+<div id="activity-modal-container"></div>
+
+<!-- NEW: Container for the Report User Modal -->
+<div id="report-modal" class="modal-overlay">
+    <div class="modal-content">
+        <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 1rem;">Report User</h3>
+        <p style="margin-bottom: 1rem;">You are reporting <strong id="report-user-name"></strong>.</p>
+        <textarea id="report-reason" style="width: 100%; padding: 0.5rem; border: 1px solid #d1d5db; border-radius: 0.375rem;" rows="4" placeholder="Please provide a reason for the report..."></textarea>
+        <div style="display: flex; justify-content: flex-end; gap: 1rem; margin-top: 1.5rem;">
+            <button id="cancel-report-btn" style="padding: 0.5rem 1rem; background-color: #e5e7eb; border-radius: 0.5rem;">Cancel</button>
+            <button id="submit-report-btn" style="padding: 0.5rem 1rem; background-color: #ef4444; color: white; border-radius: 0.5rem;">Submit Report</button>
+        </div>
+    </div>
+</div>
+
+
+<nav class="mobile-nav-SD">
+    <a href="@Url.Action("Dashboard", "User")" class="mobile-nav-item-SD active-SD"><i class="fas fa-home"></i><span>Home</span></a>
+    <a href="@Url.Action("Search", "User")" class="mobile-nav-item-SD"><i class="fas fa-search"></i><span>Search</span></a>
+    <a href="@Url.Action("Matches", "User")" class="mobile-nav-item-SD"><i class="fas fa-heart"></i><span>Matches</span></a>
+    <a href="@Url.Action("EditProfile", "User")" class="mobile-nav-item-SD"><i class="fas fa-user"></i><span>Profile</span></a>
+</nav>
+
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+
+    <script>
+    // Global variables
+    let isPremiumUser = false;
+    let currentUserCode = null;
+    let canSendMoreInterests = false;
+    let userGender = null;
+    let profileCompletenessPercentage = 0;
+    let currentActivityType = ''; // To track which modal list is open
+    let activityModalUsers = []; // To store the currently displayed users in the modal
+
+    $(document).ready(function () {
+
+        // --- Load all dashboard data via separate AJAX calls ---
+
+        const profilePromise = $.ajax({
+            url: '@Url.Action("GetUserProfile", "User")',
+            type: 'GET'
+        });
+
+        const featuresPromise = $.ajax({
+            url: '@Url.Action("GetUserFeatures", "User")',
+            type: 'GET'
+        });
+
+        const completenessPromise = $.ajax({
+            url: '@Url.Action("CheckProfileCompleteness", "User")',
+            type: 'POST'
+        });
+
+        Promise.all([profilePromise, featuresPromise, completenessPromise]).then(function(results) {
+            const profileResponse = results[0];
+            const featuresResponse = results[1];
+            const completenessResponse = results[2];
+
+            if (profileResponse.success) {
+                const profile = profileResponse.profile;
+                currentUserCode = profile.UserCode;
+                isPremiumUser = profile.PlanId > 1;
+                userGender = profile.Gender;
+                renderProfileCard(profile);
+            } else {
+                window.location.href = '@Url.Action("Index", "Home")';
+                return;
+            }
+
+            if (featuresResponse.success && featuresResponse.features) {
+                const features = featuresResponse.features;
+                canSendMoreInterests = (features.CansendInterest || 0) > (features.InterestCountSinceStartDate || 0);
+            }
+
+            if (completenessResponse.success && completenessResponse.data) {
+                profileCompletenessPercentage = parseFloat(completenessResponse.data.Percentage);
+            }
+
+            animateProfileCompleteness();
+
+            loadSecondaryData();
+            applyUserFeatures();
+
+        }).catch(function() {
+             Toastify({ text: "A critical error occurred while loading your profile.", style: { background: "red" } }).showToast();
+        });
+
+        function loadSecondaryData(){
+            $.ajax({ url: '@Url.Action("GetActivityCounts", "User")', success: r => r.success && renderActivityCards(r.activities) });
+            $.ajax({ url: '@Url.Action("GetMatches", "User")', success: r => r.success && renderRegularMatches(r.matches) });
+            $.ajax({ url: '@Url.Action("GetPremiumMatches", "User")', success: r => r.success && renderPremiumMatches(r.premiumMatches) });
+            $.ajax({ url: '@Url.Action("GetChats", "User")', success: r => r.success && renderChats(r.chats) });
+        }
+
+        function animateProfileCompleteness() {
+            const ring = document.querySelector('.profile-completeness-ring');
+            const textElement = document.querySelector('.profile-completeness-text');
+            const container = document.querySelector('.profile-image-container-SD');
+
+            if (!ring || !textElement || !container) return;
+
+            container.title = `Your profile is ${profileCompletenessPercentage}% complete`;
+
+            let currentPercentage = 0;
+            const targetPercentage = profileCompletenessPercentage;
+            const animationDuration = 1200;
+            const stepTime = 15;
+            const increment = targetPercentage / (animationDuration / stepTime);
+
+            const animationInterval = setInterval(() => {
+                currentPercentage += increment;
+                if (currentPercentage >= targetPercentage) {
+                    currentPercentage = targetPercentage;
+                    clearInterval(animationInterval);
+                }
+
+                const displayPercentage = Math.floor(currentPercentage);
+                ring.style.background = `conic-gradient(#2ecc71 ${currentPercentage}%, #e0e0e0 ${currentPercentage}%)`;
+                textElement.textContent = `${displayPercentage}%`;
+
+            }, stepTime);
+        }
+
+        function updateActivityCounts() {
+             $.ajax({
+                url: '@Url.Action("GetActivityCounts", "User")',
+                type: 'GET',
+                success: function(response) {
+                    if (response.success) {
+                        renderActivityCards(response.activities);
+                    }
+                }
+            });
+        }
+
+
+        // --- RENDERING FUNCTIONS ---
+        function renderProfileCard(profile) {
+            const upgradeButtonHtml = !isPremiumUser ?
+                `<button class="upgrade-btn-SD" title="Upgrade your membership"><i class="fas fa-rocket"></i> Upgrade</button>` : '';
+            const html = `
+                <div class="profile-banner-SD"></div>
+                <div class="profile-image-container-SD">
+                    <div class="profile-completeness-ring"></div>
+                    <div class="profile-image-placeholder-SD" style="background-image: url('/Content/Assets/Media/${profile.ProfilePhoto || 'NOImage.png'}');"></div>
+                    <div class="online-status-SD"></div>
+                    <div class="profile-completeness-text">0%</div>
+                </div>
+                <div class="profile-content-SD">
+                    <div class="profile-details-SD">
+                        <h4>${profile.FullName}</h4>
+                        <p title="User ID"><i class="fas fa-id-badge"></i>${profile.UserCode}</p>
+                        <p title="Profession"><i class="fas fa-briefcase"></i> ${profile.WorkingAs || 'Not specified'}</p>
+                        <p title="Location"><i class="fas fa-map-marker-alt"></i> ${profile.CityName || 'Not specified'}, ${profile.CountryName || ''}</p>
+                        <button class="edit-profile-btn-SD" title="Edit your profile"  data-usercode="${profile.UserCode}"><i class="fas fa-edit"></i> Edit Profile</button>
+                    </div>
+                    <div class="membership-info-container-SD">
+                        <div class="membership-info-SD">
+                            <p><i class="fas fa-crown"></i> Membership: <span>${profile.PlanName}</span></p>
+                            ${upgradeButtonHtml}
+                        </div>
+                    </div>
+                </div>`;
+            $('#profile-card-container').html(html);
+        }
+
+        function renderActivityCards(activityList) {
+             const requestsReceived = activityList.filter(a => ["Received", "Accepted", "Declined", "Block Users", "Profile Views"].includes(a.LabelSD));
+             const requestsSent = activityList.filter(a => ["Sent Pending", "Sent Accepted", "Sent Declined", "Reported Users", "Sent"].includes(a.LabelSD));
+             const generateCardsHtml = (list) => {
+                 if (!list || list.length === 0) return '<p class="text-center p-3">No activity yet.</p>';
+                 return list.map(item => `
+                    <div class="activity-card-SD" style="cursor: pointer;" data-activity-type="${item.LabelSD}" data-activity-title="${item.CategorySD.replace(" (Incoming)", "").replace(" (Outgoing)", "")}">
+                        <span class="count-SD">${String(item.CountSD).padStart(2, '0')}</span>
+                        <p>${item.CategorySD.replace(" (Incoming)", "").replace(" (Outgoing)", "")}</p>
+                        <div class="card-wave-SD"></div>
+                    </div>`).join('');
+             };
+            const containerHtml = (title, icon, cards) => `
+                <div class="activity-row-SD">
+                    <h4 class="activity-row-title-SD"><i class="fas ${icon}"></i> ${title}</h4>
+                    <div class="activity-container-SD">
+                         <button class="scroll-btn-SD left-scroll-SD hidden" aria-label="Scroll left"><i class="fas fa-chevron-left"></i></button>
+                         <div class="activity-cards-SD">${cards}</div>
+                         <button class="scroll-btn-SD right-scroll-SD" aria-label="Scroll right"><i class="fas fa-chevron-right"></i></button>
+                    </div>
+                </div>`;
+            const finalHtml = containerHtml('Requests Received & Profile Views', 'fa-inbox', generateCardsHtml(requestsReceived)) + containerHtml('Status of Sent Requests', 'fa-paper-plane', generateCardsHtml(requestsSent));
+            $('#activity-rows-container').html(finalHtml);
+            document.querySelectorAll('.activity-container-SD').forEach(initializeActivityScroller);
+        }
+
+        function renderRegularMatches(matches) {
+            const container = $('#user-matches-container');
+            if (!matches || matches.length === 0) {
+                container.html('<p class="text-center p-4">No matches found at the moment.</p>');
+                return;
+            }
+            const cardsHtml = matches.map(item => {
+                let actionButtonsHtml = '';
+                const displayName = item.FullName;
+
+                switch (item.Status) {
+                    case "Sent":
+                    case "Sent Pending":
+                    case "pending":
+                    case "accepted":
+                        actionButtonsHtml = `
+                            <button class="chat-now-btn-SD" title="Start a conversation" data-receiver-code="${item.UserCode}"><i class="fa-solid fa-comments"></i> Chat</button>
+                            <button class="btn interest-sent-btn remove-interest-main" title="Remove Interest" data-usercode="${item.UserCode}"><i class="fa-solid fa-user-minus"></i> Remove</button>`;
+                        break;
+                    default: // Not interacted
+                        let interestButtonHtml = '';
+                        if (canSendMoreInterests) {
+                            interestButtonHtml = `<button class="btn send-interest-btn" title="Send Interest" data-usercode="${item.UserCode}" data-fullname="${item.FullName}" data-email="${item.Email}"><i class="fa-solid fa-heart"></i><span>Interest</span></button>`;
+                        } else {
+                            interestButtonHtml = `<button class="btn" disabled title="You have reached your interest limit"><i class="fa-solid fa-ban"></i><span>Limit Reached</span></button>`;
+                        }
+                        actionButtonsHtml = `
+                            ${interestButtonHtml}
+                            <button class="chat-now-btn-SD" title="Start a conversation" data-receiver-code="${item.UserCode}"><i class="fa-solid fa-comments"></i> Chat</button>`;
+                        break;
+                }
+
+                return `
+                    <div class="match-card-SD" data-usercode="${item.UserCode}">
+                        <div class="card-main-content-SD">
+                            <div class="match-image-placeholder-SD" style="background-image: url('/Content/Assets/Media/${item.Photo}')"></div>
+                            <div class="match-details-SD">
+                                <h4>${displayName}</h4>
+                                <p>${item.MaxAge} yrs, ${item.Height || ''}, ${item.CityName || ''}</p>
+                                <p>${item.WorkingAs || 'Not specified'}</p>
+                            </div>
+                        </div>
+                        <div class="match-actions-SD">
+                            ${actionButtonsHtml}
+                        </div>
+                    </div>`;
+            }).join('');
+            container.html(cardsHtml);
+        }
+
+        function renderPremiumMatches(matches) {
+            const container = $('#premium-matches-container');
+            if (!matches || matches.length === 0) {
+                container.html('<p class="text-center p-4">No premium matches found.</p>');
+                return;
+            }
+            const photoClass = !isPremiumUser ? 'blur-photo' : '';
+            const cardsHtml = matches.map(item => {
+                let actionButtonsHtml = '';
+                const displayName = isPremiumUser ? item.FullName : item.UserCode;
+
+                switch (item.Status) {
+                    case "Sent":
+                    case "Sent Pending":
+                    case "pending":
+                    case "accepted":
+                        actionButtonsHtml = `
+                            <button class="locked-chat-btn-SD" title="Upgrade to chat" data-receiver-code="${item.UserCode}"><i class="fa-solid fa-comments"></i> Chat</button>
+                            <button class="btn interest-sent-btn remove-interest-main" title="Remove Interest" data-usercode="${item.UserCode}"><i class="fa-solid fa-user-minus"></i> Remove</button>`;
+                        break;
+                    default: // Not interacted
+                        let interestButtonHtml = '';
+                        if (isPremiumUser && canSendMoreInterests) {
+                            interestButtonHtml = `<button class="btn send-interest-btn" title="Send Interest" data-usercode="${item.UserCode}" data-fullname="${item.FullName}" data-email="${item.Email}"><i class="fa-solid fa-heart"></i><span>Interest</span></button>`;
+                        } else if (!isPremiumUser) {
+                            interestButtonHtml = `<button class="btn premium-interest-trigger" title="Upgrade to send interest"><i class="fa-solid fa-heart"></i><span>Interest</span></button>`;
+                        } else { // Is premium but limit reached
+                            interestButtonHtml = `<button class="btn" disabled title="You have reached your interest limit"><i class="fa-solid fa-ban"></i><span>Limit Reached</span></button>`;
+                        }
+                        actionButtonsHtml = `
+                            ${interestButtonHtml}
+                            <button class="locked-chat-btn-SD" title="Upgrade to chat" data-receiver-code="${item.UserCode}"><i class="fa-solid fa-comments"></i> Chat</button>`;
+                        break;
+                }
+
+                return `
+                    <div class="locked-match-card-SD" data-usercode="${item.UserCode}">
+                        <div class="match-image-placeholder-SD ${photoClass}" style="background-image: url('/Content/Assets/Media/${item.Photo}')"></div>
+                        <div class="match-details-SD" style="margin-left: 15px;">
+                            <h4>${displayName}<i class="fas fa-check-circle verified-icon-SD"></i></h4>
+                            <p>${item.MaxAge} yrs, ${item.Height || ''}, ${item.CityName || ''}</p>
+                            <p>${item.WorkingAs || 'Not specified'}</p>
+                        </div>
+                        <div class="locked-actions-SD">
+                            ${actionButtonsHtml}
+                        </div>
+                    </div>`;
+            }).join('');
+            container.html(cardsHtml);
+        }
+
+        function renderChats(chats) {
+            let chatHtml = '';
+            if (chats && chats.length > 0) {
+                 chatHtml = chats.map(item => {
+                     const message = item.Message && item.Message.length > 20 ? item.Message.substring(0, 20) + "..." : item.Message;
+                     const displayName = item.FullName; // Always show full name for chats
+                     return `
+                        <div class="chat-item-SD" data-receiver-code="${item.UserCode}">
+                            <div class="chat-user-image-SD" style="background-image: url('/Content/Assets/Media/${item.Photo}');"></div>
+                            <div class="chat-preview-SD">
+                                <h5>${displayName}</h5>
+                                <p>${message}</p>
+                            </div>
+                            <span class="chat-time-SD">${item.Startdatestr}</span>
+                        </div>`;
+                 }).join('');
+            }
+            else {
+                 chatHtml = '<p class="text-center p-4">No recent chats.</p>';
+            }
+            $('#chats-content').html(chatHtml);
+        }
+
+        // --- UTILITY & EVENT HANDLER FUNCTIONS ---
+
+        function applyUserFeatures() {
+            $('#advertisement-section, #improve-profile-section, #upgrade-ad-right-section').toggleClass('hidden-by-js', isPremiumUser);
+            $('#premium-benefits-section').toggleClass('locked-content', !isPremiumUser);
+        }
+
+        const initializeActivityScroller = (containerElement) => {
+            const cardsContainer = containerElement.querySelector('.activity-cards-SD');
+            const leftBtn = containerElement.querySelector('.left-scroll-SD');
+            const rightBtn = containerElement.querySelector('.right-scroll-SD');
+            if (!cardsContainer || !leftBtn || !rightBtn) return;
+            const scrollAmount = 215;
+            const updateButtons = () => {
+                if(cardsContainer.scrollWidth <= cardsContainer.clientWidth) {
+                    leftBtn.classList.add('hidden');
+                    rightBtn.classList.add('hidden');
+                } else {
+                    leftBtn.classList.toggle('hidden', cardsContainer.scrollLeft <= 0);
+                    rightBtn.classList.toggle('hidden', cardsContainer.scrollLeft + cardsContainer.clientWidth >= cardsContainer.scrollWidth - 1);
+                }
+            };
+            rightBtn.addEventListener('click', () => cardsContainer.scrollBy({ left: scrollAmount, behavior: 'smooth' }));
+            leftBtn.addEventListener('click', () => cardsContainer.scrollBy({ left: -scrollAmount, behavior: 'smooth' }));
+            cardsContainer.addEventListener('scroll', updateButtons);
+            new ResizeObserver(updateButtons).observe(cardsContainer);
+            updateButtons();
+        };
+
+        function postToUrl(path, params) {
+            const form = document.createElement('form');
+            form.method = 'post';
+            form.action = path;
+            for (const key in params) {
+                if (params.hasOwnProperty(key)) {
+                    const hiddenField = document.createElement('input');
+                    hiddenField.type = 'hidden';
+                    hiddenField.name = key;
+                    hiddenField.value = params[key];
+                    form.appendChild(hiddenField);
+                }
+            }
+            document.body.appendChild(form);
+            form.submit();
+        }
+
+        function showUpgradePopup() {
+            const $modalContainer = $('#modal-container');
+            if ($modalContainer.hasClass('visible')) return;
+
+            $.ajax({
+                url: '@Url.Action("GetUpgradePlanPartial", "User")',
+                type: 'GET',
+                success: function(response) {
+                    $modalContainer.html(response);
+                    setTimeout(() => {
+                        $modalContainer.addClass('visible');
+                    }, 10);
+                },
+                error: function() {
+                    Toastify({ text: "Could not load upgrade options. Please try again.", style: { background: "red" } }).showToast();
+                }
+            });
+        }
+
+        // --- ACTIVITY MODAL FUNCTIONS ---
+        function openActivityModal(activityType, activityTitle) {
+            currentActivityType = activityType;
+            const modalContainer = $('#activity-modal-container');
+            const modalHtml = `
+                <div class="activity-modal-content">
+                    <div class="activity-modal-header">
+                        <h4>${activityTitle}</h4>
+                        <button class="activity-modal-close-btn">&times;</button>
+                    </div>
+                    <div class="activity-modal-body">
+                         <input type="text" id="activity-user-search" placeholder="Search by name or ID..."/>
+                         <div id="activity-user-list">
+                             <div class="spinner-container" style="min-height: 200px;"><div class="spinner-SD"></div></div>
+                         </div>
+                    </div>
+                </div>`;
+            modalContainer.html(modalHtml).addClass('visible');
+
+            $.ajax({
+                url: '@Url.Action("GetActivityListByType", "User")',
+                type: 'GET',
+                data: { type: activityType },
+                success: function(response) {
+                    if (response.success) {
+                        activityModalUsers = response.users;
+                        renderActivityModalUsers(response.users, activityType);
+                    } else {
+                        $('#activity-user-list').html(`<p class="text-center text-gray-500 py-6">${response.message || 'Could not load users.'}</p>`);
+                    }
+                },
+                error: function() {
+                    $('#activity-user-list').html('<p class="text-center text-red-500 py-6">An error occurred.</p>');
+                }
+            });
+        }
+
+        function renderActivityModalUsers(users, activityType) {
+            const listContainer = $('#activity-user-list');
+            if (!users || users.length === 0) {
+                listContainer.html('<p class="text-center text-gray-500 py-6">No users found in this list.</p>');
+                return;
+            }
+
+            const usersHtml = users.map(user => {
+                const displayName = user.FullName;
+                let actionButtons = '';
+                let optionsMenu = '';
+
+                // Conditionally create the three-dot menu
+                if (activityType !== "Block Users" && activityType !== "Reported Users") {
+                    optionsMenu = `
+                        <div class="ml-2 relative dropdown flex-shrink-0">
+                            <button class="dropdown-toggle" style="background:none; border:none; padding: 0.5rem; cursor:pointer; color: #6b7280;"><i class="fas fa-ellipsis-v"></i></button>
+                            <div class="dropdown-menu" style="position:absolute; right:0; margin-top:0.5rem; width: 12rem; background:white; border-radius: 0.375rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); z-index:20;">
+                                <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 block-user-btn-modal" style="display:block; padding: 0.5rem 1rem; color: #374151; text-decoration:none;" data-user-code="${user.UserCode}" data-full-name="${user.FullName}"><i class="fas fa-user-slash mr-2"></i>Block</a>
+                                <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 report-user-btn-modal" style="display:block; padding: 0.5rem 1rem; color: #374151; text-decoration:none;" data-user-code="${user.UserCode}" data-full-name="${user.FullName}"><i class="fas fa-flag mr-2"></i>Report</a>
+                            </div>
+                        </div>`;
+                }
+
+                if(activityType === "Block Users"){
+                    actionButtons = `<button class="btn interest-sent-btn unblock-user-modal" title="Unblock User" data-usercode="${user.UserCode}">Unblock</button>`;
+                } else if (activityType === "Reported Users") {
+                    actionButtons = ''; // No action button for reported users list
+                } else {
+                    switch (user.Status) {
+                        case "Accepted":
+                        case "Sent Accepted":
+                        case "Sent":
+                        case "Sent Pending":
+                             actionButtons = `<button class="btn chat-now-btn-SD" title="Chat with ${displayName}" data-receiver-code="${user.UserCode}"><i class="fa-solid fa-comments"></i> Chat</button>
+                                              <button class="btn interest-sent-btn remove-interest-modal" title="Remove Interest" data-usercode="${user.UserCode}">Remove</button>`;
+                            break;
+                        case "ReceivedPending":
+                             actionButtons = `<button class="btn send-interest-btn accept-interest-modal" title="Accept Interest" data-usercode="${user.UserCode}">Accept</button>
+                                              <button class="btn interest-sent-btn decline-interest-modal" title="Decline Interest" data-usercode="${user.UserCode}">Decline</button>`;
+                            break;
+                        case "Declined":
+                        case "Sent Declined":
+                            actionButtons = `<button class="btn interest-sent-btn" disabled>Declined</button>`;
+                            break;
+                        case "NotInteracted":
+                        default:
+                             actionButtons = `<button class="btn send-interest-btn" title="Send Interest to ${displayName}" data-usercode="${user.UserCode}" data-fullname="${user.FullName}" data-email="${user.Email}"><i class="fa-solid fa-heart"></i><span>Interest</span></button>`;
+                            break;
+                    }
+                }
+
+
+                return `
+                    <div class="user-row-modal" data-name="${user.FullName}" data-code="${user.UserCode}">
+                        <div class="user-info-modal" data-usercode="${user.UserCode}" title="View ${displayName}'s Profile">
+                            <img src="/Content/Assets/Media/${user.Photo}" alt="${displayName}"/>
+                            <div class="user-details-modal">
+                                <h5>${displayName}</h5>
+                                <p>ID: ${user.UserCode}</p>
+                            </div>
+                        </div>
+                        <div class="action-buttons-modal">
+                            ${actionButtons}
+                        </div>
+                        ${optionsMenu}
+                    </div>`;
+            }).join('');
+            listContainer.html(usersHtml);
+        }
+
+        // --- EVENT HANDLERS (using delegation) ---
+
+
+        // Generic function to handle viewing a profile from any clickable element
+        function viewProfile(viewedUserCode) {
+             if (!viewedUserCode) return;
+
+            if (profileCompletenessPercentage < 60) {
+                Toastify({ text: "Please complete your profile to 60% to view other profiles.", style: { background: "orange" }, duration: 4000 }).showToast();
+                return;
+            }
+
+            $.post('@Url.Action("CheckProfileViewPermission", "User")').done(function(permResponse) {
+                if (permResponse.canView) {
+                    $.post("@Url.Action("LogProfileView", "User")", { viewerUserCode: currentUserCode, viewedUserCode });
+                    postToUrl('@Url.Action("ViewProfile", "User")', { userCode: viewedUserCode });
+                } else {
+                    showUpgradePopup();
+                }
+            }).fail(() => Toastify({ text: "Could not verify permissions.", style: { background: "red" } }).showToast());
+        }
+
+        $(document).on('click', '.card-main-content-SD, .locked-match-card-SD', function (e) {
+            // This ensures clicks on buttons inside the card don't trigger the profile view
+            if ($(e.target).closest('button, .match-actions-SD, .locked-actions-SD').length > 0) return;
+            const userCode = $(this).closest('.match-card-SD, .locked-match-card-SD').data('usercode');
+            viewProfile(userCode);
+        });
+
+        // Handler for clicking user info in the activity modal
+        $(document).on('click', '.user-info-modal', function() {
+            const userCode = $(this).data('usercode');
+            viewProfile(userCode);
+        });
+
+        $(document).on('click', '.send-interest-btn', function (e) {
+            e.stopPropagation();
+            var $button = $(this);
+            if ($button.is(':disabled') || $button.hasClass('interest-sent-btn')) return;
+
+            if (profileCompletenessPercentage < 60) {
+                Toastify({ text: "Please complete your First to send interests.", style: { background: "orange" }, duration: 4000 }).showToast();
+                return;
+            }
+
+            const userCode = $button.data('usercode');
+            $.ajax({
+                url: '@Url.Action("SendInterest", "User")',
+                type: 'POST',
+                data: {
+                    SenderCode: currentUserCode,
+                    ReceiverCode: userCode,
+                    ReceiverEmail: $button.data('email'),
+                    ReceiverName: $button.data('fullname')
+                },
+                beforeSend: () => $button.prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i>'),
+                success: (response) => {
+                    if (response.success) {
+                        const newButtonHtml = '<i class="fa-solid fa-check"></i><span>Interest Sent</span>';
+                        $(`.send-interest-btn[data-usercode="${userCode}"]`).removeClass('send-interest-btn').addClass('interest-sent-btn').html(newButtonHtml).prop('disabled', true).attr('title', 'Interest has been sent');
+                        Toastify({ text: "Interest sent successfully!", style: { background: "linear-gradient(to right, #00b09b, #96c93d)" } }).showToast();
+                        updateActivityCounts();
+                         if ($('#activity-modal-container').hasClass('visible')) {
+                             $button.closest('.action-buttons-modal').html(
+                                `<button class="btn chat-now-btn-SD" title="Chat" data-receiver-code="${userCode}"><i class="fa-solid fa-comments"></i> Chat</button>
+                                 <button class="btn interest-sent-btn remove-interest-modal" title="Remove Interest" data-usercode="${userCode}">Remove</button>`
+                             );
+                         }
+                    } else {
+                        Toastify({ text: response.message || "Failed to send interest.", style: { background: "red" } }).showToast();
+                        $button.html('<i class="fa-solid fa-heart"></i><span>Interest</span>');
+                    }
+                },
+                error: () => {
+                    Toastify({ text: "An error occurred. Please try again.", style: { background: "red" } }).showToast();
+                    $button.html('<i class="fa-solid fa-heart"></i><span>Interest</span>');
+                },
+                complete: () => $button.prop('disabled', false)
+            });
+        });
+
+        // --- ACTIVITY MODAL EVENT HANDLERS ---
+        $(document).on('click', '.activity-card-SD', function() {
+            const activityType = $(this).data('activity-type');
+            const activityTitle = $(this).data('activity-title');
+            if(activityType) {
+                openActivityModal(activityType, activityTitle);
+            }
+        });
+
+        $(document).on('click', '#activity-modal-container', function(e) {
+            if (e.target.id === 'activity-modal-container') {
+                 const $modal = $(this);
+                 $modal.removeClass('visible');
+                 setTimeout(() => { $modal.empty(); }, 300);
+            }
+        });
+        $(document).on('click', '.activity-modal-close-btn', function() {
+            const $modal = $('#activity-modal-container');
+            $modal.removeClass('visible');
+            setTimeout(() => { $modal.empty(); }, 300);
+        });
+
+        $(document).on('keyup', '#activity-user-search', function() {
+            const searchTerm = $(this).val().toLowerCase();
+            const filteredUsers = activityModalUsers.filter(user =>
+                user.FullName.toLowerCase().includes(searchTerm) ||
+                user.UserCode.toLowerCase().includes(searchTerm)
+            );
+            renderActivityModalUsers(filteredUsers, currentActivityType);
+        });
+
+        function handleModalAction(button, url, successMessage, postData) {
+             const userCode = $(button).data('usercode');
+             $.post(url, postData)
+                .done(function(res) {
+                    if (res.success) {
+                         Toastify({ text: successMessage, style: { background: "green" } }).showToast();
+                         $(button).closest('.user-row-modal').fadeOut(400, function() { $(this).remove(); });
+                         updateActivityCounts();
+                    } else {
+                         Toastify({ text: res.message || "Action failed", style: { background: "red" } }).showToast();
+                    }
+                }).fail(() => Toastify({ text: "An error occurred.", style: { background: "red" } }).showToast());
+        }
+
+        $(document).on('click', '.remove-interest-main', function (e) {
+            e.stopPropagation();
+            const $button = $(this);
+            const userCode = $button.data('usercode');
+            $.post('@Url.Action("RemoveInterest", "User")', { SenderCode: userCode, ReceiverCode: currentUserCode })
+                .done(function(res) {
+                    if (res.success) {
+                         Toastify({ text: "Interest Removed.", style: { background: "grey" } }).showToast();
+                         $button.closest('.match-card-SD, .locked-match-card-SD').fadeOut(400, function() { $(this).remove(); });
+                         updateActivityCounts();
+                    } else {
+                         Toastify({ text: res.message || "Action failed", style: { background: "red" } }).showToast();
+                    }
+                }).fail(() => Toastify({ text: "An error occurred.", style: { background: "red" } }).showToast());
+        });
+
+        $(document).on('click', '.accept-interest-modal', function () {
+            handleModalAction(this, '@Url.Action("AcceptInterest", "User")', 'Interest Accepted!', { SenderCode: $(this).data('usercode'), ReceiverCode: currentUserCode });
+        });
+
+        $(document).on('click', '.decline-interest-modal', function () {
+            handleModalAction(this, '@Url.Action("DeclineInterest", "User")', 'Interest Declined.', { SenderCode: $(this).data('usercode'), ReceiverCode: currentUserCode });
+        });
+
+        $(document).on('click', '.remove-interest-modal', function () {
+            handleModalAction(this, '@Url.Action("RemoveInterest", "User")', 'Interest Removed.', { SenderCode: $(this).data('usercode'), ReceiverCode: currentUserCode });
+        });
+
+        $(document).on('click', '.unblock-user-modal', function () {
+            handleModalAction(this, '@Url.Action("UnblockUser", "User")', 'User Unblocked.', { SenderCode: $(this).data('usercode'), ReceiverCode: currentUserCode });
+        });
+
+        $(document).on('click', '.block-user-btn-modal', function (e) {
+            e.preventDefault();
+            handleModalAction(this, '@Url.Action("BlockUser", "User")', 'User Blocked.', { SenderCode: $(this).data('user-code'), ReceiverCode: currentUserCode });
+        });
+
+        let reportData = {};
+        $(document).on('click', '.report-user-btn-modal', function (e) {
+            e.preventDefault();
+            $('.dropdown.open').removeClass('open');
+            reportData = { userCode: $(this).data('user-code'), fullName: $(this).data('full-name') };
+            $('#report-user-name').text(reportData.fullName);
+            $('#report-modal').addClass('active');
+        });
+        $('#cancel-report-btn, #report-modal').on('click', function(e) {
+            if (e.target.id === 'report-modal' || e.target.id === 'cancel-report-btn') {
+                $('#report-modal').removeClass('active');
+            }
+        });
+        $('#submit-report-btn').on('click', function () {
+            const reason = $('#report-reason').val();
+            if (!reason.trim()) {
+                Toastify({ text: "Please provide a reason.", style: { background: "orange" } }).showToast();
+                return;
+            }
+            $.post('@Url.Action("ReportUser", "User")', { ReporterCode: currentUserCode, ReportedCode: reportData.userCode, Reason: reason })
+                .done(function(res) {
+                    if(res.success){
+                        Toastify({ text: "User reported successfully.", style: { background: "green" } }).showToast();
+                        $('#report-modal').removeClass('active');
+                        $('#report-reason').val('');
+                        updateActivityCounts();
+                        // Also remove from modal if the user is still visible
+                        $(`.user-row-modal [data-usercode='${reportData.userCode}']`).closest('.user-row-modal').fadeOut(400);
+                    } else {
+                        Toastify({ text: res.message || "Failed to submit report.", style: { background: "red" } }).showToast();
+                    }
+                }).fail(() => Toastify({ text: "An error occurred.", style: { background: "red" } }).showToast());
+        });
+
+
+        $(document).on('click', '.premium-interest-trigger', function(e){
+            e.stopPropagation();
+            showUpgradePopup();
+        });
+
+        $(document).on('click', '.chat-now-btn-SD, .locked-chat-btn-SD, .chat-item-SD', function(e) {
+            e.stopPropagation();
+            if ($(this).hasClass('dummy-chat-locked')) {
+                showUpgradePopup();
+                return;
+            }
+            if (profileCompletenessPercentage < 60) {
+                Toastify({ text: "Please complete your First to access this feature.", style: { background: "orange" }, duration: 4000 }).showToast();
+                return;
+            }
+            const receiverCode = $(this).data('receiver-code');
+            if(receiverCode) {
+                postToUrl('@Url.Action("Message", "User")', { receiverId: receiverCode });
+            }
+        });
+        $(document).on('click', '.upgrade-btn-SD, .ad-cta-SD, .upgrade-now-btn-SD, .upgrade-ad-btn-SD', function() {
+            window.location.href = '@Url.Action("Upgrade", "User")';
+        });
+
+
+        $(document).on('click', '.edit-profile-btn-SD', (() => {
+            const UUserCode = $(this).data('usercode');
+            if (profileCompletenessPercentage == 100 || profileCompletenessPercentage > 100) {
+                window.location.href = '@Url.Action("EditProfile", "User")';
+            } else {
+                window.location.href = '/User/PersonalDetail?userCode='+UUserCode;
+            }
+        }));
+
+        $(document).on('click', '#modal-container', function (e) {
+            if ($(e.target).is('#modal-container') || $(e.target).closest('.close-modal-btn-split, .close-upgrade-modal-btn').length) {
+                const $modalContainer = $(this);
+                $modalContainer.removeClass('visible');
+                setTimeout(() => {
+                    $modalContainer.empty();
+                }, 300);
+            }
+        });
+
+        // Dropdown toggle logic
+        $(document).on('click', '.dropdown-toggle', function (e) {
+            e.stopPropagation();
+            var d = $(this).closest('.dropdown');
+            $('.dropdown.open').not(d).removeClass('open');
+            d.toggleClass('open');
+        });
+
+        // Close dropdowns when clicking anywhere else
+        $(document).on('click', function () {
+            $('.dropdown.open').removeClass('open');
+        });
+    });
+    </script>
+}
+

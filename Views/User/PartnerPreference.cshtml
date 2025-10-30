@@ -1,0 +1,775 @@
+﻿@model GSTLibrary.User
+@{
+    ViewBag.Title = "Edit Profile - Partner Preference";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<link rel="stylesheet" href="~/Content/Sachin/dashboardSD.css">
+<!-- STYLES for the Partner Preference page -->
+<style>
+    /* Final color theme */
+    :root {
+        --brand-fuchsia: #D1005B; /* Primary pink/magenta for dropdowns and active states */
+        --brand-fuchsia-light: rgba(209, 0, 91, 0.2);
+        --brand-indigo: #4F46E5; /* For "Add" buttons and selected badges */
+        --brand-indigo-dark: #4338CA;
+        --brand-green: #22C55E; /* For completed steps in the stepper */
+        --brand-light-gray: #F3F4F6;
+        --brand-medium-gray: #E5E7EB;
+        --primary-color: #920042; /* Indigo */
+    }
+
+    body {
+        font-family: 'Poppins', sans-serif;
+        background-color: var(--brand-light-gray);
+    }
+
+    .form-wrapper {
+        background-color: #fff;
+        border-radius: 1.25rem;
+        box-shadow: 0 20px 50px -15px rgba(0, 0, 0, 0.1);
+        display: flex;
+        flex-direction: column;
+        height: auto;
+        max-height: 90vh;
+        overflow: hidden;
+    }
+    /* --- Main Layout Container --- */
+    .profile-page-container {
+        display: flex;
+        flex-wrap: wrap; /* Added for responsiveness */
+        align-items: flex-start;
+        gap: 30px;
+        max-width: 1450px;
+        margin: 40px auto;
+        padding: 0 20px;
+    }
+    /* --- STEPPER STYLES --- */
+    .stepper-header {
+        padding: 1.5rem;
+        border-bottom: 1px solid var(--brand-medium-gray);
+        flex-shrink: 0;
+    }
+
+    .stepper-container {
+        display: flex;
+        align-items: center;
+    }
+
+    .stepper-item {
+        flex: 1;
+        text-align: center;
+    }
+
+    .stepper-circle {
+        width: 2.5rem;
+        height: 2.5rem;
+        margin: 0 auto;
+        border: 2px solid #d1d5db;
+        border-radius: 9999px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+        background-color: #fff;
+        color: #6b7280;
+    }
+
+    .stepper-label {
+        margin-top: 0.5rem;
+        font-size: 0.875rem;
+        color: #6b7280;
+    }
+
+    .stepper-item.completed .stepper-circle {
+        background-color: var(--brand-green);
+        border-color: var(--brand-green);
+        color: white;
+    }
+
+    .stepper-item.active .stepper-circle {
+        background: var(--brand-fuchsia);
+        color: #fff;
+        border-color: var(--brand-fuchsia);
+        transform: scale(1.1);
+    }
+
+    .stepper-item.active .stepper-label {
+        color: var(--brand-fuchsia);
+        font-weight: 600;
+    }
+
+    .connector-line {
+        flex: 1;
+        height: 2px;
+        background-color: var(--brand-medium-gray);
+    }
+
+        .connector-line.completed {
+            background-color: var(--brand-green);
+        }
+
+    .form-body-flex {
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+    }
+
+    .form-content {
+        flex-grow: 1;
+        overflow-y: auto;
+        padding: 2rem;
+    }
+
+    .form-footer {
+        flex-shrink: 0;
+        padding: 1.5rem;
+        background-color: #f9fafb;
+        border-top: 1px solid var(--brand-medium-gray);
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 0.75rem;
+    }
+
+    .input-field {
+        height: 42px;
+        width: 100%;
+    }
+
+    /* --- BUTTON & BADGE STYLES --- */
+    .btn {
+        font-weight: 600;
+        padding: 0.6rem 1.5rem;
+        border-radius: 0.5rem;
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: none;
+        cursor: pointer;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #920042 0%, #6b0030 100%);
+        color: white;
+    }
+
+
+
+    .btn-accent {
+        background-color: var(--brand-fuchsia);
+        color: white;
+    }
+
+        .btn-accent:hover {
+            background-color: #b90050;
+        }
+
+    .btn-light {
+        background-color: var(--brand-medium-gray);
+        color: #374151;
+    }
+
+    .btn-danger-outline {
+        background-color: transparent;
+        color: #EF4444;
+        border: 1px solid #EF4444;
+    }
+
+    .badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 5px 12px;
+        font-size: 0.875rem;
+        font-weight: 500;
+        background: linear-gradient(135deg, #920042 0%, #6b0030 100%);
+        color: white;
+        border-radius: 9999px;
+    }
+
+    .remove-badge {
+        margin-left: 8px;
+        cursor: pointer;
+    }
+
+    /* --- FINAL SELECT2 DROPDOWN STYLES --- */
+    .select2-container--default .select2-selection--single {
+        background-color: #fff;
+        border: 1px solid var(--brand-fuchsia);
+        border-radius: 0.5rem;
+        height: 42px;
+    }
+
+    .select2-container .select2-selection--single .select2-selection__rendered {
+        padding-left: 1rem;
+        line-height: 40px;
+        color: #1f2937;
+    }
+
+    .select2-container--default .select2-selection--single .select2-selection__arrow {
+        height: 40px;
+        top: 1px;
+        right: 1px;
+        width: 20px;
+    }
+
+    .select2-container--default.select2-container--open .select2-selection--single {
+        box-shadow: 0 0 0 3px var(--brand-fuchsia-light);
+        border-color: var(--brand-fuchsia);
+    }
+
+    .select2-dropdown {
+        border: 1px solid var(--brand-fuchsia);
+        border-radius: 0.5rem;
+        box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+    }
+
+    .select2-container--default .select2-results__option--highlighted[aria-selected] {
+        background-color: var(--brand-fuchsia);
+        color: white;
+    }
+
+    .select2-container--default .select2-search--dropdown .select2-search__field {
+        border: 1px solid var(--brand-medium-gray);
+        border-radius: 0.375rem;
+        margin: 4px;
+    }
+
+        .select2-container--default .select2-search--dropdown .select2-search__field:focus {
+            outline: none;
+            border-color: var(--brand-fuchsia);
+        }
+
+    .error-message {
+        color: #EF4444;
+        font-size: 0.875rem;
+        margin-top: 4px;
+    }
+</style>
+
+<div class="flex items-start gap-8 max-w-screen-xl mx-auto p-5">
+    <div class="w-1/4">
+        @* Left Profile Panel can go here *@
+        <div class="profile-card-SD">
+            <div class="profile-banner-SD"></div>
+            <div class="profile-image-container-SD">
+                <div class="profile-image-placeholder-SD"
+                     style="background-image: url('/Content/Assets/Media/@ViewBag.UserProfile.ProfilePhoto');"></div>
+                <div class="online-status-SD"></div>
+            </div>
+            <div class="profile-content-SD">
+                <div class="profile-details-SD">
+                    <h4>@ViewBag.UserProfile.FullName</h4>
+                    <p><i class="fas fa-id-badge"></i>@ViewBag.UserProfile.UserCode</p>
+                    <p><i class="fas fa-briefcase"></i> @ViewBag.UserProfile.WorkingAs</p>
+                    <p><i class="fas fa-map-marker-alt"></i>  @ViewBag.UserProfile.CityName ,  @ViewBag.UserProfile.CountryName</p>
+
+                </div>
+                <div class="membership-info-container-SD">
+                    <div class="membership-info-SD">
+                        <p><i class="fas fa-crown"></i> Membership: <span>@ViewBag.UserProfile.PlanName</span></p>
+                        @{
+                            if (ViewBag.UserProfile.PlanName != "Diamond Plan")
+                            {
+                                <button class="upgrade-btn-SD"><i class="fas fa-rocket"></i> Upgrade</button>
+
+                            }
+                        }
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="w-3/4">
+        <div class="form-wrapper animate__animated animate__fadeInUp">
+            <div class="stepper-header">
+                <div class="stepper-container">
+                    <div class="stepper-item completed"><div class="stepper-circle"><i class="fas fa-check"></i></div><p class="stepper-label">Personal</p></div>
+                    <div class="connector-line completed"></div>
+                    <div class="stepper-item completed"><div class="stepper-circle"><i class="fas fa-check"></i></div><p class="stepper-label">Family</p></div>
+                    <div class="connector-line completed"></div>
+                    <div class="stepper-item completed"><div class="stepper-circle"><i class="fas fa-check"></i></div><p class="stepper-label">Religion</p></div>
+                    <div class="connector-line completed"></div>
+                    <div class="stepper-item active"><div class="stepper-circle"><i class="fas fa-heart"></i></div><p class="stepper-label">Preferences</p></div>
+                    <div class="connector-line"></div>
+                    <div class="stepper-item"><div class="stepper-circle"><i class="fas fa-briefcase"></i></div><p class="stepper-label">Career</p></div>
+                </div>
+            </div>
+
+            <div class="form-body-flex">
+                <form id="partnerPreferencesForm" class="form-content">
+                    @Html.AntiForgeryToken()
+                    <div class="text-right mb-4">
+                        <p class="text-sm text-gray-500 italic">Select and 'Add' up to 4 preferences per category.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-y-6 gap-x-8">
+
+                        <!-- Religion -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Religion</label>
+                            <div class="flex items-center space-x-2">
+                                <select id="partnerreligion" class="input-field"></select>
+                                <button type="button" id="btnAddReligion" class="btn btn-primary h-[42px] flex-shrink-0">Add</button>
+                            </div>
+                            <div id="selectedReligionBadges" class="mt-2 flex flex-wrap gap-2"></div>
+                            <input type="hidden" id="selectedReligionIds" name="PartnerReligionIds" />
+                        </div>
+
+                        <!-- Caste -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Caste</label>
+                            <div class="flex items-center space-x-2">
+                                <select id="partnercast" class="input-field" disabled></select>
+                                <button type="button" id="btnAddCast" class="btn btn-primary h-[42px] flex-shrink-0">Add</button>
+                            </div>
+                            <div id="selectedCastBadges" class="mt-2 flex flex-wrap gap-2"></div>
+                            <input type="hidden" id="selectedCastIds" name="PartnerCastIds" />
+                        </div>
+
+                        <!-- Marital Status -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Marital Status <span class="text-red-500">*</span></label>
+                            <div class="flex items-center space-x-2">
+                                <select id="partnermaritialstatus" class="input-field"></select>
+                                <button type="button" id="btnAddMaritalStatus" class="btn btn-primary h-[42px] flex-shrink-0">Add</button>
+                            </div>
+                            <div id="selectedMaritalStatusBadges" class="mt-2 flex flex-wrap gap-2"></div>
+                            <input type="hidden" id="selectedMaritalStatusIds" name="PartnerMaritialStatusIds" />
+                            <p id="partnermaritialstatusError" class="error-message"></p>
+                        </div>
+
+                        <!-- Country -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Country</label>
+                            <div class="flex items-center space-x-2">
+                                <select id="partnercountry" class="input-field"></select>
+                                <button type="button" id="btnAddCountry" class="btn btn-primary h-[42px] flex-shrink-0">Add</button>
+                            </div>
+                            <div id="selectedCountryBadges" class="mt-2 flex flex-wrap gap-2"></div>
+                            <input type="hidden" id="selectedCountryIds" name="PartnerCountryIds" />
+                        </div>
+
+                        <!-- State -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">State</label>
+                            <div class="flex items-center space-x-2">
+                                <select id="partnerstate" class="input-field" disabled></select>
+                                <button type="button" id="btnAddState" class="btn btn-primary h-[42px] flex-shrink-0">Add</button>
+                            </div>
+                            <div id="selectedStateBadges" class="mt-2 flex flex-wrap gap-2"></div>
+                            <input type="hidden" id="selectedStateIds" name="PartnerStateIds" />
+                        </div>
+
+                        <!-- City -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">City <span class="text-red-500">*</span></label>
+                            <div class="flex items-center space-x-2">
+                                <select id="partnercity" class="input-field" disabled></select>
+                                <button type="button" id="btnAddCity" class="btn btn-primary h-[42px] flex-shrink-0">Add</button>
+                            </div>
+                            <div id="selectedCityBadges" class="mt-2 flex flex-wrap gap-2"></div>
+                            <input type="hidden" id="selectedCityIds" name="PartnerCityIds" />
+                            <p id="partnercityError" class="error-message"></p>
+                        </div>
+
+                        <!-- Diet -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Diet</label>
+                            <div class="flex items-center space-x-2">
+                                <select id="partnerdiet" class="input-field"></select>
+                                <button type="button" id="btnAddDiet" class="btn btn-primary h-[42px] flex-shrink-0">Add</button>
+                            </div>
+                            <div id="selectedDietBadges" class="mt-2 flex flex-wrap gap-2"></div>
+                            <input type="hidden" id="selectedDietIds" name="PartnerDietIds" />
+                        </div>
+
+                        <!-- Body Type -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Body Type</label>
+                            <div class="flex items-center space-x-2">
+                                <select id="partnerbodytype" class="input-field"></select>
+                                <button type="button" id="btnAddBodyType" class="btn btn-primary h-[42px] flex-shrink-0">Add</button>
+                            </div>
+                            <div id="selectedBodyTypeBadges" class="mt-2 flex flex-wrap gap-2"></div>
+                            <input type="hidden" id="selectedBodyTypeIds" name="PartnerBodyTypeIds" />
+                        </div>
+
+                        <!-- Working Sector -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Working Sector</label>
+                            <div class="flex items-center space-x-2">
+                                <select id="partnersector" class="input-field"></select>
+                                <button type="button" id="btnAddSector" class="btn btn-primary h-[42px] flex-shrink-0">Add</button>
+                            </div>
+                            <div id="selectedSectorBadges" class="mt-2 flex flex-wrap gap-2"></div>
+                            <input type="hidden" id="selectedSectorIds" name="PartnerSectorIds" />
+                        </div>
+
+                        <!-- Age Range -->
+                        <div class="md:col-span-2 grid grid-cols-2 gap-x-8">
+                            <div>
+                                <label for="partnerminage" class="block text-sm font-medium text-gray-700 mb-1">Min Age <span class="text-red-500">*</span></label>
+                                <select id="partnerminage" name="PartnerMinAge" class="input-field"></select>
+                                <p id="partnerminageError" class="error-message"></p>
+                            </div>
+                            <div>
+                                <label for="partnermaxage" class="block text-sm font-medium text-gray-700 mb-1">Max Age <span class="text-red-500">*</span></label>
+                                <select id="partnermaxage" name="PartnerMaxAge" class="input-field"></select>
+                                <p id="partnermaxageError" class="error-message"></p>
+                            </div>
+                        </div>
+
+                        <!-- Height Range -->
+                        <div class="md:col-span-2 grid grid-cols-2 gap-x-8">
+                            <div>
+                                <label for="partnerminheight" class="block text-sm font-medium text-gray-700 mb-1">Min Height</label>
+                                <select id="partnerminheight" name="PartnerMinHeight" class="input-field"></select>
+                            </div>
+                            <div>
+                                <label for="partnermaxheight" class="block text-sm font-medium text-gray-700 mb-1">Max Height</label>
+                                <select id="partnermaxheight" name="PartnerMaxHeight" class="input-field"></select>
+                            </div>
+                        </div>
+
+                        <!-- Education -->
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Education</label>
+                            <div class="flex items-center space-x-2">
+                                <select id="partnereducation" class="input-field"></select>
+                                <button type="button" id="btnAddEducation" class="btn btn-primary h-[42px] flex-shrink-0">Add</button>
+                            </div>
+                            <div id="selectedEducationBadges" class="mt-2 flex flex-wrap gap-2"></div>
+                            <input type="hidden" id="selectedEducationIds" name="PartnerEducationIds" />
+                        </div>
+
+                        <!-- Annual Salary -->
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Annual Salary</label>
+                            <div class="flex items-center space-x-2">
+                                <select id="partnerincome" class="input-field"></select>
+                                <button type="button" id="btnAddIncome" class="btn btn-primary h-[42px] flex-shrink-0">Add</button>
+                            </div>
+                            <div id="selectedIncomeBadges" class="mt-2 flex flex-wrap gap-2"></div>
+                            <input type="hidden" id="selectedIncomeIds" name="PartnerIncomeIds" />
+                        </div>
+                    </div>
+                </form>
+
+                <div class="form-footer">
+                    <button type="button" id="btnCancel" class="btn btn-danger-outline">Cancel</button>
+                    <button type="button" id="btnClear" class="btn btn-light">Clear</button>
+                    <button type="button" id="btnContinue" class="btn btn-accent">
+                        Update & Continue
+                        <i class="fas fa-arrow-right ml-2"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <!-- SweetAlert2 library -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <!-- Select2 library -->
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <!-- Toastr library -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+    <!-- Tailwind CSS (for development) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script>
+    $(document).ready(function () {
+        const userCode = '@(Session["UserCode"] as string ?? "")';
+
+        $('select').select2({ width: '100%' });
+        toastr.options = { "positionClass": "toast-top-right", "timeOut": "3000" };
+
+        function populateDropdownFromAjax($select, url, placeholder, dataPayload = null) {
+            return $.ajax({
+                url: url,
+                type: 'GET',
+                data: dataPayload,
+                success: function (data) {
+                    $select.empty().append($('<option>', { value: '', text: placeholder }));
+                    $.each(data, function (index, item) {
+                        $select.append($('<option>', { value: item.Value, text: item.Text }));
+                    });
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    console.error("AJAX Error loading dropdown data:", {
+                        url: url,
+                        status: textStatus,
+                        error: errorThrown,
+                        responseText: jqXHR.responseText.substring(0, 500)
+                    });
+                    toastr.error(`Failed to load data for ${placeholder}.`);
+                }
+            });
+        }
+
+        function populateNumericDropdown($select, start, end, placeholder, formatter) {
+            let optionsHtml = `<option value="">${placeholder}</option>`;
+            for (let i = start; i <= end; i++) { optionsHtml += `<option value="${i}">${formatter(i)}</option>`; }
+            $select.html(optionsHtml);
+        }
+
+        function setupMultiSelect(config) {
+            const $select = $(`#${config.selectId}`);
+            const $addButton = $(`#${config.buttonId}`);
+            const $badgesContainer = $(`#${config.badgesId}`);
+            const $hiddenInput = $(`#${config.hiddenInputId}`);
+
+            $addButton.on('click', function () {
+                const selectedOption = $select.find('option:selected');
+                const id = selectedOption.val();
+                const text = selectedOption.text();
+                if (!id) { toastr.warning(`Please select a ${config.type} to add.`); return; }
+                if ($badgesContainer.find('.badge').length >= 4) { toastr.error('Max of 4 preferences allowed.'); return; }
+                if ($badgesContainer.find(`.badge[data-id="${id}"]`).length > 0) { toastr.info(`'${text}' is already added.`); return; }
+                $badgesContainer.append(`<span class="badge" data-id="${id}">${text}<i class="fas fa-times remove-badge"></i></span>`);
+                updateHiddenInput();
+                $select.val(null).trigger('change');
+            });
+
+            function updateHiddenInput() {
+                const ids = $badgesContainer.find('.badge').map((i, el) => $(el).data('id')).get();
+                $hiddenInput.val(ids.join(','));
+            }
+
+            $badgesContainer.on('click', '.remove-badge', function () {
+                $(this).closest('.badge').remove();
+                updateHiddenInput();
+            });
+        }
+
+        function createBadgesFromData(idsString, valuesString, badgesContainerId, hiddenInputId) {
+            if (!idsString || !valuesString) return;
+            const ids = idsString.split(',');
+            const values = valuesString.split(',');
+            const $badgesContainer = $('#' + badgesContainerId);
+            $badgesContainer.empty();
+            for (let i = 0; i < ids.length; i++) {
+                if (values[i] && ids[i]) {
+                    $badgesContainer.append(`<span class="badge" data-id="${ids[i].trim()}">${values[i].trim()}<i class="fas fa-times remove-badge"></i></span>`);
+                }
+            }
+            $('#' + hiddenInputId).val(idsString);
+        }
+
+        function loadInitialPreferences() {
+            return $.ajax({
+                url: '@Url.Action("PresetPartnerPrefernce", "User")',
+                type: 'GET'
+            }).done(function(data) {
+                if (!data) {
+                    console.log("No initial preferences found.");
+                    return;
+                }
+
+                if (data.MinAge) $('#partnerminage').val(data.MinAge);
+                if (data.MaxAge) $('#partnermaxage').val(data.MaxAge);
+                if (data.HeightFrom) $('#partnerminheight').val(data.HeightFrom);
+                if (data.HeightTo) $('#partnermaxheight').val(data.HeightTo);
+
+                createBadgesFromData(data.MaritalStatus_IDs, data.MaritalStatus_Values, 'selectedMaritalStatusBadges', 'selectedMaritalStatusIds');
+                createBadgesFromData(data.Religion_IDs, data.Religion_Values, 'selectedReligionBadges', 'selectedReligionIds');
+                createBadgesFromData(data.Caste_IDs, data.Caste_Values, 'selectedCastBadges', 'selectedCastIds');
+                createBadgesFromData(data.Country_IDs, data.Country_Values, 'selectedCountryBadges', 'selectedCountryIds');
+                createBadgesFromData(data.State_IDs, data.State_Values, 'selectedStateBadges', 'selectedStateIds');
+                createBadgesFromData(data.City_IDs, data.City_Values, 'selectedCityBadges', 'selectedCityIds');
+                createBadgesFromData(data.Diet_IDs, data.Diet_Values, 'selectedDietBadges', 'selectedDietIds');
+                createBadgesFromData(data.BodyType_IDs, data.BodyType_Values, 'selectedBodyTypeBadges', 'selectedBodyTypeIds');
+                createBadgesFromData(data.Qualification_IDs, data.Qualification_Values, 'selectedEducationBadges', 'selectedEducationIds');
+                createBadgesFromData(data.AnnualIncome_IDs, data.AnnualIncome_Values, 'selectedIncomeBadges', 'selectedIncomeIds');
+                createBadgesFromData(data.Sector_IDs, data.Sector_Values, 'selectedSectorBadges', 'selectedSectorIds');
+
+                const religionId = (data.Religion_IDs || "").split(',')[0].trim();
+                const countryId = (data.Country_IDs || "").split(',')[0].trim();
+                const stateId = (data.State_IDs || "").split(',')[0].trim();
+
+                if (religionId) {
+                    populateDropdownFromAjax($('#partnercast'), '@Url.Action("GetCast", "User")', 'Select caste', { religionId: religionId }).done(() => {
+                        $('#partnercast').prop('disabled', false).trigger('change.select2');
+                    });
+                }
+
+                if (countryId) {
+                    populateDropdownFromAjax($('#partnerstate'), '@Url.Action("GetState", "User")', 'Select state', { countryId: countryId }).done(() => {
+                        $('#partnerstate').prop('disabled', false).trigger('change.select2');
+                        if (stateId) {
+                            populateDropdownFromAjax($('#partnercity'), '@Url.Action("GetCity", "User")', 'Select city', { stateId: stateId }).done(() => {
+                                $('#partnercity').prop('disabled', false).trigger('change.select2');
+                            });
+                        }
+                    });
+                }
+
+            }).fail(function(err) {
+                 console.error("Failed to load partner preferences:", err);
+                 toastr.error("Could not load your saved preferences.");
+            }).always(function() {
+                $('select').trigger('change.select2');
+            });
+        }
+
+        // --- Page Load Execution ---
+        const promises = [
+            populateDropdownFromAjax($('#partnermaritialstatus'), '@Url.Action("GetMaritialStatus", "User")', 'Select marital status'),
+            populateDropdownFromAjax($('#partnerreligion'), '@Url.Action("GetReligion", "User")', 'Select religion'),
+            populateDropdownFromAjax($('#partnercountry'), '@Url.Action("GetCountry", "User")', 'Select country'),
+            populateDropdownFromAjax($('#partnerdiet'), '@Url.Action("GetDiet", "User")', 'Select diet'),
+            populateDropdownFromAjax($('#partnerbodytype'), '@Url.Action("GetBodyType", "User")', 'Select body type'),
+            populateDropdownFromAjax($('#partnereducation'), '@Url.Action("GetQualification", "User")', 'Select education'),
+            populateDropdownFromAjax($('#partnerincome'), '@Url.Action("Getincome", "User")', 'Select salary range'),
+            populateDropdownFromAjax($('#partnersector'), '@Url.Action("Getoccupation", "User")', 'Select a sector'),
+            populateDropdownFromAjax($('#partnerminheight'), '@Url.Action("GetHeight", "User")', 'Select Min Height'),
+            populateDropdownFromAjax($('#partnermaxheight'), '@Url.Action("GetHeight", "User")', 'Select Max Height')
+        ];
+        populateNumericDropdown($('#partnerminage'), 18, 70, 'Select Min Age', i => `${i} years`);
+        populateNumericDropdown($('#partnermaxage'), 18, 70, 'Select Max Age', i => `${i} years`);
+
+        $.when.apply($, promises).always(function() {
+            loadInitialPreferences();
+        });
+
+        // --- Event Handlers for User Interaction ---
+        $('#partnerreligion').on('change', function() {
+            const religionId = $(this).val();
+            const $casteSelect = $('#partnercast');
+            $casteSelect.empty().append('<option value="">Select religion first</option>').prop('disabled', true).trigger('change.select2');
+            if (religionId) {
+                populateDropdownFromAjax($casteSelect, '@Url.Action("GetCast", "User")', 'Select caste', { religionId: religionId }).done(function() {
+                    $casteSelect.prop('disabled', false).trigger('change.select2');
+                });
+            }
+        });
+
+        $('#partnercountry').on('change', function() {
+            const countryId = $(this).val();
+            const $stateSelect = $('#partnerstate');
+            const $citySelect = $('#partnercity');
+            $stateSelect.empty().append('<option value="">Select country first</option>').prop('disabled', true).trigger('change.select2');
+            $citySelect.empty().append('<option value="">Select state first</option>').prop('disabled', true).trigger('change.select2');
+            if (countryId) {
+                populateDropdownFromAjax($stateSelect, '@Url.Action("GetState", "User")', 'Select state', { countryId: countryId }).done(function() {
+                    $stateSelect.prop('disabled', false).trigger('change.select2');
+                });
+            }
+        });
+
+        $('#partnerstate').on('change', function() {
+            const stateId = $(this).val();
+            const $citySelect = $('#partnercity');
+            $citySelect.empty().append('<option value="">Select state first</option>').prop('disabled', true).trigger('change.select2');
+            if (stateId) {
+                populateDropdownFromAjax($citySelect, '@Url.Action("GetCity", "User")', 'Select city', { stateId: stateId }).done(function(){
+                    $citySelect.prop('disabled', false).trigger('change.select2');
+                });
+            }
+        });
+
+        setupMultiSelect({ selectId: "partnerreligion", buttonId: "btnAddReligion", badgesId: "selectedReligionBadges", hiddenInputId: "selectedReligionIds", type: "religion" });
+        setupMultiSelect({ selectId: "partnercast", buttonId: "btnAddCast", badgesId: "selectedCastBadges", hiddenInputId: "selectedCastIds", type: "caste" });
+        setupMultiSelect({ selectId: "partnermaritialstatus", buttonId: "btnAddMaritalStatus", badgesId: "selectedMaritalStatusBadges", hiddenInputId: "selectedMaritalStatusIds", type: "marital status" });
+        setupMultiSelect({ selectId: "partnercountry", buttonId: "btnAddCountry", badgesId: "selectedCountryBadges", hiddenInputId: "selectedCountryIds", type: "country" });
+        setupMultiSelect({ selectId: "partnerstate", buttonId: "btnAddState", badgesId: "selectedStateBadges", hiddenInputId: "selectedStateIds", type: "state" });
+        setupMultiSelect({ selectId: "partnercity", buttonId: "btnAddCity", badgesId: "selectedCityBadges", hiddenInputId: "selectedCityIds", type: "city" });
+        setupMultiSelect({ selectId: "partnerdiet", buttonId: "btnAddDiet", badgesId: "selectedDietBadges", hiddenInputId: "selectedDietIds", type: "diet" });
+        setupMultiSelect({ selectId: "partnerbodytype", buttonId: "btnAddBodyType", badgesId: "selectedBodyTypeBadges", hiddenInputId: "selectedBodyTypeIds", type: "body type" });
+        setupMultiSelect({ selectId: "partnereducation", buttonId: "btnAddEducation", badgesId: "selectedEducationBadges", hiddenInputId: "selectedEducationIds", type: "education" });
+        setupMultiSelect({ selectId: "partnerincome", buttonId: "btnAddIncome", badgesId: "selectedIncomeBadges", hiddenInputId: "selectedIncomeIds", type: "income" });
+        setupMultiSelect({ selectId: "partnersector", buttonId: "btnAddSector", badgesId: "selectedSectorBadges", hiddenInputId: "selectedSectorIds", type: "sector" });
+
+        $('#btnClear').on('click', function() {
+            $('#partnerPreferencesForm').find('select').val(null).trigger('change');
+            $('.flex-wrap.gap-2').empty();
+            $('input[type=hidden]').val('');
+            $('.error-message').text('');
+            toastr.info('Form has been cleared.');
+        });
+        $('#btnCancel').on('click', function() {
+            window.location.href = '@Url.Action("Dashboard", "User")';
+        });
+
+        $('#btnContinue').click(function () {
+            if (!userCode) {
+                toastr.error("Your session has expired. Please log in again.", "Session Error");
+                return;
+            }
+
+            let isValid = true;
+            if ($('#selectedMaritalStatusIds').val().length === 0) { $('#partnermaritialstatusError').text('Marital status is required.'); isValid = false; } else { $('#partnermaritialstatusError').text(''); }
+            if ($('#selectedCityIds').val().length === 0) { $('#partnercityError').text('City is required.'); isValid = false; } else { $('#partnercityError').text(''); }
+            if (!$('#partnerminage').val() || !$('#partnermaxage').val()) {
+                 $('#partnerminageError').text('Age range is required.');
+                 $('#partnermaxageError').text('Age range is required.');
+                 isValid = false;
+            } else {
+                $('#partnerminageError').text('');
+                $('#partnermaxageError').text('');
+                const minAge = parseInt($('#partnerminage').val(), 10);
+                const maxAge = parseInt($('#partnermaxage').val(), 10);
+                if (minAge > maxAge) {
+                    $('#partnermaxageError').text('Max Age cannot be less than Min Age.');
+                    isValid = false;
+                } else {
+                    $('#partnermaxageError').text('');
+                }
+            }
+
+            if (!isValid) {
+                 toastr.error('Please fix the errors before continuing.');
+                 return;
+            }
+
+            const payload = {
+                UserCode: userCode,
+                MinAge: parseInt($('#partnerminage').val()) || null,
+                MaxAge: parseInt($('#partnermaxage').val()) || null,
+                HeightFrom: $('#partnerminheight').val(),
+                HeightTo: $('#partnermaxheight').val(),
+                AnnualIncome_IDs: $('#selectedIncomeIds').val(),
+                MaritalStatus_IDs: $('#selectedMaritalStatusIds').val(),
+                Religion_IDs: $('#selectedReligionIds').val(),
+                Caste_IDs: $('#selectedCastIds').val(),
+                Diet_IDs: $('#selectedDietIds').val(),
+                BodyType_IDs: $('#selectedBodyTypeIds').val(),
+                Qualification_IDs: $('#selectedEducationIds').val(),
+                Sector_IDs: $('#selectedSectorIds').val(),
+                City_IDs: $('#selectedCityIds').val(),
+                State_IDs: $('#selectedStateIds').val(),
+                Country_IDs: $('#selectedCountryIds').val()
+            };
+
+            $.ajax({
+                url: '@Url.Action("UpdatePartnerPreferencePDD", "User")',
+                type: 'POST',
+                contentType: 'application/json; charset=utf-8',
+                data: JSON.stringify(payload),
+                success: function(response) {
+                    if (response.success) {
+                        Swal.fire({ title: 'Preferences Saved!', icon: 'success', timer: 2000, showConfirmButton: false })
+                            .then(() => { toastr.success(response.message || 'Preferences Updated Successfully!'); });
+                        setTimeout(function () {
+                               window.location.href = '@Url.Action("ContactCareer", "User")';
+                        }, 2000);
+                    } else {
+                        toastr.error(response.message || 'An error occurred while saving.');
+                    }
+                },
+                error: function() {
+                    toastr.error('Could not connect to the server. Please try again.', 'Server Error');
+                }
+            });
+        });
+    });
+    </script>
+}

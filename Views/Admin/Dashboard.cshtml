@@ -1,0 +1,927 @@
+﻿@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+@{
+    ViewBag.Title = "Admin Dashboard";
+    Layout = "~/Views/Shared/AdminLayout.cshtml";
+}
+
+
+<script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.1/moment.min.js"></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/pdfmake.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/vfs_fonts.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.23/jspdf.plugin.autotable.min.js"></script>
+
+
+<style>
+    /* Custom styles to complement Tailwind */
+    body {
+        font-family: 'Inter', sans-serif;
+        background-color: #f8fafc; /* Lighter background */
+    }
+
+    ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px; /* For horizontal scrollbar */
+    }
+
+    ::-webkit-scrollbar-track {
+        background: #f1f1f1;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: #d1d5db;
+        border-radius: 3px;
+    }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a8a29e;
+        }
+
+    .card {
+        background-color: white;
+        border-radius: 0.5rem;
+        border: 1px solid #e5e7eb; /* Slightly lighter border */
+        box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        transition: box-shadow 0.2s ease;
+        position: relative;
+    }
+
+        .card:hover {
+            box-shadow: 0 4px 8px -1px rgba(0, 0, 0, 0.1), 0 2px 6px -2px rgba(0, 0, 0, 0.06);
+        }
+
+    .stat-card-clickable {
+        cursor: pointer;
+    }
+
+    .reportrange {
+        background: #fff;
+        cursor: pointer;
+        padding: 4px 8px; /* Reduced padding */
+        border: 1px solid #e2e8f0;
+        border-radius: 0.375rem;
+        font-size: 0.75rem; /* Reduced font size */
+        color: #374151;
+        display: flex;
+        align-items: center;
+        line-height: 1.5; /* Added line-height for better alignment */
+    }
+
+        .reportrange:hover {
+            background-color: #f9fafb;
+        }
+
+        .reportrange span {
+            display: inline-block;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            max-width: 120px;
+        }
+
+    .loader {
+        width: 32px;
+        height: 32px;
+        border: 4px solid #d1d5db;
+        border-bottom-color: #4f46e5;
+        border-radius: 50%;
+        display: inline-block;
+        box-sizing: border-box;
+        animation: rotation 1s linear infinite;
+    }
+
+    .loading-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: rgba(255, 255, 255, 0.7);
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 0.5rem;
+    }
+
+    @@keyframes rotation {
+        0% {
+            transform: rotate(0deg);
+        }
+
+        100% {
+            transform: rotate(360deg);
+        }
+    }
+
+    /* Badge Styles */
+    .badge {
+        display: inline-block;
+        padding: 0.35em 0.65em;
+        font-size: .75em;
+        font-weight: 700;
+        line-height: 1;
+        color: #fff;
+        text-align: center;
+        white-space: nowrap;
+        vertical-align: baseline;
+        border-radius: 0.25rem;
+    }
+
+    .bg-primary {
+        background-color: #0d6efd;
+    }
+
+    .bg-secondary {
+        background-color: #6c757d;
+    }
+
+    .bg-success {
+        background-color: #198754;
+    }
+
+    .bg-danger {
+        background-color: #dc3545;
+    }
+
+    .bg-warning {
+        background-color: #ffc107;
+        color: #000;
+    }
+
+    .bg-info {
+        background-color: #0dcaf0;
+    }
+
+    .bg-light {
+        background-color: #f8f9fa;
+    }
+
+    .text-dark {
+        color: #212529 !important;
+    }
+
+    /* --- MODAL, TABLE, and UI STYLING FIXES --- */
+    .modal-content {
+        max-height: 85vh;
+        display: flex;
+        flex-direction: column;
+        border-radius: 0.5rem;
+        overflow: hidden;
+    }
+
+    .modal-header {
+        background-color: #000000;
+        color: white;
+        flex-shrink: 0;
+        padding: 0.75rem 1rem; /* Reduced padding */
+    }
+
+        .modal-header .btn-close-style {
+            color: white;
+            opacity: 0.7;
+            transition: opacity 0.2s ease;
+        }
+
+            .modal-header .btn-close-style:hover {
+                opacity: 1;
+            }
+
+    .modal-body {
+        overflow-y: auto;
+        flex: 1 1 auto;
+        padding: 1rem; /* Consistent padding */
+    }
+
+    .dataTables_wrapper .dataTables_filter {
+        display: none;
+    }
+
+    .table-black-header thead th {
+        background-color: #000000 !important;
+        color: white !important;
+        font-weight: 600;
+        text-align: center;
+        vertical-align: middle;
+        padding: 10px 8px !important; /* Reduced padding */
+        font-size: 0.875rem !important; /* text-sm */
+        border-bottom: 1px solid #4a4a4a !important;
+    }
+
+    .table-black-header tbody td {
+        padding: 8px !important;
+        font-size: 0.8125rem !important; /* 13px - slightly smaller */
+        text-align: center !important;
+        vertical-align: middle;
+        border: 1px solid #dee2e6 !important;
+        font-weight: 500;
+        color: #374151;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /* FIX: Explicitly center align Recent Users table */
+    #recentUsersTable th, #recentUsersTable td {
+        text-align: center !important;
+    }
+
+
+    .table-black-header tbody td.truncate {
+        max-width: 1px;
+    }
+
+    .table-black-header tbody tr:hover {
+        background-color: #f1f5f9;
+    }
+
+    .dataTables_wrapper .dataTables_paginate {
+        padding-top: 10px !important;
+        float: right !important;
+    }
+
+        .dataTables_wrapper .dataTables_paginate .paginate_button {
+            font-size: 0.75rem; /* smaller pagination text */
+           
+        }
+
+    .dataTables_wrapper .dataTables_info {
+        font-size: 0.875rem;
+        float: left !important;
+        padding-top: 10px !important;
+    }
+</style>
+
+<main class="p-4 md:p-6 space-y-6">
+    <div class="grid grid-cols-1 xl:grid-cols-5 gap-6">
+        <div class="xl:col-span-1 space-y-6">
+            <div class="card p-4 stat-card-clickable" data-widget="revenue">
+                <div class="flex justify-between items-center flex-wrap gap-y-2">
+                    <h2 class="text-gray-500 text-sm w-full sm:w-auto">Total Revenue</h2>
+                    <div class="flex items-center space-x-2 flex-shrink-0">
+                        <div class="reportrange"><i class="fa fa-calendar"></i>&nbsp;<span></span> <i class="fa fa-caret-down"></i></div>
+                        <button class="refresh-btn p-2 h-7 w-7 flex items-center justify-center rounded-md bg-gray-100 hover:bg-gray-200 text-gray-500 text-xs"><i class="fa fa-sync-alt"></i></button>
+                    </div>
+                </div>
+                <p id="total-revenue" class="text-xl font-bold mt-2">₹0.00</p>
+            </div>
+            <div class="card p-4 stat-card-clickable" data-widget="users">
+                <div class="flex justify-between items-center flex-wrap gap-y-2">
+                    <h2 class="text-gray-500 text-sm w-full sm:w-auto">Total Users</h2>
+                    <div class="flex items-center space-x-2 flex-shrink-0">
+                        <div class="reportrange"><i class="fa fa-calendar"></i>&nbsp;<span></span> <i class="fa fa-caret-down"></i></div>
+                        <button class="refresh-btn p-2 h-7 w-7 flex items-center justify-center rounded-md bg-gray-100 hover:bg-gray-200 text-gray-500 text-xs"><i class="fa fa-sync-alt"></i></button>
+                    </div>
+                </div>
+                <p id="total-users" class="text-xl font-bold mt-2">0</p>
+            </div>
+            <div class="card p-4 stat-card-clickable" data-widget="verified">
+                <div class="flex justify-between items-center flex-wrap gap-y-2">
+                    <h2 class="text-gray-500 text-sm w-full sm:w-auto">Verified Profiles</h2>
+                    <div class="flex items-center space-x-2 flex-shrink-0">
+                        <div class="reportrange"><i class="fa fa-calendar"></i>&nbsp;<span></span> <i class="fa fa-caret-down"></i></div>
+                        <button class="refresh-btn p-2 h-7 w-7 flex items-center justify-center rounded-md bg-gray-100 hover:bg-gray-200 text-gray-500 text-xs"><i class="fa fa-sync-alt"></i></button>
+                    </div>
+                </div>
+                <p id="verified-profiles" class="text-xl font-bold mt-2">0</p>
+            </div>
+        </div>
+
+        @*<div class="xl:col-span-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="card p-4 flex flex-col" data-widget="genderRatioChart">
+                    <div class="flex justify-between items-center mb-2">
+                        <h3 class="font-semibold text-base">Bride vs Groom Ratio</h3>
+                        <div class="flex items-center space-x-2">
+                            <div class="reportrange text-xs"><i class="fa fa-calendar"></i>&nbsp;<span></span> <i class="fa fa-caret-down"></i></div>
+                            <button class="refresh-btn p-2 h-7 w-7 flex items-center justify-center rounded-md bg-gray-100 hover:bg-gray-200 text-gray-500 text-xs"><i class="fa fa-sync-alt"></i></button>
+                        </div>
+                    </div>
+                    <p class="text-sm text-gray-600"><span id="gender-total" class="font-extrabold text-lg text-black">Total: 0 Users</span></p>
+                    <div class="relative flex-grow min-h-[300px] mt-2"><canvas id="genderRatioChart"></canvas></div>
+                </div>
+                <div class="card p-4 flex flex-col" data-widget="ageDistributionChart">
+                    <div class="flex justify-between items-center mb-2">
+                        <h3 class="font-semibold text-base">Age Distribution Graph</h3>
+                        <div class="flex items-center space-x-2">
+                            <div class="reportrange text-xs"><i class="fa fa-calendar"></i>&nbsp;<span></span> <i class="fa fa-caret-down"></i></div>
+                            <button class="refresh-btn p-2 h-7 w-7 flex items-center justify-center rounded-md bg-gray-100 hover:bg-gray-200 text-gray-500 text-xs"><i class="fa fa-sync-alt"></i></button>
+                        </div>
+                    </div>
+                    <p class="text-sm text-gray-600"><span id="age-total" class="font-extrabold text-lg text-black">Total: 0 Users</span></p>
+                    <div class="relative flex-grow min-h-[300px] mt-2"><canvas id="ageDistributionChart"></canvas></div>
+                </div>
+            </div>*@
+
+        <div class="xl:col-span-4 grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="card p-4 flex flex-col" data-widget="genderRatioChart">
+                <div class="flex justify-between items-center mb-2">
+                    <h3 class="font-semibold text-base">Bride vs Groom Ratio</h3>
+                    <div class="flex items-center space-x-2">
+                        <div class="reportrange"><i class="fa fa-calendar"></i>&nbsp;<span></span> <i class="fa fa-caret-down"></i></div>
+                        <button class="refresh-btn p-2 h-7 w-7 flex items-center justify-center rounded-md bg-gray-100 hover:bg-gray-200 text-gray-500 text-xs"><i class="fa fa-sync-alt"></i></button>
+                    </div>
+                </div>
+                <p class="text-sm text-gray-600"><span id="gender-total" class="font-bold text-base text-black">Total: 0 Users</span></p>
+
+                <div class="relative flex-grow min-h-[300px] mt-2">
+                    <canvas id="genderRatioChart"></canvas>
+                </div>
+                <div id="genderRatioChartLegend" class="flex items-center justify-center gap-x-4 gap-y-2 flex-wrap mt-3 px-2"></div>
+
+            </div>
+
+            <div class="card p-4 flex flex-col" data-widget="ageDistributionChart">
+                <div class="flex justify-between items-center mb-2">
+                    <h3 class="font-semibold text-base">Age Distribution Graph</h3>
+                    <div class="flex items-center space-x-2">
+                        <div class="reportrange"><i class="fa fa-calendar"></i>&nbsp;<span></span> <i class="fa fa-caret-down"></i></div>
+                        <button class="refresh-btn p-2 h-7 w-7 flex items-center justify-center rounded-md bg-gray-100 hover:bg-gray-200 text-gray-500 text-xs"><i class="fa fa-sync-alt"></i></button>
+                    </div>
+                </div>
+                <p class="text-sm text-gray-600"><span id="age-total" class="font-bold text-base text-black">Total: 0 Users</span></p>
+                <div class="relative flex-grow min-h-[300px] mt-2">
+                    <canvas id="ageDistributionChart"></canvas>
+                </div>
+                <div id="ageDistributionChartLegend" class="flex items-center justify-center gap-x-4 gap-y-2 flex-wrap mt-3 px-2"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 gap-6">
+        <div class="card p-4 flex flex-col" data-widget="planUsersChart">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="font-semibold text-base">Plan-wise users count</h3>
+                <div class="flex items-center space-x-2">
+                    <div class="reportrange"><i class="fa fa-calendar"></i>&nbsp;<span></span> <i class="fa fa-caret-down"></i></div>
+                    <button class="refresh-btn p-2 h-7 w-7 flex items-center justify-center rounded-md bg-gray-100 hover:bg-gray-200 text-gray-500 text-xs"><i class="fa fa-sync-alt"></i></button>
+                </div>
+            </div>
+            <div class="relative flex-grow min-h-[400px]"><canvas id="planUsersChart"></canvas></div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 gap-6">
+        <div class="xl:col-span-5 card p-4 flex flex-col">
+            <h3 class="font-semibold text-base">Recent Users</h3>
+            <div class="flex flex-wrap justify-between items-center gap-2 my-4 p-3 bg-gray-50 rounded-md border">
+                <div class="flex items-center gap-3">
+                    <input type="text" id="recentUsersSearch" class="border-gray-300 rounded-md shadow-sm text-sm p-2" placeholder="Search users...">
+                    <div id="recentUsersReportrange" class="reportrange text-sm"><i class="fa fa-calendar"></i>&nbsp;<span></span> <i class="fa fa-caret-down"></i></div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="recentUsersRefreshBtn" class="bg-gray-800 hover:bg-gray-700 text-white text-xs font-semibold py-2 px-3 rounded-md transition-colors duration-200" title="Refresh"><i class="fas fa-sync-alt"></i></button>
+                    <button id="recentUsersExportPDF" class="bg-red-700 hover:bg-red-600 text-white text-xs font-semibold py-2 px-3 rounded-md transition-colors duration-200" title="Export PDF"><i class="fas fa-file-pdf"></i></button>
+                    <button id="recentUsersExportExcel" class="bg-green-700 hover:bg-green-600 text-white text-xs font-semibold py-2 px-3 rounded-md transition-colors duration-200" title="Export Excel"><i class="fas fa-file-excel"></i></button>
+                    <button id="recentUsersExportCSV" class="bg-blue-700 hover:bg-blue-600 text-white text-xs font-semibold py-2 px-3 rounded-md transition-colors duration-200" title="Export CSV"><i class="fas fa-file-csv"></i></button>
+                    <button id="recentUsersExportPrint" class="bg-purple-700 hover:bg-purple-600 text-white text-xs font-semibold py-2 px-3 rounded-md transition-colors duration-200" title="Print"><i class="fas fa-print"></i></button>
+                </div>
+            </div>
+            <div class="overflow-x-auto w-full">
+                <table id="recentUsersTable" class="w-full text-sm table-black-header table-fixed">
+                    <thead>
+                        <tr>
+                            <th class="w-[3%]"><input type="checkbox" id="recentUsersSelectAll" class="form-check-input"></th>
+                            <th class="w-[5%]">Sr no</th>
+                            <th class="w-[12%]">UserCode</th>
+                            <th class="w-[25%]">Full Name</th>
+                            <th class="w-[25%]">Email</th>
+                            <th class="w-[15%]">Registration Date</th>
+                            <th class="w-[15%]">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- MODAL: Centered in viewport, responsive width, and doesn't overlap sidebar on large screens -->
+<div id="details-modal-overlay" class="fixed inset-0 bg-black bg-opacity-50 z-40 hidden"></div>
+<div id="details-modal" class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white rounded-lg shadow-xl z-50 w-11/12 max-w-lg md:max-w-2xl lg:max-w-6xl hidden transform transition-all">
+    <div id="modal-content-wrapper" class="modal-content">
+        <!-- Content is loaded here via AJAX -->
+    </div>
+</div>
+
+
+<script>
+$(function() {
+    // --- GLOBAL DATA STORES ---
+    let allRevenueData = [];
+    let allUsersData = [];
+    let allVerifiedData = [];
+    let allPlanInfo = [];
+    let chartInstances = {};
+    toastr.options = { "positionClass": "toast-top-right", "progressBar": true, "closeButton": true };
+    const logoUrl = '@Url.Content("~/Content/Assets/logo/AnshLogo.jpg")';
+    let logoDataUrl = '';
+
+    // --- HELPER TO PRELOAD LOGO FOR PDF EXPORTS ---
+    function toDataURL(url, callback) {
+        const xhr = new XMLHttpRequest();
+        xhr.onload = function() {
+            const reader = new FileReader();
+            reader.onloadend = function() { callback(reader.result); }
+            reader.readAsDataURL(xhr.response);
+        };
+        xhr.open('GET', url);
+        xhr.responseType = 'blob';
+        xhr.send();
+    }
+    toDataURL(logoUrl, function(dataUrl) { logoDataUrl = dataUrl; });
+
+    // --- HELPER FUNCTIONS ---
+    const getFormattedTimestamp = () => `Exported on: ${moment().format('MMMM Do YYYY, h:mm:ss a')}`;
+    const formatCurrency = (amount) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(amount || 0);
+    const showLoader = (el) => { if (el.find('.loading-overlay').length === 0) el.append('<div class="loading-overlay"><div class="loader"></div></div>'); };
+    const hideLoader = (el) => el.find('.loading-overlay').remove();
+
+    function getStatusBadge(status) {
+        let badgeClass = "bg-secondary"; // Default
+        switch (status) {
+            case "Verified": badgeClass = "bg-success"; break;
+            case "Rejected": case "Ban": badgeClass = "bg-danger"; break;
+        }
+        return `<span class="badge ${badgeClass}">${status || 'N/A'}</span>`;
+    }
+
+    function parseControllerResponse(response, callName) {
+        if (typeof response === 'string') {
+            try {
+                let data = JSON.parse(response);
+                if (typeof data === 'string') data = JSON.parse(data);
+                return data;
+            } catch (e) {
+                console.error(`Failed to parse JSON response from ${callName}:`, e, response);
+                return null;
+            }
+        }
+        return response;
+    }
+
+    function hideModal() {
+        $('#details-modal-overlay, #details-modal').addClass('hidden');
+        $('#modal-content-wrapper').empty();
+    }
+
+    // --- ROBUST FILTERING LOGIC FOR RECENT USERS TABLE ---
+    const recentUsersDateFilter = function(settings, data, dataIndex) {
+        if (settings.nTable.id !== 'recentUsersTable') return true;
+
+        const dateRangeText = $('#recentUsersReportrange span').html();
+        if (!dateRangeText || dateRangeText === 'All Time' || dateRangeText.indexOf(' - ') === -1) {
+            return true; // No date filter applied
+        }
+
+        const [startStr, endStr] = dateRangeText.split(' - ');
+        const startDate = moment(startStr, 'YYYY-MM-DD');
+        const endDate = moment(endStr, 'YYYY-MM-DD');
+        const rowDate = moment(data[5], 'DD-MM-YYYY');
+
+        if (startDate.isValid() && endDate.isValid() && rowDate.isValid()) {
+            return rowDate.isBetween(startDate, endDate, 'day', '[]');
+        }
+
+        return true; // Don't filter if dates are invalid
+    };
+
+    // Helper to ensure the filter is active, preventing conflicts with modal scripts
+    function ensureRecentUsersDateFilter() {
+        if ($.inArray(recentUsersDateFilter, $.fn.dataTable.ext.search) === -1) {
+            $.fn.dataTable.ext.search.push(recentUsersDateFilter);
+        }
+    }
+
+
+    // --- DATA INITIALIZATION ---
+    function fetchAllInitialData() {
+        const revenueRequest = $.post('@Url.Action("GetRevenueData", "Admin")').fail((jqXHR, textStatus, errorThrown) => console.error("AJAX Error: GetRevenueData failed.", textStatus, errorThrown, jqXHR.responseText));
+        const usersRequest = $.post('@Url.Action("GetTotalUsersData", "Admin")').fail((jqXHR, textStatus, errorThrown) => console.error("AJAX Error: GetTotalUsersData failed.", textStatus, errorThrown, jqXHR.responseText));
+        const verifiedRequest = $.post('@Url.Action("GetVerifiedProfilesData", "Admin")').fail((jqXHR, textStatus, errorThrown) => console.error("AJAX Error: GetVerifiedProfilesData failed.", textStatus, errorThrown, jqXHR.responseText));
+
+        Promise.all([revenueRequest, usersRequest, verifiedRequest]).then(function(results) {
+            const revenueResponse = parseControllerResponse(results[0], 'GetRevenueData');
+            const usersResponse = parseControllerResponse(results[1], 'GetTotalUsersData');
+            const verifiedResponse = parseControllerResponse(results[2], 'GetVerifiedProfilesData');
+
+            if (!usersResponse || !usersResponse.Table) {
+                toastr.error("Critical error: Could not load user data. Dashboard cannot be initialized.");
+                console.error("User data is missing or invalid:", usersResponse);
+                return;
+            }
+
+            allRevenueData = (revenueResponse || {}).Table || [];
+            allUsersData = usersResponse.Table;
+            allVerifiedData = (verifiedResponse || {}).Table || [];
+
+            const uniquePlans = [...new Map(allUsersData.map(user => [user.PlanId, { PlanId: user.PlanId, PlanName: user.PlanName }])).values()];
+            allPlanInfo = uniquePlans.filter(p => p.PlanId && p.PlanName);
+
+            initializeRecentUsersList();
+            initializeDatePickers();
+            initializeEventListeners();
+
+            $('.reportrange').each(function() {
+                if ($(this).data('daterangepicker')) {
+                    $(this).data('daterangepicker').callback(moment('1970-01-01'), moment(), 'All Time');
+                }
+            });
+        }).catch(err => {
+            console.error("A critical error occurred while processing dashboard data:", err);
+            toastr.error("Error loading dashboard data. See console for details.");
+        });
+    }
+
+    // --- UI UPDATE FUNCTIONS ---
+    function updateWidget(widgetId, startDate, endDate) {
+        const cardElement = $(`.card[data-widget="${widgetId}"]`);
+        if (!cardElement.length) return;
+        showLoader(cardElement);
+
+        const start = startDate || moment('1970-01-01');
+        const end = endDate || moment();
+        let filteredData, total;
+        switch (widgetId) {
+            case 'revenue':
+                filteredData = allRevenueData.filter(d => moment(d.Date).isBetween(start, end, undefined, '[]'));
+                total = filteredData.reduce((sum, item) => sum + (parseFloat(item.Amount) || 0), 0);
+                $('#total-revenue').text(formatCurrency(total));
+                break;
+            case 'users':
+                filteredData = allUsersData.filter(d => moment(d.RegistrationDate).isBetween(start, end, undefined, '[]'));
+                $('#total-users').text(filteredData.length);
+                break;
+            case 'verified':
+                filteredData = allVerifiedData.filter(d => moment(d.Date).isBetween(start, end, undefined, '[]'));
+                $('#verified-profiles').text(filteredData.length);
+                break;
+            case 'planUsersChart':
+                const filteredUsersPlan = allUsersData.filter(d => d.RegistrationDate && moment(d.RegistrationDate).isBetween(start, end, undefined, '[]'));
+                const requiredPlans = ['Gold Plan', 'Silver Plan', 'Diamond Plan', 'Free Plan'];
+                const planCounts = requiredPlans.map(planName => ({
+                    planName: planName,
+                    count: filteredUsersPlan.filter(u => u.PlanName === planName).length
+                }));
+                const isPlanDataEmpty = planCounts.every(p => p.count === 0);
+                renderChart('planUsersChart', getPlanChartConfig(planCounts.map(p => p.planName), planCounts.map(p => p.count)), isPlanDataEmpty, 'No plan data available');
+                break;
+            case 'genderRatioChart':
+                const filteredUsersGender = allUsersData.filter(d => d.RegistrationDate && moment(d.RegistrationDate).isBetween(start, end, undefined, '[]'));
+                const groomCount = filteredUsersGender.filter(u => u.Gender === 'Male').length;
+                const brideCount = filteredUsersGender.filter(u => u.Gender === 'Female').length;
+                $('#gender-total').text('Total: ' + (groomCount + brideCount) + ' Users');
+                renderChart('genderRatioChart', getGenderChartConfig(['Bride', 'Groom'], [brideCount, groomCount]), false, 'No groom or bride found');
+                break;
+            case 'ageDistributionChart':
+                const filteredUsersAge = allUsersData.filter(d => d.RegistrationDate && moment(d.RegistrationDate).isBetween(start, end, undefined, '[]'));
+                const ageGroups = { '18-25': 0, '26-35': 0, '36-45': 0, '46+': 0 };
+                filteredUsersAge.forEach(user => {
+                    if (!user.DOB) return;
+                    const age = moment().diff(user.DOB, 'years');
+                    if (age <= 25) ageGroups['18-25']++;
+                    else if (age <= 35) ageGroups['26-35']++;
+                    else if (age <= 45) ageGroups['36-45']++;
+                    else ageGroups['46+']++;
+                });
+                $('#age-total').text('Total: ' + filteredUsersAge.length + ' Users');
+                renderChart('ageDistributionChart', getAgeChartConfig(Object.keys(ageGroups), Object.values(ageGroups)), false, 'No age data available');
+                break;
+        }
+        hideLoader(cardElement);
+    }
+
+    // --- TABLE INITIALIZATION & EXPORT ---
+    function initializeRecentUsersList() {
+        const table = $('#recentUsersTable').DataTable({
+            responsive: true,
+            pageLength: 10,
+            lengthChange: false,
+            ordering: false,
+            language: { paginate: { previous: 'Previous', next: 'Next' }, info: "Showing _START_ to _END_ of _TOTAL_ entries" },
+            data: allUsersData.map(user => ['', '', user.UserCode || 'N/A', user.FullName || 'N/A', user.Email || 'N/A', user.RegistrationDate ? moment(user.RegistrationDate).format('DD-MM-YYYY') : 'N/A', getStatusBadge(user.VerificationStatus) ]),
+            createdRow: function(row, data, dataIndex) {
+                $('td:eq(0)', row).html('<input type="checkbox" class="form-check-input row-checkbox">');
+                $('td:eq(3)', row).addClass('truncate').attr('title', data[3] || '');
+                $('td:eq(4)', row).addClass('truncate').attr('title', data[4] || '');
+            }
+        });
+
+        table.on('draw.dt', function() {
+            const pageInfo = table.page.info();
+            table.column(1, { page: 'current' }).nodes().each((cell, i) => cell.innerHTML = i + 1 + pageInfo.start);
+        }).draw();
+
+        // Add the custom filter function to the global array
+        $.fn.dataTable.ext.search.push(recentUsersDateFilter);
+
+        $('#recentUsersSearch').on('keyup input', function() {
+            ensureRecentUsersDateFilter(); // Ensure filter is present before drawing
+            table.search(this.value).draw();
+        });
+
+        $('#recentUsersReportrange').daterangepicker({
+            autoUpdateInput: false, maxDate: moment(), locale: { cancelLabel: 'Clear' },
+            ranges: { 'Today': [moment(), moment()], 'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')], 'Last 7 Days': [moment().subtract(6, 'days'), moment()], 'Last 30 Days': [moment().subtract(29, 'days'), moment()], 'This Month': [moment().startOf('month'), moment().endOf('month')], 'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')] }
+        }, function(start, end, label) {
+            const text = label === 'All Time' ? 'All Time' : start.format('YYYY-MM-DD') + ' - ' + end.format('YYYY-MM-DD');
+            $('#recentUsersReportrange span').html(text);
+            ensureRecentUsersDateFilter(); // Ensure filter is present before drawing
+            table.draw();
+        });
+
+        $('#recentUsersReportrange span').html('All Time');
+
+        $('#recentUsersReportrange').on('cancel.daterangepicker', function(ev, picker) {
+            $(this).find('span').html('All Time');
+            ensureRecentUsersDateFilter(); // Ensure filter is present before drawing
+            table.draw();
+        });
+
+        $('#recentUsersRefreshBtn').on('click', () => {
+            $('#recentUsersSearch').val('');
+            $('#recentUsersReportrange span').html('All Time');
+            $('#recentUsersSelectAll').prop('checked', false);
+            $(table.rows().nodes()).find('.row-checkbox').prop('checked', false);
+            ensureRecentUsersDateFilter(); // Ensure filter is present before drawing
+            table.search('').draw();
+        });
+
+        $('#recentUsersSelectAll').on('change', function() {
+            $('.row-checkbox', table.rows({ search: 'applied' }).nodes()).prop('checked', this.checked);
+        });
+
+        function getRecentUsersExportData() {
+            const dataToExport = [];
+            const headers = ['Sr no', 'UserCode', 'Full Name', 'Email', 'Registration Date', 'Status'];
+            let exportSrNo = 1;
+
+            // VALIDATION: Check if any rows are selected
+            const checkedRows = table.rows({ search: 'applied' }).nodes().to$().find('.row-checkbox:checked');
+            if (checkedRows.length === 0) {
+                toastr.error('Please select at least one row to export.', 'Validation Error');
+                return null; // Stop if no rows are selected
+            }
+
+            // Process ONLY the selected rows
+            let rowsToProcess = table.rows(checkedRows.closest('tr'));
+
+            rowsToProcess.data().each(function(rowData) {
+                const statusText = $('<div>').html(rowData[6]).text();
+                dataToExport.push([exportSrNo++, rowData[2], rowData[3], rowData[4], rowData[5], statusText]);
+            });
+            return { headers, data: dataToExport };
+        }
+        $('#recentUsersExportPDF').on('click', function () {
+            const exportData = getRecentUsersExportData();
+            if (!exportData) return; // Stop if validation fails
+            pdfMake.createPdf({
+                pageMargins: [40, 40, 40, 40],
+                header: () => ({ text: getFormattedTimestamp(), alignment: 'right', fontSize: 9, color: 'grey', margin: [0, 20, 40, 0] }),
+                content: [ { image: logoDataUrl, width: 60, alignment: 'center', marginBottom: 5 }, { text: 'Ansh Vivah', style: 'header' }, { text: 'Recent Users List', style: 'subheader', marginBottom: 10 }, { table: { headerRows: 1, widths: ['auto', 'auto', '*', '*', 'auto', 'auto'], body: [exportData.headers.map(h => ({ text: h, style: 'tableHeader' })), ...exportData.data] } } ],
+                styles: { header: { fontSize: 20, bold: true, alignment: 'center' }, subheader: { fontSize: 14, alignment: 'center', margin: [0, 5, 0, 5] }, tableHeader: { bold: true, fontSize: 10, color: 'white', fillColor: '#000000', alignment: 'center' } },
+                defaultStyle: { fontSize: 9, alignment: 'center' }
+            }).download('Ansh_Vivah_Recent_Users.pdf');
+            toastr.success('PDF download successfully initiated!', 'Export Started');
+        });
+        $('#recentUsersExportExcel').on('click', function () {
+            const exportData = getRecentUsersExportData();
+            if (!exportData) return; // Stop if validation fails
+            const sheetData = [ ['Ansh Vivah'], ['Recent Users List'], [getFormattedTimestamp()], [], exportData.headers, ...exportData.data ];
+            const ws = XLSX.utils.aoa_to_sheet(sheetData);
+            const mergeCount = exportData.headers.length - 1;
+            ws['!merges'] = [ { s: { r: 0, c: 0 }, e: { r: 0, c: mergeCount } }, { s: { r: 1, c: 0 }, e: { r: 1, c: mergeCount } }, { s: { r: 2, c: 0 }, e: { r: 2, c: mergeCount } } ];
+            ws['!cols'] = [{ wch: 8 }, { wch: 15 }, { wch: 25 }, { wch: 30 }, { wch: 20 }, { wch: 15 }];
+            for (let R = 0; R < sheetData.length; ++R) {
+                if (R === 3) continue;
+                for (let C = 0; C < exportData.headers.length; ++C) {
+                    const cellAddress = XLSX.utils.encode_cell({ r: R, c: C });
+                    if (!ws[cellAddress]) continue;
+                    ws[cellAddress].s = { alignment: { horizontal: 'center', vertical: 'center', wrapText: true }, font: { bold: (R < 3 || R === 4) } };
+                }
+            }
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Recent Users');
+            XLSX.writeFile(wb, 'Ansh_Vivah_Recent_Users.xlsx');
+            toastr.success('Excel download successfully initiated!', 'Export Started');
+        });
+        $('#recentUsersExportCSV').on('click', function () {
+            const exportData = getRecentUsersExportData();
+            if (!exportData) return; // Stop if validation fails
+            let csvContent = `"Ansh Vivah"\n"Recent Users List"\n"${getFormattedTimestamp()}"\n\n` + exportData.headers.join(',') + '\n';
+            exportData.data.forEach(row => { csvContent += row.map(cell => `"${String(cell || '').replace(/"/g, '""')}"`).join(',') + '\n'; });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(new Blob([csvContent], { type: 'text/csv;charset=utf-8;' }));
+            link.download = 'Ansh_Vivah_Recent_Users.csv';
+            link.click();
+            toastr.success('CSV download successfully initiated!', 'Export Started');
+        });
+        $('#recentUsersExportPrint').on('click', function () {
+            const exportData = getRecentUsersExportData();
+            if (!exportData) return; // Stop if validation fails
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`<html><head><title>Print Recent Users</title><style>
+                        @@media print { body { -webkit-print-color-adjust: exact; } } body { font-family: Segoe UI, sans-serif; } .print-header { text-align: center; padding-bottom: 8px; border-bottom: 2px solid #000; margin-bottom: 10px; } .header-logo { max-width: 80px; height: auto; margin-bottom: 5px; } .title { font-size: 22px; font-weight: 700; margin: 0; } .subtitle { font-size: 16px; font-weight: normal; margin: 0; } .timestamp { font-size: 10px; color: grey; margin-top: 5px; } table { width: 100%; border-collapse: collapse; } th, td { border: 1px solid #ddd; padding: 8px; } th { background-color: #000 !important; color: #fff !important; text-align: center; } td { text-align: center; } tbody tr:nth-child(odd) { background-color: #f9f9f9 !important; }
+                        </style></head><body> <div class="print-header"> <img src="${logoUrl}" class="header-logo" /> <h1 class="title">Ansh Vivah</h1> <h2 class="subtitle">Recent Users List</h2> <p class="timestamp">${getFormattedTimestamp()}</p> </div> <table> <thead><tr>${exportData.headers.map(h => `<th>${h}</th>`).join('')}</tr></thead> <tbody>${exportData.data.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody> </table> </body></html>`);
+            printWindow.document.close();
+            printWindow.focus();
+            setTimeout(() => {
+                printWindow.print();
+                toastr.success('Print dialog opened successfully!', 'Print Started');
+            }, 500);
+        });
+    }
+
+    // --- EVENT LISTENERS ---
+    function initializeDatePickers() {
+        $('.reportrange').each(function() {
+            const element = $(this);
+            if (element.attr('id') === 'recentUsersReportrange' || element.attr('id') === 'modalReportrange') return;
+            const widgetId = element.closest('.card, .xl\\:col-span-3').data('widget');
+            if (!widgetId) return;
+
+            function cb(start, end, label) {
+                const text = label === 'All Time' ? 'All Time' : start.format('YYYY-MM-DD') + ' - ' + end.format('YYYY-MM-DD');
+                element.find('span').html(text);
+                updateWidget(widgetId, (label === 'All Time' ? null : start), (label === 'All Time' ? null : end));
+            }
+            element.daterangepicker({
+                startDate: moment('1970-01-01'), endDate: moment(), maxDate: moment(),
+                ranges: { 'Today': [moment(), moment()], 'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')], 'Last 7 Days': [moment().subtract(6, 'days'), moment()], 'Last 30 Days': [moment().subtract(29, 'days'), moment()], 'This Month': [moment().startOf('month'), moment().endOf('month')], 'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')], 'All Time': [moment('1970-01-01'), moment()] }
+            }, cb);
+        });
+    }
+
+    function initializeEventListeners() {
+        $(document).on('click', '#modal-close-btn, #details-modal-overlay', hideModal);
+
+        $('.refresh-btn').on('click', function(e) {
+            e.stopPropagation();
+            const card = $(this).closest('.card');
+            const widgetId = card.data('widget'); // Get widget ID
+            const picker = card.find('.reportrange').data('daterangepicker');
+
+            if (picker) {
+                const allTimeStart = moment('1970-01-01');
+                const allTimeEnd = moment();
+                picker.setStartDate(allTimeStart);
+                picker.setEndDate(allTimeEnd);
+                // The callback will trigger the updateWidget function
+                picker.callback(allTimeStart, allTimeEnd, 'All Time');
+            } else if (widgetId) {
+                // Fallback for widgets without a picker, if any
+                updateWidget(widgetId, null, null);
+            }
+        });
+
+        $('.stat-card-clickable').on('click', function(e) {
+            if ($(e.target).closest('.reportrange, .refresh-btn').length > 0) return;
+
+            const widgetId = $(this).data('widget');
+            const picker = $(this).find('.reportrange').data('daterangepicker');
+            const start = picker.startDate, end = picker.endDate, isAllTime = picker.chosenLabel === 'All Time';
+            let url;
+            switch(widgetId) {
+                case 'revenue': url = '@Url.Action("GetRevenueDetailsSD", "Admin")'; break;
+                case 'users': url = '@Url.Action("GetAllUsersDetailsSD", "Admin")'; break;
+                case 'verified': url = '@Url.Action("GetVerifiedProfilesDetailsSD", "Admin")'; break;
+                default: return;
+            }
+
+            const modalWrapper = $('#modal-content-wrapper');
+            modalWrapper.html('<div class="flex items-center justify-center h-full p-8"><div class="loader"></div></div>');
+            $('#details-modal-overlay, #details-modal').removeClass('hidden');
+
+            $.ajax({
+                url: url, type: 'POST', data: { startDate: start.toISOString(), endDate: end.toISOString(), isAllTime: isAllTime },
+                success: function(response) { modalWrapper.html(response); },
+                error: function() { modalWrapper.html('<div class="p-8 text-center text-red-500">Failed to load details. Please try again.</div>'); }
+            });
+        });
+    }
+
+    // --- CHART CONFIGS AND RENDERING ---
+    function handleChartClick(elements, chart, titlePrefix) {
+        if (elements.length < 1) return;
+        const index = elements[0].index;
+        const rawLabel = chart.data.labels[index];
+        const label = rawLabel.split(' = ')[0];
+        const picker = $(chart.canvas).closest('.card').find('.reportrange').data('daterangepicker');
+        const start = picker.startDate, end = picker.endDate, isAllTime = picker.chosenLabel === 'All Time';
+
+        const modalWrapper = $('#modal-content-wrapper');
+        modalWrapper.html('<div class="flex items-center justify-center h-full p-8"><div class="loader"></div></div>');
+        $('#details-modal-overlay, #details-modal').removeClass('hidden');
+
+        $.ajax({
+            url: '@Url.Action("GetChartUsersDetailsSD", "Admin")', type: 'POST',
+            data: { type: titlePrefix, label: label, startDate: start.toISOString(), endDate: end.toISOString(), isAllTime: isAllTime },
+            success: function(response) { modalWrapper.html(response); },
+            error: () => modalWrapper.html('<div class="p-8 text-center text-red-500">Failed to load details. Please try again.</div>')
+        });
+    }
+
+    function generateHtmlLegend(chart, containerId) {
+        const legendContainer = document.getElementById(containerId);
+        if (!legendContainer) return;
+        legendContainer.innerHTML = '';
+
+        const titleText = containerId.includes('gender') ? 'User' : 'Age Group';
+
+        const titleEl = document.createElement('span');
+        titleEl.className = 'text-sm font-bold text-black mr-4';
+        titleEl.innerText = titleText;
+        legendContainer.appendChild(titleEl);
+
+        const labels = chart.data.labels;
+        const data = chart.data.datasets[0].data;
+        const colors = chart.data.datasets[0].backgroundColor;
+
+        labels.forEach((label, i) => {
+            if (data[i] === undefined) return;
+            const itemEl = document.createElement('span');
+            itemEl.className = 'inline-flex items-center text-xs text-gray-700';
+
+            const colorBox = document.createElement('span');
+            colorBox.className = 'h-3 w-3 rounded-full mr-2';
+            colorBox.style.backgroundColor = colors[i];
+
+            itemEl.appendChild(colorBox);
+
+            const textNode = document.createTextNode(`${label} = ${data[i]}`);
+            itemEl.appendChild(textNode);
+
+            legendContainer.appendChild(itemEl);
+        });
+    }
+
+    const getPlanChartConfig = (labels, data) => ({
+        type: 'bar', data: { labels, datasets: [{ data, backgroundColor: ['#4338ca', '#6d28d9', '#be185d', '#f97316'], borderRadius: 5, barPercentage: 0.6 }] },
+        options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => ` ${c.raw} Users` } } }, scales: { x: { beginAtZero: true, grid: { display: false } }, y: { grid: { display: false } } }, onClick: (e, el) => handleChartClick(el, chartInstances.planUsersChart, 'Plan Users') }
+    });
+
+    const getGenderChartConfig = (labels, data) => ({
+        type: 'pie', data: { labels, datasets: [{ data, backgroundColor: ['#ec4899', '#3b82f6'], borderColor: '#ffffff', borderWidth: 2 }] },
+        options: {
+            responsive: true, maintainAspectRatio: false, plugins: {
+                legend: {
+                    display: false
+                }
+            }, onClick: (e, el) => handleChartClick(el, chartInstances.genderRatioChart, 'Gender')
+        }
+    });
+
+    const getAgeChartConfig = (labels, data) => ({
+        type: 'doughnut', data: { labels, datasets: [{ data, backgroundColor: ['#f97316', '#eab308', '#8b5cf6', '#14b8a6'], borderColor: '#ffffff', borderWidth: 2 }] },
+        options: {
+            responsive: true, maintainAspectRatio: false, cutout: '75%', plugins: {
+                legend: {
+                    display: false
+                }
+            }, onClick: (e, el) => handleChartClick(el, chartInstances.ageDistributionChart, 'Age Distribution')
+        }
+    });
+
+    const renderChart = (id, config, noDataCondition, noDataMessage) => {
+        const canvas = document.getElementById(id);
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        if (chartInstances[id]) chartInstances[id].destroy();
+
+        const legendContainerId = id + 'Legend';
+        const legendContainer = document.getElementById(legendContainerId);
+        const isCustomLegendChart = (id === 'genderRatioChart' || id === 'ageDistributionChart');
+
+        if (noDataCondition && !isCustomLegendChart) {
+            if (legendContainer) {
+                legendContainer.innerHTML = '';
+            }
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.save();
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#6b7280';
+            ctx.font = "16px 'Inter', sans-serif";
+            ctx.fillText(noDataMessage, canvas.width / 2, canvas.height / 2);
+            ctx.restore();
+        } else {
+            chartInstances[id] = new Chart(ctx, config);
+            if (isCustomLegendChart) {
+                generateHtmlLegend(chartInstances[id], legendContainerId);
+            }
+        }
+    };
+
+    // --- START THE DASHBOARD ---
+    fetchAllInitialData();
+});
+</script>   

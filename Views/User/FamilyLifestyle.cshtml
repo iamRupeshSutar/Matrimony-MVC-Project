@@ -1,0 +1,864 @@
+﻿@model GSTLibrary.User
+
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Family & Lifestyle Details</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+    <script src="@Url.Content("~/Scripts/Prasad/Register.js")"></script>
+
+    <style>
+        :root {
+            --primary-color: #6366F1;
+            --completed-color: #22C55E; /* Green color for valid/completed fields */
+            --background-color: #F3F4F6;
+            --error-color: #EF4444;
+            --brand-pink: rgb(190, 24, 93);
+            --border-color: #e8dee0; /* From the search view */
+            --secondary: #e1b555; /* From the search view */
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--background-color);
+        }
+
+        .form-wrapper {
+            box-shadow: 0 20px 50px -15px rgba(0, 0, 0, 0.2);
+        }
+
+        .input-field {
+            transition: all 0.3s ease;
+            background-color: #F9FAFB;
+        }
+
+            .input-field:focus, .input-field:focus-within {
+                box-shadow: 0 0 0 3px rgba(190, 24, 93, 0.3);
+                background-color: #fff;
+                border-color: var(--brand-pink);
+            }
+
+        .input-error {
+            border-color: var(--error-color) !important;
+        }
+
+        /* Style for completed/valid fields for normal inputs */
+        .input-completed {
+            border-color: var(--completed-color) !important;
+        }
+
+        .error-message {
+            color: var(--error-color);
+            font-size: 0.8rem;
+            height: 1rem;
+            margin-top: 0.25rem;
+        }
+
+        /* Stepper Styling */
+        .stepper-item .stepper-circle {
+            background-color: #fff;
+            border-color: #d1d5db;
+            color: #6b7280;
+            transition: all 0.4s ease;
+        }
+
+        .stepper-item .stepper-label {
+            color: #6b7280;
+            transition: all 0.4s ease;
+        }
+
+        .stepper-item.completed .stepper-circle {
+            background-color: var(--brand-pink);
+            border-color: var(--brand-pink);
+            color: white;
+        }
+
+        .stepper-item.completed .stepper-label {
+            color: #1f2937;
+            font-weight: 500;
+        }
+
+        .stepper-item.active .stepper-circle {
+            background-color: var(--brand-pink);
+            border-color: var(--brand-pink);
+            color: white;
+            transform: scale(1.1);
+            box-shadow: 0 4px 12px rgba(190, 24, 93, 0.3);
+        }
+
+        .stepper-item.active .stepper-label {
+            color: var(--brand-pink);
+            font-weight: 600;
+        }
+
+        .connector-line {
+            background-color: #e5e7eb;
+            transition: background-color 0.4s ease;
+        }
+
+            .connector-line.completed {
+                background-color: var(--brand-pink);
+            }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #d1d5db;
+            border-radius: 6px;
+        }
+
+            .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+                background: #9ca3af;
+            }
+
+        /* --- Custom Dropdown Styles from the Search view --- */
+        .custom-select-search {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #e8dee0;
+            border-radius: 6px;
+            margin-bottom: 5px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+
+            .custom-select-search:focus {
+                outline: none;
+                border-color: var(--secondary);
+            }
+
+        .custom-select-options {
+            padding-top: 50px;
+        }
+
+        .custom-select-search-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 8px;
+            background-color: #fff;
+            border-bottom: 1px solid #e8dee0;
+            z-index: 101;
+        }
+
+        .custom-select-container {
+            position: relative;
+        }
+
+            .custom-select-container .custom-select-value {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 9px 12px;
+                background-color: #fafafa;
+                border: 1px solid var(--border-color);
+                border-radius: 6px;
+                cursor: pointer;
+                transition: all 0.2s ease-in-out;
+                height: 42px;
+                color: #374151; /* Default text color */
+            }
+
+                .custom-select-container .custom-select-value::after {
+                    content: '\f078';
+                    font-family: 'Font Awesome 5 Free';
+                    font-weight: 900;
+                    color: #999;
+                    transition: transform 0.3s ease;
+                }
+
+            .custom-select-container.open .custom-select-value {
+                border-color: var(--secondary);
+                box-shadow: 0 0 0 3px rgba(225, 181, 85, 0.15);
+            }
+
+                .custom-select-container.open .custom-select-value::after {
+                    transform: rotate(180deg);
+                }
+
+            /* Style for when a value is selected - BORDER ONLY */
+            .custom-select-container.selected .custom-select-value {
+                border-color: var(--completed-color); /* Green border */
+            }
+
+            /* Style for when there is an error - BORDER ONLY */
+            .custom-select-container.error .custom-select-value {
+                border-color: var(--error-color); /* Red border */
+            }
+
+        .custom-select-options {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: #fff;
+            border: 1px solid #e8dee0;
+            border-radius: 8px;
+            margin-top: 6px;
+            max-height: 220px;
+            overflow-y: auto;
+            z-index: 100;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+        }
+
+        .custom-select-container.open .custom-select-options {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .custom-select-options ul {
+            list-style: none;
+            padding: 5px;
+            margin: 0;
+        }
+
+        .custom-select-options li {
+            padding: 10px 12px;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: background-color 0.2s ease;
+        }
+
+            .custom-select-options li:hover {
+                background-color: #f3f4f6;
+            }
+
+            .custom-select-options li.selected {
+                background-color: var(--brand-pink);
+                color: white;
+                font-weight: 500;
+            }
+
+        .custom-select-options::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .custom-select-options::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .custom-select-options::-webkit-scrollbar-thumb {
+            background: #cccccc;
+            border-radius: 10px;
+        }
+
+            .custom-select-options::-webkit-scrollbar-thumb:hover {
+                background: #aaaaaa;
+            }
+    </style>
+</head>
+<body class="p-4 flex items-center justify-center min-h-screen">
+
+    <div class="w-full max-w-5xl mx-auto">
+        <div class="text-center mb-6 animate__animated animate__fadeInDown">
+            <h1 class="text-3xl md:text-4xl font-bold text-gray-800">Profile Setup</h1>
+        </div>
+
+        <div class="bg-white rounded-xl overflow-hidden form-wrapper animate__animated animate__fadeInUp flex flex-col h-[90vh] max-h-[800px]">
+
+            <div class="p-6 border-b border-gray-200 shrink-0">
+                <div class="flex items-center">
+                    @{ var step = ViewBag.Step ?? 2; }
+
+                    <div class="stepper-item flex-1 text-center @(step > 1 ? "completed" : "") @(step == 1 ? "active" : "")">
+                        <div class="stepper-circle w-10 h-10 mx-auto border-2 rounded-full flex items-center justify-center">
+                            <i class="@(step > 1 ? "fas fa-check" : "fas fa-user")"></i>
+                        </div>
+                        <p class="stepper-label mt-2 text-sm">Personal Details</p>
+                    </div>
+                    <div class="flex-1 h-1 connector-line @(step > 1 ? "completed" : "bg-gray-200")"></div>
+
+                    <div class="stepper-item flex-1 text-center @(step > 2 ? "completed" : "") @(step == 2 ? "active" : "")">
+                        <div class="stepper-circle w-10 h-10 mx-auto border-2 rounded-full flex items-center justify-center">
+                            <i class="@(step > 2 ? "fas fa-check" : "fas fa-users")"></i>
+                        </div>
+                        <p class="stepper-label mt-2 text-sm">Family & Lifestyle</p>
+                    </div>
+                    <div class="flex-1 h-1 connector-line @(step > 2 ? "completed" : "bg-gray-200")"></div>
+
+                    <div class="stepper-item flex-1 text-center @(step > 3 ? "completed" : "") @(step == 3 ? "active" : "")">
+                        <div class="stepper-circle w-10 h-10 mx-auto border-2 rounded-full flex items-center justify-center">
+                            <i class="@(step > 3 ? "fas fa-check" : "fas fa-praying-hands")"></i>
+                        </div>
+                        <p class="stepper-label mt-2 text-sm">Religion & Astrology</p>
+                    </div>
+                    <div class="flex-1 h-1 connector-line @(step > 3 ? "completed" : "bg-gray-200")"></div>
+
+                    <div class="stepper-item flex-1 text-center @(step > 4 ? "completed" : "") @(step == 4 ? "active" : "")">
+                        <div class="stepper-circle w-10 h-10 mx-auto border-2 rounded-full flex items-center justify-center">
+                            <i class="@(step > 4 ? "fas fa-check" : "fas fa-heart")"></i>
+                        </div>
+                        <p class="stepper-label mt-2 text-sm">Partner Preferences</p>
+                    </div>
+                    <div class="flex-1 h-1 connector-line @(step > 4 ? "completed" : "bg-gray-200")"></div>
+
+                    <div class="stepper-item flex-1 text-center @(step > 5 ? "completed" : "") @(step == 5 ? "active" : "")">
+                        <div class="stepper-circle w-10 h-10 mx-auto border-2 rounded-full flex items-center justify-center">
+                            <i class="@(step > 5 ? "fas fa-check" : "fas fa-briefcase")"></i>
+                        </div>
+                        <p class="stepper-label mt-2 text-sm">Contact & Career</p>
+                    </div>
+                </div>
+            </div>
+            <div class="grow overflow-y-auto custom-scrollbar">
+                @using (Html.BeginForm("FamilyLifestyle", "User", FormMethod.Post, new { @id = "familyForm", @class = "p-6 md:p-8", novalidate = "novalidate" }))
+                {
+                    @Html.AntiForgeryToken()
+                    @Html.ValidationSummary(true, "", new { @class = "text-danger hidden" })
+
+                    <div class="text-left mb-6 bg-blue-50 border border-blue-200 p-3 rounded-lg">
+                        <p class="text-sm text-blue-800"><i class="fas fa-info-circle mr-2"></i>Please fill in your family and lifestyle details. Fields marked with a red <span class="text-red-500 font-semibold">*</span> are mandatory.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
+                        <div>
+                            <label for="FatherName" class="block text-sm font-medium text-gray-700 mb-1">Father's Name<span class="text-red-500 ml-1">*</span></label>
+                            <div class="relative">
+                                @* ✅ CHANGE 1: Added maxlength attribute for Father's Name *@
+                                @Html.TextBoxFor(model => model.FatherName, new { @class = "input-field w-full pl-4 pr-10 py-2.5 rounded-lg border border-gray-300", placeholder = "Enter Father's Name", maxlength = "20" })
+                                <i class="fas fa-user-tie absolute right-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                            </div>
+                            <p id="FatherNameError" class="error-message"></p>
+                        </div>
+
+                        <div>
+                            <label for="fatheroccupation" class="block text-sm font-medium text-gray-700 mb-1">Father's Occupation<span class="text-red-500 ml-1">*</span></label>
+                            <div class="relative">
+                                <select id="fatheroccupation" name="FatherOccupation" class="input-field w-full pl-4 pr-10 py-2.5 rounded-lg border border-gray-300 appearance-none">
+                                    <option value="">Select Occupation</option>
+                                </select>
+                                <i class="fas fa-briefcase absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"></i>
+                            </div>
+                            <p id="fatheroccupationError" class="error-message"></p>
+                        </div>
+
+                        <div>
+                            <label for="MotherName" class="block text-sm font-medium text-gray-700 mb-1">Mother's Name<span class="text-red-500 ml-1">*</span></label>
+                            <div class="relative">
+                                @* ✅ CHANGE 2: Added maxlength attribute for Mother's Name *@
+                                @Html.TextBoxFor(model => model.MotherName, new { @class = "input-field w-full pl-4 pr-10 py-2.5 rounded-lg border border-gray-300", placeholder = "Enter Mother's Name", maxlength = "20" })
+                                <i class="fas fa-user-alt absolute right-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                            </div>
+                            <p id="MotherNameError" class="error-message"></p>
+                        </div>
+
+                        <div>
+                            <label for="motheroccupation" class="block text-sm font-medium text-gray-700 mb-1">Mother's Occupation<span class="text-red-500 ml-1">*</span></label>
+                            <div class="relative">
+                                <select id="motheroccupation" name="MotherOccupation" class="input-field w-full pl-4 pr-10 py-2.5 rounded-lg border border-gray-300 appearance-none">
+                                    <option value="">Select Occupation</option>
+                                </select>
+                                <i class="fas fa-briefcase absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"></i>
+                            </div>
+                            <p id="motheroccupationError" class="error-message"></p>
+                        </div>
+
+                        <div>
+                            <label for="numberofbrothers" class="block text-sm font-medium text-gray-700 mb-1">Number of Brothers<span class="text-red-500 ml-1">*</span></label>
+                            <div class="relative">
+                                <select id="numberofbrothers" name="BrotherCount" class="input-field w-full pl-4 pr-10 py-2.5 rounded-lg border border-gray-300 appearance-none">
+                                    <option value="">Select count</option>
+                                    @for (int i = 0; i <= 5; i++)
+                                    {
+                                        <option value="@i">@i</option>
+                                    }    
+                                </select>
+                                <i class="fas fa-male absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"></i>
+                            </div>
+                            <p id="numberofbrothersError" class="error-message"></p>
+                        </div>
+
+                        <div>
+                            <label for="marriedbrothers" class="block text-sm font-medium text-gray-700 mb-1">Married Brothers<span class="text-red-500 ml-1">*</span></label>
+                            <div class="relative">
+                                <select id="marriedbrothers" name="MarriedBrotherCount" class="input-field w-full pl-4 pr-10 py-2.5 rounded-lg border border-gray-300 appearance-none">
+                                    <option value="">Select count</option>
+                                    @* Options will be populated by JavaScript *@
+                                </select>
+                                <i class="fas fa-ring absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"></i>
+                            </div>
+                            <p id="marriedbrothersError" class="error-message"></p>
+                        </div>
+
+                        <div>
+                            <label for="numberofsisters" class="block text-sm font-medium text-gray-700 mb-1">Number of Sisters<span class="text-red-500 ml-1">*</span></label>
+                            <div class="relative">
+                                <select id="numberofsisters" name="SisterCount" class="input-field w-full pl-4 pr-10 py-2.5 rounded-lg border border-gray-300 appearance-none">
+                                    <option value="">Select count</option>
+                                    @for (int i = 0; i <= 5; i++)
+                                    {
+                                        <option value="@i">@i</option>
+                                    }
+                                </select>
+                                <i class="fas fa-female absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"></i>
+                            </div>
+                            <p id="numberofsistersError" class="error-message"></p>
+                        </div>
+
+                        <div>
+                            <label for="marriedsisters" class="block text-sm font-medium text-gray-700 mb-1">Married Sisters<span class="text-red-500 ml-1">*</span></label>
+                            <div class="relative">
+                                <select id="marriedsisters" name="MarriedSisterCount" class="input-field w-full pl-4 pr-10 py-2.5 rounded-lg border border-gray-300 appearance-none">
+                                    <option value="">Select count</option>
+                                    @* Options will be populated by JavaScript *@
+                                </select>
+                                <i class="fas fa-ring absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"></i>
+                            </div>
+                            <p id="marriedsistersError" class="error-message"></p>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <div class="p-6 bg-gray-50 border-t border-gray-200 shrink-0 flex items-center justify-center space-x-4">
+                <a href="@Url.Action("PersonalDetail","User")" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 px-6 rounded-lg shadow-sm transition duration-200 flex items-center">
+                    <i class="fas fa-arrow-left mr-2"></i>Back
+                </a>
+                <button type="button" id="btnContinue" class="bg-pink-700 hover:bg-pink-800 text-white font-semibold py-2 px-8 rounded-lg shadow-md hover:shadow-lg transition duration-200 transform hover:-translate-y-0.5 flex items-center justify-center">
+                    <span>Continue</span><i class="fas fa-arrow-right ml-2"></i>
+                </button>
+                <button type="button" id="btnClear" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 px-6 rounded-lg shadow-sm transition duration-200 flex items-center">
+                    <i class="fas fa-undo mr-2"></i>Clear
+                </button>
+                <a href="@Url.Action("Register", "User")" class="bg-red-100 hover:bg-red-200 text-red-700 font-semibold py-2 px-6 rounded-lg shadow-sm transition duration-200 flex items-center">
+                    <i class="fas fa-times mr-2"></i>Cancel
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Custom Dropdown JS from the search page ---
+        function initializeCustomSelect(selector) {
+            $(selector).each(function () {
+                const $originalSelect = $(this);
+                const isPlaceholder = $originalSelect.find('option:first').val() === '';
+
+                if ($originalSelect.parent().is('.custom-select-container')) {
+                    $originalSelect.parent().find('.custom-select-value, .custom-select-options').remove();
+                } else {
+                    $originalSelect.wrap('<div class="custom-select-container"></div>');
+                }
+
+                $originalSelect.hide();
+                const $container = $originalSelect.parent();
+                $container.append('<div class="custom-select-value"></div>');
+                $container.append(`
+                    <div class="custom-select-options">
+                        <div class="custom-select-search-container">
+                            <input type="text" class="custom-select-search" placeholder="Search...">
+                        </div>
+                        <ul></ul>
+                    </div>
+                `);
+
+                const $valueDisplay = $container.find('.custom-select-value');
+                const $optionsList = $container.find('.custom-select-options ul');
+                const $searchInput = $container.find('.custom-select-search');
+
+                function updateOptions() {
+                    $optionsList.empty();
+                    $originalSelect.find('option').each(function () {
+                        const $option = $(this);
+                        const text = $option.text();
+                        const value = $option.val();
+                        const $li = $('<li></li>').text(text).attr('data-value', value);
+                        if ($originalSelect.val() === value) {
+                            $li.addClass('selected');
+                            $valueDisplay.text(text);
+                        }
+                        $optionsList.append($li);
+                    });
+                }
+                updateOptions();
+
+                if ($originalSelect.val()) {
+                    $container.addClass('selected');
+                }
+
+                $searchInput.on('keyup', function () {
+                    const filter = $(this).val().toUpperCase();
+                    $optionsList.find('li').each(function () {
+                        const $li = $(this);
+                        const text = $li.text().toUpperCase();
+                        if (text.indexOf(filter) > -1) {
+                            $li.show();
+                        } else {
+                            $li.hide();
+                        }
+                    });
+                });
+
+                $searchInput.on('click', function (e) {
+                    e.stopPropagation();
+                });
+
+                $valueDisplay.on('click', function (e) {
+                    e.stopPropagation();
+                    $('.custom-select-container').not($container).removeClass('open');
+                    $container.toggleClass('open');
+                    if ($container.hasClass('open')) {
+                        $searchInput.val('').focus().trigger('keyup');
+                    }
+                });
+
+                $optionsList.on('click', 'li', function () {
+                    const $li = $(this);
+                    const value = $li.attr('data-value');
+                    const text = $li.text();
+
+                    $originalSelect.val(value).trigger('change');
+                    $valueDisplay.text(text);
+                    $optionsList.find('.selected').removeClass('selected');
+                    $li.addClass('selected');
+                    $container.removeClass('open');
+                    $searchInput.val('').trigger('keyup');
+
+                    if (value === '') {
+                        $container.removeClass('selected');
+                    } else {
+                        $container.addClass('selected');
+                    }
+                    $container.removeClass('error');
+                    $container.siblings('.error-message').text('');
+                });
+
+                $originalSelect.on('change', function() {
+                    const value = $(this).val();
+                    const text = $(this).find('option:selected').text();
+                    $valueDisplay.text(text);
+                    $optionsList.find('.selected').removeClass('selected');
+                    $optionsList.find(`li[data-value="${value}"]`).addClass('selected');
+                    if (value === '') {
+                        $container.removeClass('selected');
+                    } else {
+                        $container.addClass('selected');
+                    }
+                });
+            });
+        }
+
+        $(function () {
+            // --- TOASTR CONFIGURATION ---
+            toastr.options = {
+                "closeButton": true, "progressBar": true, "positionClass": "toast-top-right",
+            };
+
+            // --- FIELD REFERENCES ---
+            const fields = {
+                FatherName: $('#FatherName'),
+                fatheroccupation: $('#fatheroccupation'),
+                MotherName: $('#MotherName'),
+                motheroccupation: $('#motheroccupation'),
+                numberofbrothers: $('#numberofbrothers'),
+                marriedbrothers: $('#marriedbrothers'),
+                numberofsisters: $('#numberofsisters'),
+                marriedsisters: $('#marriedsisters')
+            };
+
+            // --- VALIDATION HELPERS ---
+            const showError = (field, message) => {
+                const fieldId = field.attr('id');
+                const $errorElement = $('#' + fieldId + 'Error');
+
+                if (field.is('select')) {
+                    const $container = field.siblings('.custom-select-container');
+                    $container.addClass('error').removeClass('selected');
+                } else {
+                    field.addClass('input-error').removeClass('input-completed');
+                }
+
+                $errorElement.text(message);
+            };
+
+            const clearError = (field) => {
+                const fieldId = field.attr('id');
+                const $errorElement = $('#' + fieldId + 'Error');
+
+                if (field.is('select')) {
+                    const $container = field.siblings('.custom-select-container');
+                    $container.removeClass('error');
+                    if (field.val()) {
+                        $container.addClass('selected');
+                    } else {
+                        $container.removeClass('selected');
+                    }
+                } else {
+                    field.removeClass('input-error');
+                    if (field.val()) {
+                         field.addClass('input-completed');
+                    } else {
+                        field.removeClass('input-completed');
+                    }
+                }
+
+                $errorElement.text('');
+            };
+
+            const clearAllErrors = () => {
+                Object.values(fields).forEach(field => clearError(field));
+            };
+
+            // ✅ CHANGE 3: Add event listeners for real-time name validation
+            $('#FatherName, #MotherName').on('input', function() {
+                const originalValue = $(this).val();
+                // Allows letters, spaces, and dots. Removes everything else.
+                const sanitizedValue = originalValue.replace(/[^a-zA-Z\s.]/g, '');
+                if (originalValue !== sanitizedValue) {
+                    $(this).val(sanitizedValue);
+                }
+            });
+
+
+            // --- EVENT HANDLERS ---
+            $('input.input-field').on('input', function() {
+                const $field = $(this);
+                clearError($field);
+                if ($field.val()) {
+                    $field.addClass('input-completed');
+                } else {
+                    $field.removeClass('input-completed');
+                }
+            });
+
+            $('select.input-field').on('change', function() {
+                const $field = $(this);
+                clearError($field);
+            });
+
+            $('#btnClear').click(function () {
+                $('#familyForm')[0].reset();
+                $('input.input-field').removeClass('input-completed input-error');
+                $('.custom-select-container').removeClass('selected open error');
+                $('select.input-field').each(function() {
+                   $(this).val('').trigger('change');
+                });
+                clearAllErrors();
+                Swal.fire({
+                    toast: true, icon: 'info', title: 'Form has been cleared!',
+                    position: 'top-end', showConfirmButton: false, timer: 2000, timerProgressBar: true
+                });
+            });
+
+            // ✅ CHANGE 4: Function to dynamically update married sibling dropdowns
+            function updateMarriedCountDropdown(totalSelector, marriedSelector) {
+                const totalCount = parseInt($(totalSelector).val(), 10);
+                const $marriedDropdown = $(marriedSelector);
+                const currentMarriedVal = $marriedDropdown.val();
+
+                if (isNaN(totalCount)) {
+                    $marriedDropdown.html('<option value="">Select count</option>');
+                } else {
+                    let options = '<option value="">Select count</option>';
+                    for (let i = 0; i <= totalCount; i++) {
+                        options += `<option value="${i}">${i}</option>`;
+                    }
+                    $marriedDropdown.html(options);
+
+                    // If the previous selection is still valid, restore it
+                    if (currentMarriedVal !== null && parseInt(currentMarriedVal, 10) <= totalCount) {
+                        $marriedDropdown.val(currentMarriedVal);
+                    }
+                }
+                // Re-initialize the custom UI for the dropdown that was just changed
+                initializeCustomSelect(marriedSelector);
+                clearError($marriedDropdown); // Clear any old errors
+            }
+
+            // ✅ CHANGE 5: Attach change events to total sibling dropdowns
+            $('#numberofbrothers').on('change', function() {
+                updateMarriedCountDropdown('#numberofbrothers', '#marriedbrothers');
+            });
+
+            $('#numberofsisters').on('change', function() {
+                updateMarriedCountDropdown('#numberofsisters', '#marriedsisters');
+            });
+
+
+            // --- FORM VALIDATION LOGIC ---
+            function validateForm() {
+                clearAllErrors();
+
+                // ✅ CHANGE 6: Updated validation rules for names
+                const validationRules = [
+                    { field: fields.FatherName, check: (val) => !val, message: "Father's name is required." },
+                    { field: fields.FatherName, check: (val) => val && val.length > 20, message: "Name cannot exceed 20 characters." },
+                    { field: fields.FatherName, check: (val) => val && !/^[a-zA-Z\s.]+$/.test(val), message: "Please enter a valid name." },
+                    { field: fields.fatheroccupation, check: (val) => !val, message: "Please select father's occupation." },
+                    { field: fields.MotherName, check: (val) => !val, message: "Mother's name is required." },
+                    { field: fields.MotherName, check: (val) => val && val.length > 20, message: "Name cannot exceed 20 characters." },
+                    { field: fields.MotherName, check: (val) => val && !/^[a-zA-Z\s.]+$/.test(val), message: "Please enter a valid name." },
+                    { field: fields.motheroccupation, check: (val) => !val, message: "Please select mother's occupation." },
+                    { field: fields.numberofbrothers, check: (val) => val === '', message: "Please select the number of brothers." },
+                    { field: fields.marriedbrothers, check: (val) => val === '', message: "Please select the number of married brothers." },
+                    { field: fields.numberofsisters, check: (val) => val === '', message: "Please select the number of sisters." },
+                    { field: fields.marriedsisters, check: (val) => val === '', message: "Please select the number of married sisters." }
+                ];
+
+                let firstInvalidField = null;
+
+                for (const rule of validationRules) {
+                    const value = rule.field.val() ? rule.field.val().trim() : '';
+                    if (rule.check(value)) {
+                        showError(rule.field, rule.message);
+                        if (!firstInvalidField) {
+                            firstInvalidField = rule.field;
+                        }
+                    }
+                }
+
+                const totalBrothers = parseInt(fields.numberofbrothers.val(), 10);
+                const marriedBrothers = parseInt(fields.marriedbrothers.val(), 10);
+                if (!isNaN(totalBrothers) && !isNaN(marriedBrothers) && marriedBrothers > totalBrothers) {
+                    showError(fields.marriedbrothers, 'Married brothers cannot exceed total brothers.');
+                    if (!firstInvalidField) {
+                        firstInvalidField = fields.marriedbrothers;
+                    }
+                }
+
+                const totalSisters = parseInt(fields.numberofsisters.val(), 10);
+                const marriedSisters = parseInt(fields.marriedsisters.val(), 10);
+                if (!isNaN(totalSisters) && !isNaN(marriedSisters) && marriedSisters > totalSisters) {
+                    showError(fields.marriedsisters, 'Married sisters cannot exceed total sisters.');
+                    if (!firstInvalidField) {
+                        firstInvalidField = fields.marriedsisters;
+                    }
+                }
+
+                if (firstInvalidField) {
+                    if (firstInvalidField.is('select')) {
+                        firstInvalidField.siblings('.custom-select-container')[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    } else {
+                        firstInvalidField[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                    return false;
+                }
+
+                return true;
+            }
+
+            // --- CONTINUE BUTTON HANDLER ---
+            $('#btnContinue').click(function () {
+                if (validateForm()) {
+                    const model = $('#familyForm').serialize();
+                    $.ajax({
+                        url: '@Url.Action("FamilyLifestyle", "User")',
+                        type: 'POST',
+                        data: model,
+                        success: function (response) {
+                            if (response.success) {
+                                toastr.success('Details Saved! Moving to the next step.');
+                                setTimeout(function () {
+                                    window.location.href = '@Url.Action("Religion", "User")';
+                                }, 5000);
+                            } else {
+                                toastr.error(response.message || 'An unknown error occurred.');
+                            }
+                        },
+                        error: function () {
+                            toastr.error('Could not connect to the server.', 'Server Error');
+                        }
+                    });
+                }
+            });
+
+            // --- PREFILL DATA & DROPDOWNS ON PAGE LOAD ---
+            function loadDropdown(element, url, data, selectedValue) {
+                $.post(url, data, function (response) {
+                    element.empty().append('<option value="">Select</option>');
+                    if (response) {
+                        $.each(response, function (i, item) {
+                            element.append($('<option>', { value: item.Value, text: item.Text }));
+                        });
+                        if (selectedValue) {
+                            element.val(selectedValue);
+                        }
+                    }
+                    initializeCustomSelect(element);
+                }).fail(() => {
+                    console.error("Failed to load dropdown for: " + element.attr('id'));
+                    initializeCustomSelect(element);
+                });
+            }
+
+            $.get('@Url.Action("LoadFamilyLifestyle", "User")', function (data) {
+                if (data) {
+                    fields.FatherName.val(data.FatherName).trigger('input');
+                    fields.MotherName.val(data.MotherName).trigger('input');
+
+                    loadDropdown(fields.fatheroccupation, '/User/GetOccupations', {}, data.FatherOccupation);
+                    loadDropdown(fields.motheroccupation, '/User/GetOccupations', {}, data.MotherOccupation);
+
+                    fields.numberofbrothers.val(data.BrotherCount);
+                    fields.numberofsisters.val(data.SisterCount);
+
+                    // Initialize the total count dropdowns first
+                    initializeCustomSelect(fields.numberofbrothers);
+                    initializeCustomSelect(fields.numberofsisters);
+
+                    // Then update the married count dropdowns based on the loaded values
+                    updateMarriedCountDropdown('#numberofbrothers', '#marriedbrothers');
+                    updateMarriedCountDropdown('#numberofsisters', '#marriedsisters');
+
+                    // Set the saved values for married siblings after their options are populated
+                    if (data.MarriedBrotherCount !== null) {
+                         fields.marriedbrothers.val(data.MarriedBrotherCount).trigger('change');
+                    }
+                     if (data.MarriedSisterCount !== null) {
+                         fields.marriedsisters.val(data.MarriedSisterCount).trigger('change');
+                    }
+
+                } else {
+                    // Load empty dropdowns if there is no saved data
+                    loadDropdown(fields.fatheroccupation, '/User/GetOccupations', {});
+                    loadDropdown(fields.motheroccupation, '/User/GetOccupations', {});
+                    initializeCustomSelect(fields.numberofbrothers);
+                    initializeCustomSelect(fields.marriedbrothers);
+                    initializeCustomSelect(fields.numberofsisters);
+                    initializeCustomSelect(fields.marriedsisters);
+                }
+            }).fail(() => {
+                console.error("Failed to load existing family data.");
+                loadDropdown(fields.fatheroccupation, '/User/GetOccupations', {});
+                loadDropdown(fields.motheroccupation, '/User/GetOccupations', {});
+                initializeCustomSelect(fields.numberofbrothers);
+                initializeCustomSelect(fields.marriedbrothers);
+                initializeCustomSelect(fields.numberofsisters);
+                initializeCustomSelect(fields.marriedsisters);
+            });
+
+            // Close dropdowns when clicking outside
+            $(document).on('click', function () {
+                $('.custom-select-container').removeClass('open');
+            });
+        });
+    </script>
+</body>
+</html>

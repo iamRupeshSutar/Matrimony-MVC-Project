@@ -1,0 +1,72 @@
+﻿/* Reset & Base */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(to right, #e0f7fa, #ffffff);
+    margin: 0;
+    padding: 0;
+    color: #333;
+}
+
+/* Container */
+.otp-container {
+    max-width: 400px;
+    margin: 100px auto;
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    text-align: center;
+}
+
+    /* Headings */
+    .otp-container h2 {
+        margin-bottom: 10px;
+        color: #00796b;
+    }
+
+/* Form */
+.form-group {
+    margin-top: 15px;
+    text-align: left;
+}
+
+.form-control {
+    width: 100%;
+    padding: 10px;
+    font-size: 16px;
+    margin-top: 5px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+}
+
+/* Buttons */
+.btn-submit, .btn-resend {
+    margin-top: 15px;
+    padding: 10px 20px;
+    font-size: 16px;
+    border: none;
+    border-radius: 6px;
+    background-color: #00796b;
+    color: white;
+    cursor: pointer;
+}
+
+.btn-resend {
+    background-color: #0288d1;
+}
+
+    .btn-submit:hover,
+    .btn-resend:hover {
+        opacity: 0.9;
+    }
+
+/* Back Link */
+.back-link {
+    margin-top: 20px;
+}
+
+/* Message */
+.message {
+    margin-top: 10px;
+    font-weight: bold;
+}

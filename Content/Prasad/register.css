@@ -1,0 +1,224 @@
+﻿/* Base Styles */
+body {
+    font-family: 'Montserrat', sans-serif;
+    color: #333;
+    overflow-x: hidden;
+}
+
+/* Container Styles */
+.matrimony-container {
+    min-height: 100vh;
+    background-color: #f9f5f0;
+}
+
+/* Hero Section (Left Side) */
+.matrimony-hero {
+    background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), 
+                url('https://images.unsplash.com/photo-1519225421980-715cb0215aed?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80');
+    background-size: cover;
+    background-position: center;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+.hero-content {
+    text-align: center;
+    color: white;
+    padding: 2rem;
+    z-index: 2;
+}
+
+.matrimony-brand {
+    font-family: 'Dancing Script', cursive;
+    font-size: 5rem;
+    margin-bottom: 1rem;
+    color: #fff;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.matrimony-tagline {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: 300;
+    letter-spacing: 1px;
+}
+
+/* Form Section (Right Side) */
+.matrimony-form-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 2rem;
+    height: 100vh;
+    overflow-y: auto;
+}
+
+.matrimony-form-card {
+    background: white;
+    border-radius: 15px;
+    padding: 2.5rem;
+    max-width: 600px;
+    margin: 0 auto;
+    border: 1px solid #e8d8d0;
+}
+
+.form-header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+}
+
+.form-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    color: #8b0000;
+    margin-bottom: 0.5rem;
+}
+
+.form-subtitle {
+    color: #666;
+    margin-bottom: 1.5rem;
+}
+
+.form-steps {
+    display: flex;
+    justify-content: center;
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+}
+
+.step {
+    font-weight: 600;
+    color: #aaa;
+    position: relative;
+}
+
+.step.active {
+    color: #8b0000;
+}
+
+.step.active:after {
+    content: '';
+    position: absolute;
+    bottom: -8px;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: #8b0000;
+    border-radius: 3px;
+}
+
+/* Form Elements */
+.section-title {
+    font-family: 'Playfair Display', serif;
+    color: #8b0000;
+    font-size: 1.2rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid #f0e0e0;
+}
+
+.form-label {
+    font-weight: 600;
+    color: #555;
+    margin-bottom: 0.5rem;
+    display: block;
+}
+
+.matrimony-input {
+    padding: 0.75rem 1rem;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    transition: all 0.3s;
+}
+
+.matrimony-input:focus {
+    border-color: #8b0000;
+    box-shadow: 0 0 0 0.25rem rgba(139, 0, 0, 0.15);
+}
+
+/* Button Styles */
+.matrimony-btn {
+    background: linear-gradient(to right, #8b0000, #a52a2a);
+    color: white;
+    border: none;
+    padding: 0.75rem;
+    border-radius: 8px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    transition: all 0.3s;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.matrimony-btn:hover {
+    background: linear-gradient(to right, #a52a2a, #8b0000);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 8px rgba(0, 0, 0, 0.15);
+    color: white;
+}
+
+/* Footer Styles */
+.matrimony-footer {
+    text-align: center;
+    margin-top: 2rem;
+    color: #666;
+}
+
+.footer-links {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 0.5rem;
+}
+
+.footer-links a {
+    color: #666;
+    text-decoration: none;
+    transition: color 0.3s;
+}
+
+.footer-links a:hover {
+    color: #8b0000;
+}
+
+.copyright {
+    font-size: 0.85rem;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+    .matrimony-form-container {
+        padding: 1.5rem;
+        height: auto;
+    }
+    
+    .matrimony-form-card {
+        padding: 1.5rem;
+    }
+    
+    .matrimony-brand {
+        font-size: 3.5rem;
+    }
+    
+    .matrimony-tagline {
+        font-size: 1.2rem;
+    }
+}
+
+/* Animation for form elements */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.form-body > * {
+    animation: fadeIn 0.5s ease-out forwards;
+}
+
+.form-body > *:nth-child(1) { animation-delay: 0.1s; }
+.form-body > *:nth-child(2) { animation-delay: 0.2s; }
+.form-body > *:nth-child(3) { animation-delay: 0.3s; }
+.form-body > *:nth-child(4) { animation-delay: 0.4s; }

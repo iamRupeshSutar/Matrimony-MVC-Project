@@ -1,0 +1,599 @@
+﻿@*
+    This Razor partial view file is designed to display a detailed list of data within a modal dialog.
+    It is built to be dynamic, generating table columns based on the headers provided in the ViewModel.
+
+    Key Features:
+    - Renders a table from a System.Data.DataTable passed in the model.
+    - Includes dynamic filtering controls: a date range picker or age/gender filters depending on the view model's title.
+    - Implements a custom search box for the table.
+    - Provides comprehensive export functionality with consistent branding and styling:
+        - If rows are selected, exports only selected rows.
+        - If no rows are selected, exports all currently visible (filtered) rows.
+        - Supported formats: PDF, Excel, CSV, and Print.
+    - Uses DataTables.net for robust table features like pagination and sorting.
+    - All necessary JavaScript logic is self-contained within this partial view for easy integration.
+*@
+@using System.Data
+@using System.Web.Script.Serialization
+@model AdminLayer.AdminProperties.DetailsListViewModel
+
+<style>
+    /* This style block ensures table content is not truncated inside the modal */
+    #modalDataTable tbody td {
+        white-space: normal;
+        overflow: visible;
+        text-overflow: initial;
+        text-align: center; /* Centering all body cells */
+    }
+
+    #modalDataTable thead th {
+        text-align: center; /* Centering all header cells */
+    }
+
+    /* Smaller fonts for a more compact view */
+    .modal-header h3 {
+        font-size: 1rem; /* text-base */
+    }
+
+    .modal-body, .reportrange, #modalCustomSearch, #ageFilter, #genderFilter {
+        font-size: 0.8125rem; /* 13px */
+    }
+
+    #modalDataTable thead th,
+    #modalDataTable tbody td {
+        font-size: 0.8125rem; /* 13px */
+        padding: 6px 4px !important; /* Reduced padding for compactness */
+    }
+
+    .dataTables_wrapper .dataTables_info,
+    .dataTables_wrapper .dataTables_paginate .paginate_button {
+        font-size: 0.75rem; /* text-xs */
+    }
+
+    .export-buttons .btn {
+        padding: 0.25rem 0.5rem;
+        font-size: 0.75rem;
+    }
+</style>
+
+@functions {
+    public HtmlString GetStatusBadge(string status)
+    {
+        string badgeClass = "bg-secondary";
+        switch (status)
+        {
+            case "Verified": badgeClass = "bg-success"; break;
+            case "Rejected": case "Ban": badgeClass = "bg-danger"; break;
+        }
+        return new HtmlString($"<span class=\"badge {badgeClass}\">{status ?? "N/A"}</span>");
+    }
+
+    public HtmlString GetPlanBadge(string planName)
+    {
+        string badgeClass = "bg-light text-dark";
+        switch (planName)
+        {
+            case "Gold Plan": badgeClass = "bg-warning"; break;
+            case "Silver Plan": badgeClass = "bg-secondary"; break;
+            case "Premium Gold Plan": badgeClass = "bg-success"; break;
+            case "Elite Membership": badgeClass = "bg-primary"; break;
+            case "Diamond Plan": badgeClass = "bg-info"; break;
+        }
+        return new HtmlString($"<span class=\"badge {badgeClass}\">{planName ?? "N/A"}</span>");
+    }
+
+    public HtmlString GetGenderBadge(string gender)
+    {
+        if (string.IsNullOrEmpty(gender)) return new HtmlString("N/A");
+        string badgeClass = gender.Equals("Male", StringComparison.OrdinalIgnoreCase) ? "bg-primary" : "bg-danger";
+        return new HtmlString($"<span class=\"badge {badgeClass}\">{gender}</span>");
+    }
+}
+
+<div id="partial-view-data" data-widget-id="@Model.WidgetId" data-headers='@(new JavaScriptSerializer().Serialize(Model.Headers))'>
+
+    <div class="modal-header flex justify-between items-center p-3 border-b rounded-t-lg">
+        <h3 class="text-base font-semibold">@Model.Title</h3>
+        <button id="modal-close-btn" class="text-2xl leading-none btn-close-style">&times;</button>
+    </div>
+
+    <div class="p-3 modal-body">
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3 p-2 bg-light border rounded">
+            <div class="d-flex align-items-end gap-3 flex-wrap">
+
+
+                <div class="col-auto">
+                    <label for="modalCustomSearch" class="form-label fw-semibold small mb-1"><i class="fas fa-search me-1"></i>Search</label>
+                    <input type="text" id="modalCustomSearch" class="form-control form-control-sm" placeholder="Search...">
+                </div>
+                @if (Model.Title.Contains("Total Users") || Model.Title.Contains("Bride vs Groom Ratio"))
+                {
+                    <div class="col-auto">
+                        <label for="planFilter" class="form-label fw-semibold small mb-1"><i class="fas fa-gem me-1"></i>Plan</label>
+                        <select id="planFilter" class="form-select form-select-sm">
+                            <option value="">All Plans</option>
+                            <option value="Free Plan">Free Plan</option>
+                            <option value="Silver Plan">Silver Plan</option>
+                            <option value="Gold Plan">Gold Plan</option>
+                            <option value="Diamond Plan">Diamond Plan</option>
+                            <option value="Premium Gold Plan">Premium Gold Plan</option>
+                            <option value="Elite Membership">Elite Membership</option>
+                        </select>
+                    </div>
+                }
+
+                @if (Model.Title.Contains("Age Distribution"))
+                {
+                    <div class="col-auto">
+                        <label for="ageFilter" class="form-label fw-semibold small mb-1"><i class="fas fa-birthday-cake me-1"></i>Age</label>
+                        <input type="number" id="ageFilter"
+                               class="form-control form-control-sm"
+                               placeholder="Filter by Age"
+                               min="18"
+                               max="100"
+                               oninput="if(this.value > 100) this.value = 100;">
+                    </div>
+                    <div class="col-auto">
+                        <label for="genderFilter" class="form-label fw-semibold small mb-1"><i class="fas fa-venus-mars me-1"></i>Gender</label>
+                        <select id="genderFilter" class="form-select form-select-sm">
+                            <option value="">All Genders</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                        </select>
+                    </div>
+                }
+
+                <div class="col-auto">
+                    <label class="form-label fw-semibold small mb-1"><i class="fas fa-calendar-alt me-1"></i>Date Range</label>
+                    <div id="modalReportrange" style="background: #fff; cursor: pointer; padding: 5px 10px; border: 1px solid #ced4da; border-radius: 0.25rem; font-size: 0.875rem;">
+                        <i class="fa fa-calendar"></i>&nbsp;<span>Select a Date Range</span> <i class="fa fa-caret-down"></i>
+                    </div>
+                </div>
+
+                @if (Model.Title.Contains("All Users") || Model.Title.Contains("Gender"))
+                {
+                    <div class="col-auto">
+                        <label class="form-label fw-semibold small"><i class="fas fa-user-friends me-1"></i>Plan Name</label>
+                        <select id="planFilter" class="form-select form-select-sm">
+                            <option value="">All</option>
+                            <option value="Gold">Gold</option>
+                            <option value="Silver">Silver</option>
+                            <option value="Platinum">Platinum</option>
+                        </select>
+                    </div>
+                }
+            </div>
+
+            <div class="export-buttons d-flex align-items-center gap-1 flex-shrink-0">
+                <button id="modalRefreshBtn" class="btn btn-sm btn-dark" title="Reset Filters"><i class="fas fa-sync-alt"></i></button>
+                <button id="modalExportPDF" class="btn btn-sm btn-danger" title="Export PDF"><i class="fas fa-file-pdf"></i></button>
+                <button id="modalExportExcel" class="btn btn-sm btn-success" title="Export Excel"><i class="fas fa-file-excel"></i></button>
+                <button id="modalExportCSV" class="btn btn-sm btn-primary" title="Export CSV"><i class="fas fa-file-csv"></i></button>
+                <button id="modalExportPrint" class="btn btn-sm btn-info" title="Print"><i class="fas fa-print"></i></button>
+            </div>
+        </div>
+
+        <div class="overflow-x-auto w-full">
+            <table id="modalDataTable" class="w-full table-black-header">
+                <thead>
+                    <tr>
+                        <th><input type="checkbox" id="modalSelectAll" class="form-check-input"></th>
+                        <th>Sr no</th>
+                        @foreach (var header in Model.Headers)
+                        {
+                            <th>@header</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Data != null && Model.Data.Rows.Count > 0)
+                    {
+                        foreach (DataRow row in Model.Data.Rows)
+                        {
+                            <tr>
+                                <td><input type="checkbox" class="form-check-input row-checkbox"></td>
+                                <td></td>
+                                @foreach (var header in Model.Headers)
+                                {
+                                    var cellData = row.Table.Columns.Contains(header) && row[header] != DBNull.Value ? row[header] : "N/A";
+                                    var cellString = cellData?.ToString() ?? "N/A";
+                                    <td>
+                                        @if (header == "VerificationStatus" || header == "Status")
+                                        {@GetStatusBadge(cellString) }
+                                    else if (header == "PlanName")
+                                    { @GetPlanBadge(cellString) }
+                                else if (header == "Gender")
+                                { @GetGenderBadge(cellString) }
+                            // MODIFICATION START: Add Rupee symbol for 'Amount' column
+                            else if (header == "Amount")
+                            {
+                                if (cellString != "N/A" && decimal.TryParse(cellString, out _))
+                                {
+                                    @($"₹ {cellString}")
+                                }
+                                else
+                                {
+                                    @cellString
+                                }
+                            }
+                            // MODIFICATION END
+                            else if (cellData is DateTime dt)
+                            { @dt.ToString("dd-MM-yyyy") }
+                        else
+                        { @cellString}
+                                    </td>
+                                }
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Using an IIFE to avoid polluting the global scope
+    (function () {
+
+        if ($.fn.DataTable.isDataTable('#modalDataTable')) {
+            $('#modalDataTable').DataTable().destroy();
+        }
+
+        const $partialViewData = $('#partial-view-data');
+        const headers = JSON.parse($partialViewData.attr('data-headers'));
+        const modelTitle = '@Model.Title';
+        const isAgeDistribution = modelTitle.includes('Age Distribution');
+
+        const modalTable = $('#modalDataTable').DataTable({
+            responsive: true,
+            pageLength: 10,
+            ordering: false, // This disables sorting for all columns
+            lengthChange: false,
+            searching: true,
+            dom: '<"row"<"col-sm-12"tr>>' +
+                 '<"row"<"col-sm-12 col-md-5"i><"col-sm-12 col-md-7"p>>',
+            language: {
+                emptyTable: "No data available in table"
+            }
+        });
+
+        modalTable.on('draw.dt', function () {
+            const pageInfo = modalTable.page.info();
+            modalTable.column(1, { page: 'current' }).nodes().each(function (cell, i) {
+                cell.innerHTML = i + 1 + pageInfo.start;
+            });
+        }).draw();
+
+        $('#modalCustomSearch').on('keyup input', function () {
+            modalTable.search(this.value).draw();
+        });
+
+        $('#modalReportrange').daterangepicker({
+            autoUpdateInput: false,
+            maxDate: moment(),
+            locale: { cancelLabel: 'Clear' },
+            ranges: { 'Today': [moment(), moment()], 'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')], 'Last 7 Days': [moment().subtract(6, 'days'), moment()], 'Last 30 Days': [moment().subtract(29, 'days'), moment()], 'This Month': [moment().startOf('month'), moment().endOf('month')], 'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')] }
+        });
+        $('#modalReportrange span').html('Select a Date Range');
+        $('#modalReportrange').on('apply.daterangepicker', function (ev, picker) {
+            $(this).find('span').html(picker.startDate.format('MMMM D, YYYY') + ' - ' + picker.endDate.format('MMMM D, YYYY'));
+            modalTable.draw();
+        });
+        $('#modalReportrange').on('cancel.daterangepicker', function (ev, picker) {
+            $(this).find('span').html('Select a Date Range');
+            modalTable.draw();
+        });
+
+        $.fn.dataTable.ext.search.pop(); // Clear existing filters before pushing a new one
+        $.fn.dataTable.ext.search.push(function (settings, data, dataIndex) {
+
+
+    if (settings.nTable.id !== 'modalDataTable') return true;
+
+
+
+    // --- Age & Gender Filter Logic ---
+    if (isAgeDistribution) {
+        const ageVal = $('#ageFilter').val();
+        const genderVal = $('#genderFilter').val();
+        const ageColIndex = headers.indexOf('Age') + 2;
+        const genderColIndex = headers.indexOf('Gender') + 2;
+
+        if (ageColIndex >= 2) {
+            const ageInCell = data[ageColIndex];
+            if (ageVal && ageInCell !== ageVal) return false;
+        }
+
+        if (genderColIndex >= 2) {
+            const genderInCell = $(`<div>${data[genderColIndex]}</div>`).text();
+            if (genderVal && genderInCell !== genderVal) return false;
+        }
+    }
+
+
+
+            // Plan Name Filter (NEW)
+            const planVal = $('#planFilter').val();
+            const planColIndex = headers.indexOf('PlanName') + 2;
+            if (planColIndex >= 2) {
+                const planInCell = $(`<div>${data[planColIndex]}</div>`).text();
+                if (planVal && !planInCell.toLowerCase().includes(planVal.toLowerCase())) {
+                    return false;
+                }
+            }
+
+    // --- Date Range Filter Logic ---
+    const dateRangeText = $('#modalReportrange span').html();
+    if (dateRangeText && dateRangeText !== 'Select a Date Range') {
+        const dateColIndex = headers.findIndex(h => h.toLowerCase().includes('date')) + 2;
+        if (dateColIndex > 1) {
+            const [startStr, endStr] = dateRangeText.split(' - ');
+            const startDate = moment(startStr, 'MMMM D, YY');
+            const endDate = moment(endStr, 'MMMM D, YY');
+            const rowDate = moment(data[dateColIndex], 'DD-MM-YYYY');
+
+            if (startDate.isValid() && endDate.isValid() && rowDate.isValid()) {
+                if (!rowDate.isBetween(startDate, endDate, null, '[]')) {
+                    return false;
+                }
+            }
+        }
+            }
+
+            // Add Plan Filter Event Listener (NEW)
+            $('#planFilter').on('change', function () {
+                modalTable.draw();
+            });
+
+    // --- [NEW] Plan Filter Logic ---
+    const isPlanFilterActive = @((Model.Title.Contains("Total Users") || Model.Title.Contains("Bride vs Groom Ratio")).ToString().ToLower());
+    if (isPlanFilterActive) {
+        const selectedPlan = $('#planFilter').val();
+        if (selectedPlan) { // Only filter if a plan is selected
+            const planColIndex = headers.indexOf('PlanName') + 2;
+            if (planColIndex >= 2) {
+                const planInCell = $(`<div>${data[planColIndex]}</div>`).text();
+                if (planInCell !== selectedPlan) {
+                    return false;
+                }
+            }
+        }
+    }
+
+    return true; // If all filters passed
+});
+
+        $('#ageFilter, #genderFilter, #planFilter').on('change keyup', function () {
+            modalTable.draw();
+        });
+
+        $('#modalRefreshBtn').on('click', function() {
+            $('#modalCustomSearch').val('');
+            $('#modalSelectAll').prop('checked', false);
+            $('.row-checkbox', modalTable.rows({ search: 'applied' }).nodes()).prop('checked', false);
+
+            if (isAgeDistribution) {
+                $('#ageFilter').val('');
+                $('#genderFilter').val('');
+            }
+
+             const isPlanFilterActive = @((Model.Title.Contains("Total Users") || Model.Title.Contains("Bride vs Groom Ratio")).ToString().ToLower());
+    if (isPlanFilterActive) {
+        $('#planFilter').val('');
+    }
+            $('#modalReportrange span').html('Select a Date Range');
+            modalTable.search('').draw();
+        });
+
+        $('#modalSelectAll').on('change', function () {
+            $('.row-checkbox', modalTable.rows({ search: 'applied' }).nodes()).prop('checked', this.checked);
+        });
+
+        function getExportData() {
+            const dataToExport = [];
+            const exportHeaders = ['Sr no', ...headers];
+            let exportSrNo = 1;
+
+            const checkedRows = modalTable.rows({ search: 'applied' }).nodes().to$().find('.row-checkbox:checked');
+
+            // VALIDATION: Check if any rows are selected
+            if (checkedRows.length === 0) {
+                toastr.error('Please select at least one row to export.', 'Validation Error');
+                return null; // Stop if no rows are selected
+            }
+
+            // Process ONLY the selected rows
+            let rowsToProcess = modalTable.rows(checkedRows.closest('tr'));
+
+            rowsToProcess.data().each(function (rowData) {
+                // MODIFICATION START: Add Rupee symbol to 'Amount' column for exports
+                const sanitizedRow = rowData.slice(2).map((cell, index) => {
+                    const tempDiv = document.createElement('div');
+                    tempDiv.innerHTML = cell;
+                    let cellText = tempDiv.textContent || tempDiv.innerText || "";
+
+                    // Check if the current column is 'Amount' and the value is a valid number
+                    if (headers[index] === 'Amount' && cellText && cellText !== 'N/A' && !isNaN(parseFloat(cellText))) {
+                        cellText = '₹ ' + cellText;
+                    }
+                    return cellText;
+                });
+                // MODIFICATION END
+                dataToExport.push([exportSrNo++, ...sanitizedRow]);
+            });
+
+            return { headers: exportHeaders, data: dataToExport };
+        }
+
+        const getFormattedTimestamp = () => `Exported on: ${moment().format('MMMM Do YYYY, h:mm:ss a')}`;
+        const logoUrl = '@Url.Content("~/Content/Assets/logo/AnshLogo.jpg")';
+        let logoDataUrl = '';
+
+        function toDataURL(url, callback) {
+            const xhr = new XMLHttpRequest();
+            xhr.onload = function () {
+                const reader = new FileReader();
+                reader.onloadend = function () { callback(reader.result); }
+                reader.readAsDataURL(xhr.response);
+            };
+            xhr.open('GET', url);
+            xhr.responseType = 'blob';
+            xhr.send();
+        }
+
+        toDataURL(logoUrl, function (dataUrl) {
+            logoDataUrl = dataUrl;
+        });
+
+
+        $('#modalExportPDF').on('click', function () {
+            const exportData = getExportData();
+            if (!exportData) return; // Stop if validation fails
+
+            if (!logoDataUrl) {
+                toastr.warning('Logo is still loading, please wait a moment and try again.');
+                return;
+            }
+
+            const pageOrientation = exportData.headers.length > 7 ? 'landscape' : 'portrait';
+
+            pdfMake.createPdf({
+                pageOrientation: pageOrientation,
+                pageMargins: [40, 40, 40, 40],
+                header: (currentPage, pageCount, pageSize) => ({
+                    text: getFormattedTimestamp(),
+                    alignment: 'right',
+                    fontSize: 9,
+                    color: 'grey',
+                    margin: [0, 10, 20, 0]
+                }),
+                content: [
+                    { image: logoDataUrl, width: 100, alignment: 'center', marginBottom: 5 },
+                    { text: 'Ansh Vivah', style: 'header' },
+                    { text: modelTitle, style: 'subheader', marginBottom: 10 },
+                    {
+                        alignment: 'center',
+                        table: {
+                            headerRows: 1,
+                            widths: ['5%', ...Array(exportData.headers.length - 1).fill('auto')],
+                            body: [
+                                exportData.headers.map(h => ({ text: h, style: 'tableHeader' })),
+                                ...exportData.data
+                            ]
+                        },
+                        layout: {
+                            hLineWidth: (i, node) => 1,
+                            vLineWidth: (i, node) => 1,
+                            hLineColor: (i, node) => '#dddddd',
+                            vLineColor: (i, node) => '#dddddd',
+                            paddingTop: (i, node) => 5,
+                            paddingBottom: (i, node) => 5,
+                            paddingLeft: (i, node) => 15
+                        }
+                    }
+                ],
+                styles: {
+                    header: { fontSize: 20, bold: true, alignment: 'center' },
+                    subheader: { fontSize: 14, alignment: 'center', margin: [0, 5, 0, 5] },
+                    tableHeader: { bold: true, fontSize: 10, color: 'white', fillColor: '#000000', alignment: 'center' }
+                },
+                defaultStyle: { fontSize: 9, alignment: 'center' }
+            }).download(`Ansh_Vivah_${modelTitle.replace(/ /g, "_")}.pdf`);
+            toastr.success('PDF download successfully initiated!', 'Export Started');
+        });
+
+        $('#modalExportExcel').on('click', function () {
+            const exportData = getExportData();
+            if (!exportData) return; // Stop if validation fails
+
+            const sheetData = [
+                ['Ansh Vivah'],
+                [modelTitle],
+                [getFormattedTimestamp()],
+                [],
+                exportData.headers,
+                ...exportData.data
+            ];
+            const ws = XLSX.utils.aoa_to_sheet(sheetData);
+            const mergeCount = exportData.headers.length - 1;
+            ws['!merges'] = [
+                { s: { r: 0, c: 0 }, e: { r: 0, c: mergeCount } },
+                { s: { r: 1, c: 0 }, e: { r: 1, c: mergeCount } },
+                { s: { r: 2, c: 0 }, e: { r: 2, c: mergeCount } }
+            ];
+            ws['!cols'] = [{ wch: 8 }, ...Array(mergeCount).fill({ wch: 25 })];
+            const headerRowIndex = 4;
+            for (let R = 0; R < sheetData.length; ++R) {
+                if (R === 3) continue;
+                for (let C = 0; C < exportData.headers.length; ++C) {
+                    const cellAddress = XLSX.utils.encode_cell({ r: R, c: C });
+                    if (!ws[cellAddress]) continue;
+                    ws[cellAddress].s = {
+                        alignment: { horizontal: 'center', vertical: 'center', wrapText: true },
+                        font: { bold: (R < 3 || R === headerRowIndex) }
+                    };
+                }
+            }
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Data');
+            XLSX.writeFile(wb, `Ansh_Vivah_${modelTitle.replace(/ /g, "_")}.xlsx`);
+            toastr.success('Excel download successfully initiated!', 'Export Started');
+        });
+
+        $('#modalExportCSV').on('click', function () {
+            const exportData = getExportData();
+            if (!exportData) return; // Stop if validation fails
+
+            let csvContent = `"Ansh Vivah"\n"${modelTitle}"\n"${getFormattedTimestamp()}"\n\n` + exportData.headers.join(',') + '\n';
+            exportData.data.forEach(row => {
+                csvContent += row.map(cell => `"${String(cell || '').replace(/"/g, '""')}"`).join(',') + '\n';
+            });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(new Blob([csvContent], { type: 'text/csv;charset=utf-8;' }));
+            link.download = `Ansh_Vivah_${modelTitle.replace(/ /g, "_")}.csv`;
+            link.click();
+            toastr.success('CSV download successfully initiated!', 'Export Started');
+        });
+
+        $('#modalExportPrint').on('click', function () {
+            const exportData = getExportData();
+            if (!exportData) return; // Stop if validation fails
+
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`<html><head><title>Print ${modelTitle}</title><style>
+                            @@media print { body { -webkit-print-color-adjust: exact; } }
+                            body { font-family: Segoe UI, sans-serif; }
+                            .print-header { text-align: center; padding-bottom: 8px; border-bottom: 2px solid #000; margin-bottom: 10px; }
+                            .header-logo { max-width: 80px; height: auto; margin-bottom: 5px; }
+                            .title { font-size: 22px; font-weight: 700; margin: 0; }
+                            .subtitle { font-size: 16px; font-weight: normal; margin: 0; }
+                            .timestamp { font-size: 10px; color: grey; margin-top: 5px; }
+                            table { width: 100%; border-collapse: collapse; }
+                            th, td { border: 1px solid #ddd; padding: 8px; }
+                            th { background-color: #000 !important; color: #fff !important; text-align: center; }
+                            td { text-align: center; }
+                            tbody tr:nth-child(odd) { background-color: #f9f9f9 !important; }
+                            </style></head><body>
+                            <div class="print-header">
+                                <img src="${logoUrl}" class="header-logo" />
+                                <h1 class="title">Ansh Vivah</h1>
+                                <h2 class="subtitle">${modelTitle}</h2>
+                                <p class="timestamp">${getFormattedTimestamp()}</p>
+                            </div>
+                            <table>
+                                <thead><tr>${exportData.headers.map(h => `<th>${h}</th>`).join('')}</tr></thead>
+                                <tbody>${exportData.data.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody>
+                            </table>
+                        </body></html>`);
+            printWindow.document.close();
+            printWindow.focus();
+            setTimeout(() => {
+                printWindow.print();
+                toastr.success('Print dialog opened successfully!', 'Print Started');
+            }, 500);
+        });
+
+    })();
+</script>

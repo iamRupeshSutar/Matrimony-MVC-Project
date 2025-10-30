@@ -1,0 +1,871 @@
+﻿@model AdminLayer.AdminProperties
+
+@{
+    Layout = null;
+    var age = 0;
+    if (Model.DOB.HasValue)
+    {
+        var today = DateTime.Today;
+        age = today.Year - Model.DOB.Value.Year;
+        if (Model.DOB.Value.Date > today.AddYears(-age))
+        {
+            age--;
+        }
+    }
+
+    // Prepare photo list
+    var allPhotos = new List<string>();
+    if (!string.IsNullOrEmpty(Model.ProfilePhoto))
+    {
+        allPhotos.Add(Model.ProfilePhoto);
+    }
+    if (Model.AllPhotoPathss != null)
+    {
+        allPhotos.AddRange(Model.AllPhotoPathss.Where(p => !string.IsNullOrWhiteSpace(p) && p != Model.ProfilePhoto));
+    }
+
+    // Prepare plan badge colors
+    var planBadgeColors = new Dictionary<string, string>
+{
+    { "Free", "bg-slate-200 text-slate-800" },
+    { "Silver", "bg-gray-500 text-white" },
+    { "Gold", "bg-amber-500 text-white" },
+    { "Diamond", "bg-sky-500 text-white" },
+    { "Shred", "bg-purple-600 text-white" }
+};
+
+    // Marital status badge colors
+    var maritalStatusColors = new Dictionary<string, string>
+{
+        { "Never Married", "bg-green-100 text-green-800" },
+        { "Divorced", "bg-red-100 text-red-800" },
+        { "Widowed", "bg-gray-100 text-gray-800" },
+        { "Awaiting Divorce", "bg-orange-100 text-orange-800" }
+    };
+
+    var planBadgeClass = planBadgeColors.ContainsKey(Model.PlanName) ?
+        planBadgeColors[Model.PlanName] : "bg-gray-200 text-gray-800";
+
+    var maritalStatusBadgeClass = maritalStatusColors.ContainsKey(Model.MaritalStatus) ?
+        maritalStatusColors[Model.MaritalStatus] : "bg-blue-100 text-blue-800";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ansh Vivah - View Profile</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-light: #6366f1;
+            --primary-dark: #4338ca;
+            --secondary: #ec4899;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-400: #9ca3af;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f8fafc;
+            color: var(--gray-800);
+            line-height: 1.6;
+        }
+
+        .modal-body {
+            background-color: whitesmoke;
+            position: relative;
+            flex: 1 1 auto;
+            padding: var(--bs-modal-padding);
+        }
+
+        .container {
+            background-color: whitesmoke;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .profile-header {
+            display: flex;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .profile-image-container {
+            width: 280px;
+            height: 280px;
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+            flex-shrink: 0;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .profile-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .profile-badge {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .profile-info {
+            flex-grow: 1;
+        }
+
+        .user-id {
+            font-size: 0.875rem;
+            color: var(--gray-500);
+            margin-bottom: 8px;
+        }
+
+        .user-name {
+            font-size: 1.875rem;
+            font-weight: 700;
+            color: var(--gray-900);
+            margin-bottom: 12px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-right: 8px;
+            margin-bottom: 8px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .info-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .info-label {
+            font-size: 0.75rem;
+            color: var(--gray-500);
+            margin-bottom: 4px;
+        }
+
+        .info-value {
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--gray-800);
+        }
+
+        .bio-section {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 24px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .bio-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .bio-icon {
+            width: 24px;
+            height: 24px;
+            background-color: #e0e7ff;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            color: var(--primary);
+        }
+
+        .bio-title {
+            font-weight: 600;
+            color: var(--gray-800);
+        }
+
+        .bio-content {
+            color: var(--gray-600);
+            line-height: 1.6;
+        }
+
+        .tabs-container {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            margin-bottom: 24px;
+        }
+
+        .tabs-header {
+            display: flex;
+            border-bottom: 1px solid var(--gray-200);
+            padding: 0;
+        }
+
+        .tab-button {
+            padding: 16px 24px;
+            font-weight: 500;
+            font-size: 0.95rem;
+            color: var(--gray-600);
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.2s;
+            flex: 1;
+            text-align: center;
+        }
+
+            .tab-button:hover {
+                color: var(--primary);
+                background: var(--gray-50);
+            }
+
+            .tab-button.active {
+                color: var(--primary);
+                font-weight: 600;
+            }
+
+                .tab-button.active::after {
+                    content: '';
+                    position: absolute;
+                    bottom: -1px;
+                    left: 0;
+                    width: 100%;
+                    height: 3px;
+                    background-color: var(--primary);
+                    border-radius: 3px 3px 0 0;
+                }
+
+        .tab-content {
+            padding: 24px;
+        }
+
+        .tab-pane {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+            .tab-pane.active {
+                display: block;
+            }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .detail-item {
+            margin-bottom: 16px;
+        }
+
+        .detail-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--gray-500);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+
+        .detail-value {
+            font-size: 0.95rem;
+            color: var(--gray-800);
+            font-weight: 500;
+        }
+
+        .photos-section {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .section-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--gray-800);
+        }
+
+        .photos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 16px;
+        }
+
+        .photo-item {
+            position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
+            aspect-ratio: 1/1;
+        }
+
+            .photo-item img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                transition: transform 0.3s;
+            }
+
+            .photo-item:hover img {
+                transform: scale(1.05);
+            }
+
+        .photo-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .photo-item:hover .photo-overlay {
+            opacity: 1;
+        }
+
+        .photo-overlay i {
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .document-section {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .document-button {
+            display: inline-flex;
+            align-items: center;
+            padding: 10px 20px;
+            background-color: var(--primary);
+            color: white;
+            border-radius: 6px;
+            font-weight: 500;
+            transition: background-color 0.2s;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+        }
+
+            .document-button:hover {
+                background-color: var(--primary-dark);
+            }
+
+            .document-button i {
+                margin-right: 8px;
+            }
+
+        /* Modal styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.92);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s;
+        }
+
+            .modal-overlay.active {
+                opacity: 1;
+                visibility: visible;
+            }
+
+        .modal-content {
+            position: relative;
+            max-width: 90%;
+            max-height: 90%;
+            background: transparent;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .modal-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(0, 0, 0, 0.6);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.2s;
+            z-index: 10;
+        }
+
+            .modal-nav:hover {
+                background: rgba(0, 0, 0, 0.9);
+            }
+
+            .modal-nav.prev {
+                left: 20px;
+            }
+
+            .modal-nav.next {
+                right: 20px;
+            }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 10;
+            transition: background 0.2s;
+        }
+
+            .modal-close:hover {
+                background: rgba(0, 0, 0, 0.9);
+            }
+
+        .viewer-image {
+            max-width: 100%;
+            max-height: 80vh;
+            display: block;
+            margin: 0 auto;
+            border-radius: 4px;
+        }
+
+        .viewer-pdf {
+            width: 80vw;
+            height: 80vh;
+            border: none;
+            background: white;
+            border-radius: 8px;
+        }
+
+        .photo-counter-modal {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            z-index: 5;
+        }
+
+        keyframes fadeIn {
+            from
+
+        {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        }
+
+        media (max-width: 768px) {
+            .profile-header
+
+        {
+            flex-direction: column;
+        }
+
+        .profile-image-container {
+            width: 100%;
+            height: 300px;
+        }
+
+        .info-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .tabs-header {
+            overflow-x: auto;
+        }
+
+        .tab-button {
+            padding: 12px 16px;
+            font-size: 0.9rem;
+            white-space: nowrap;
+        }
+
+        .photos-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .modal-nav {
+            width: 40px;
+            height: 40px;
+        }
+
+            .modal-nav.prev {
+                left: 10px;
+            }
+
+            .modal-nav.next {
+                right: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    @helper RenderDetail(string label, string value)
+    {
+        if (!string.IsNullOrWhiteSpace(value) && !value.Contains("01-01-0001") && value != "00:00:00")
+        {
+            <div class="detail-item">
+                <div class="detail-label">@label</div>
+                <div class="detail-value">@value</div>
+            </div>
+        }
+    }
+
+    <div class="container">
+        <div class="profile-header">
+            <div class="profile-image-container">
+                @if (allPhotos.Any())
+                {
+                    <img id="mainProfilePhoto" src="@Url.Content("~/Content/Assets/Media/" + allPhotos.First())"
+                         alt="Profile Photo of @Model.FullName" class="profile-image"
+                         onerror="this.src='/Content/Assets/default_profile.png';" />
+
+                    if (allPhotos.Count > 1)
+                    {
+                        <div class="profile-badge" id="photoCounter">1 / @allPhotos.Count</div>
+                    }
+                }
+                else
+                {
+                    <img src="/Content/Assets/default_profile.png" alt="Default Profile" class="profile-image" />
+                }
+            </div>
+
+            <div class="profile-info">
+                <div class="user-id">@Model.UserCode</div>
+                <h1 class="user-name">@Model.FullName</h1>
+
+                <div>
+                    <span class="badge @maritalStatusBadgeClass">@Model.MaritalStatus</span>
+                    @if (!string.IsNullOrWhiteSpace(Model.PlanName))
+                    {
+                        <span class="badge @planBadgeClass">@Model.PlanName </span>
+                    }
+                </div>
+
+                <div class="info-grid">
+                    <div class="info-item">
+                        <span class="info-label">Age</span>
+                        <span class="info-value">@age yrs</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Height</span>
+                        <span class="info-value">@Model.Height</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">City</span>
+                        <span class="info-value">@Model.CityName</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Religion</span>
+                        <span class="info-value">@Model.Religion</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bio-section">
+            <div class="bio-header">
+                <div class="bio-icon">
+                    <i class="fas fa-info-circle"></i>
+                </div>
+                <div class="bio-title">Bio</div>
+            </div>
+            <div class="bio-content">
+                @(string.IsNullOrWhiteSpace(Model.Bio) ? "Believes marriage is a journey of togetherness." : Model.Bio)
+            </div>
+        </div>
+
+        <div class="tabs-container">
+            <div class="tabs-header">
+                <button class="tab-button active" data-tab="personal">Personal Details</button>
+                <button class="tab-button" data-tab="education">Education & Career</button>
+                <button class="tab-button" data-tab="family">Family Details</button>
+                <button class="tab-button" data-tab="lifestyle">Lifestyle & Astrology</button>
+                <button class="tab-button" data-tab="photos">Photos & Document</button>
+            </div>
+
+            <div class="tab-content">
+                <div id="personal" class="tab-pane active">
+                    <div class="detail-grid">
+                        @RenderDetail("Date of Birth", $"{Model.DOB:dd MMM yyyy} ({age} years)")
+                        @RenderDetail("Mother Tongue", Model.MotherTounge)
+                        @RenderDetail("Marital Status", Model.MaritalStatus)
+                        @RenderDetail("Height", Model.Height)
+                        @RenderDetail("Body Type", Model.BodyType)
+                        @RenderDetail("Skin Tone", Model.SkinColor)
+                    </div>
+                </div>
+
+                <div id="education" class="tab-pane">
+                    <div class="detail-grid">
+                        @RenderDetail("Highest Qualification", Model.Qualification)
+                        @RenderDetail("Course", Model.CourseName)
+                        @RenderDetail("College/University", Model.CollegeName)
+                        @RenderDetail("Profession", Model.WorkingAs)
+                        @RenderDetail("Company Name", Model.CompanyName)
+                        @RenderDetail("Job Sector", Model.Sector)
+                        @RenderDetail("Annual Income", Model.IncomeRange)
+                    </div>
+                </div>
+
+                <div id="family" class="tab-pane">
+                    <div class="detail-grid">
+                        @RenderDetail("Father's Name", Model.FatherName)
+                        @RenderDetail("Mother's Name", Model.MotherName)
+                        @RenderDetail("Caste", Model.CastName)
+                        @RenderDetail("Gotra", Model.Gotra)
+                    </div>
+                </div>
+
+                <div id="lifestyle" class="tab-pane">
+                    <div class="detail-grid">
+                        @RenderDetail("Diet", Model.Diet) 
+                        @RenderDetail("Habits", Model.Habbit)
+                        @RenderDetail("Blood Group", Model.BloodGroup)
+                        @RenderDetail("Time of Birth", (new DateTime(Model.TimeOfBirth.Ticks)).ToString("hh:mm tt"))
+                        @RenderDetail("City of Birth", Model.CityOfBirthName)
+                    </div>
+                </div>
+
+                <div id="photos" class="tab-pane">
+                    <div class="photos-section">
+                        <h3 class="section-title">Photos</h3>
+                        @if (allPhotos.Any())
+                        {
+                            <div class="photos-grid">
+                                @for (int i = 0; i < allPhotos.Count; i++)
+                                {
+                                    var imagePath = Url.Content("~/Content/Assets/Media/" + allPhotos[i]);
+                                    <div class="photo-item" data-type="photo" data-src="@imagePath" data-index="@i">
+                                        <img src="@imagePath" alt="User Photo @(i+1)" />
+                                        <div class="photo-overlay">
+                                            <i class="fas fa-expand"></i>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <p class="text-center text-gray-500 py-4">No photos available.</p>
+                        }
+                    </div>
+
+                    <div class="document-section">
+                        <h3 class="section-title">Document</h3>
+                        @if (!string.IsNullOrWhiteSpace(Model.DocumentPDF))
+                        {
+                            <button class="document-button" data-type="pdf" data-src="@Url.Content("~/Content/Assets/Documents/" + Model.DocumentPDF)">
+                                <i class="fas fa-file-pdf"></i> View Document
+                            </button>
+                        }
+                        else
+                        {
+                            <p class="text-gray-500">No document available.</p>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="mediaViewerModal">
+        <div class="modal-nav prev">
+            <i class="fas fa-chevron-left"></i>
+        </div>
+        <div class="modal-nav next">
+            <i class="fas fa-chevron-right"></i>
+        </div>
+        <div class="modal-close" id="closeModal">
+            <i class="fas fa-times"></i>
+        </div>
+        <div class="modal-content">
+            <img id="viewerImage" class="viewer-image" style="display:none;" src="" alt="Viewed Media" />
+            <iframe id="viewerPdf" class="viewer-pdf" style="display:none;" src="" frameborder="0"></iframe>
+            <div class="photo-counter-modal" id="modalPhotoCounter"></div>
+        </div>
+    </div>
+
+    <script>
+    // It's best practice to wrap your jQuery code in a document ready block,
+    // especially in partial views to ensure it runs after the content is loaded.
+    $(document).ready(function() {
+
+        // Global variables for photo navigation
+        let currentPhotoIndex = 0;
+        const photoPaths = @Html.Raw(Json.Encode(allPhotos.Select(p => Url.Content("~/Content/Assets/Media/" + p)).ToList()));
+        let currentModalPhotoIndex = 0;
+
+        // --- EVENT DELEGATION: THE CORE FIX ---
+        // Instead of attaching events directly, we attach them to the 'document'.
+        // This ensures that even if the content is reloaded, these listeners will still work.
+
+        // Tab switching functionality
+        $(document).on('click', '.tab-button', function() {
+            const $button = $(this);
+            $('.tab-button').removeClass('active');
+            $button.addClass('active');
+
+            const tabId = $button.data('tab');
+            $('.tab-pane').removeClass('active');
+            $('#' + tabId).addClass('active');
+        });
+
+        // Profile photo navigation (main image)
+        if (photoPaths.length > 1) {
+            $(document).on('click', '#mainProfilePhoto, #photoCounter', function() {
+                currentPhotoIndex = (currentPhotoIndex + 1) % photoPaths.length;
+                $('#mainProfilePhoto').attr('src', photoPaths[currentPhotoIndex]);
+                $('#photoCounter').text(`${currentPhotoIndex + 1} / ${photoPaths.length}`);
+            });
+        }
+
+        // Modal photo navigation
+        $(document).on('click', '.modal-nav.prev', function() {
+            navigateModalPhoto(-1);
+        });
+        $(document).on('click', '.modal-nav.next', function() {
+            navigateModalPhoto(1);
+        });
+
+        // Open media viewer
+        $(document).on('click', '[data-type]', function() {
+            const $element = $(this);
+            const type = $element.data('type');
+            const src = $element.data('src');
+
+            $('#viewerImage, #viewerPdf').hide();
+
+            if (type === 'photo') {
+                const index = parseInt($element.data('index') || '0');
+                currentModalPhotoIndex = index;
+                $('#viewerImage').attr('src', src).show();
+                $('#modalPhotoCounter').text(`${index + 1} / ${photoPaths.length}`).show();
+
+                if (photoPaths.length > 1) {
+                    $('.modal-nav').show();
+                } else {
+                    $('.modal-nav').hide();
+                }
+            } else if (type === 'pdf') {
+                $('#viewerPdf').attr('src', src).show();
+                $('#modalPhotoCounter, .modal-nav').hide();
+            }
+
+            $('#mediaViewerModal').addClass('active');
+            $('body').css('overflow', 'hidden');
+        });
+
+        // Function to close the media viewer
+        function closeMediaViewer() {
+            $('#mediaViewerModal').removeClass('active');
+            $('body').css('overflow', '');
+        }
+
+        // Close modal event handlers
+        $(document).on('click', '#closeModal', closeMediaViewer);
+        $(document).on('click', '#mediaViewerModal', function(event) {
+            if (event.target === this) {
+                closeMediaViewer();
+            }
+        });
+
+        $(document).on('keydown', function(event) {
+            if ($('#mediaViewerModal').hasClass('active')) {
+                if (event.key === 'Escape') {
+                    closeMediaViewer();
+                } else if (event.key === 'ArrowLeft') {
+                    navigateModalPhoto(-1);
+                } else if (event.key === 'ArrowRight') {
+                    navigateModalPhoto(1);
+                }
+            }
+        });
+
+        // Helper function for modal navigation
+        function navigateModalPhoto(direction) {
+            if (photoPaths.length <= 1) return;
+            currentModalPhotoIndex = (currentModalPhotoIndex + direction + photoPaths.length) % photoPaths.length;
+            $('#viewerImage').attr('src', photoPaths[currentModalPhotoIndex]);
+            $('#modalPhotoCounter').text(`${currentModalPhotoIndex + 1} / ${photoPaths.length}`);
+        }
+    });
+    </script>
+</body>
+</html>

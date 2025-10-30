@@ -1,8 +1,547 @@
-﻿
-@{
+﻿@{
     ViewBag.Title = "Upgrade";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<h2>Upgrade</h2>
-<p>This is upgrade</p>
+@using GSTLibrary;
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+<style>
+    /* ====================================================================
+     NEW UI STYLES (August 2025)
+     - All styles are now self-contained in this block.
+     - The UI has been updated to a white background with red and gold accents.
+     - The layout is optimized for four plans and is fully responsive.
+     - Colors are based on the layout's gradient:
+       linear-gradient(135deg, #920042 0%, #6b0030 100%).
+    ====================================================================
+    */
+
+    :root {
+        --primary-deep-red: #920042;
+        --primary-dark-red: #6b0030;
+        --accent-gold: #FFD700; /* Brighter gold for more pop */
+        --accent-pink: #E91E63;
+        --text-light: #F8F9FA;
+        --text-dark: #212529;
+        --text-muted: #6c757d;
+        --background-light: #FFFFFF;
+        --background-alt: #f8f9fa;
+        --border-color: #dee2e6;
+        --success-green: #28a745;
+    }
+
+    .main-content-wrapperSD {
+        font-family: 'Inter', sans-serif;
+        color: var(--text-dark);
+  
+        position: relative;
+        overflow: hidden;
+        min-height: 100vh;
+        background: var(--background-light);
+    }
+
+    .content-padding-wrapperSD {
+        max-width: 1400px; /* Wider container for 4 cards */
+        margin: 0 auto;
+        position: relative;
+        z-index: 2;
+    }
+
+    /* --- Header --- */
+    .header-sectionSD {
+        text-align: center;
+        margin-bottom: 60px;
+    }
+
+    .main-headingSD {
+        font-size: 52px;
+        font-weight: 700;
+        margin-bottom: 12px;
+        color: var(--primary-deep-red);
+        letter-spacing: -1px;
+    }
+
+    .taglineSD {
+        font-size: 20px;
+        color: var(--text-muted);
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    /* --- Pricing Cards --- */
+    .pricing-cards-containerSD {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr); /* Optimized for 4 plans */
+        gap: 30px;
+        align-items: stretch; /* Make cards equal height */
+    }
+
+    .pricing-cardSD {
+        display: flex;
+        flex-direction: column;
+        background: var(--background-light);
+        border: 1px solid var(--border-color);
+        border-radius: 20px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
+        position: relative;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        padding: 30px;
+    }
+
+        .pricing-cardSD.best-value-card {
+            transform: scale(1.05);
+            border: 2px solid var(--primary-deep-red);
+            box-shadow: 0 10px 50px rgba(146, 0, 66, 0.15);
+        }
+
+        .pricing-cardSD:not(.best-value-card):hover {
+            transform: translateY(-10px);
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.1);
+        }
+
+    .popular-badgeSD {
+        position: absolute;
+        top: -18px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: var(--accent-gold);
+        color: var(--text-dark);
+        padding: 8px 20px;
+        border-radius: 20px;
+        font-weight: 700;
+        font-size: 14px;
+        box-shadow: 0 4px 10px rgba(255, 215, 0, 0.3);
+    }
+
+    .card-headerSD {
+        text-align: center;
+        margin-bottom: 25px;
+    }
+
+    .plan-titleSD {
+        font-size: 26px;
+        font-weight: 600;
+        margin-bottom: 12px;
+        color: var(--text-dark);
+    }
+
+    .price-containerSD .priceSD {
+        font-size: 48px;
+        font-weight: 700;
+        color: var(--primary-deep-red);
+        line-height: 1;
+    }
+
+    .price-containerSD .durationSD {
+        font-size: 18px;
+        font-weight: 400;
+        color: var(--text-muted);
+    }
+
+    /* --- Buttons --- */
+    .button-containerSD {
+        margin-top: auto; /* Pushes button to the bottom */
+        padding-top: 20px;
+    }
+
+        .button-containerSD form {
+            margin: 0;
+            padding: 0;
+        }
+
+    .select-buttonSD {
+        width: 100%;
+        padding: 14px;
+        border: none;
+        border-radius: 10px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        background: var(--primary-deep-red);
+        color: var(--text-light);
+        box-shadow: 0 4px 15px rgba(146, 0, 66, 0.2);
+    }
+
+        .select-buttonSD:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 25px rgba(146, 0, 66, 0.3);
+        }
+
+    .select-button-best-valueSD {
+        background: var(--accent-gold);
+        color: var(--text-dark);
+        box-shadow: 0 4px 15px rgba(255, 215, 0, 0.4);
+    }
+
+        .select-button-best-valueSD:hover {
+            box-shadow: 0 7px 25px rgba(255, 215, 0, 0.5);
+        }
+
+     .disabled-btnSD {
+        background: #e9ecef;
+        color: var(--text-muted);
+        cursor: default;
+        box-shadow: none;
+    }
+
+    .disabled-btnSD {
+        background: #e9ecef;
+        color: var(--text-muted);
+        cursor: not-allowed;
+    }
+
+    /* --- Feature List --- */
+    .feature-comparisonSD {
+        margin-top: 30px;
+    }
+
+        .feature-comparisonSD table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .feature-comparisonSD td {
+            padding: 12px 0;
+            font-size: 15px;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-dark);
+        }
+
+        .feature-comparisonSD tr:last-child td {
+            border-bottom: none;
+        }
+
+        .feature-comparisonSD td:first-child {
+            width: 30px;
+        }
+
+        .feature-comparisonSD .fa-check-circle {
+            color: var(--success-green);
+        }
+
+        .feature-comparisonSD .fa-times-circle {
+            color: #dc3545; /* Red for unavailable */
+        }
+
+    .feature-unavailable {
+        color: var(--text-muted);
+    }
+
+    /* --- CTA Section --- */
+    .upgrade-cta-sectionSD {
+        text-align: center;
+        padding: 80px 40px;
+        margin-top: 80px;
+        background: var(--background-alt);
+        border-radius: 20px;
+    }
+
+    .upgrade-cta-headingSD {
+        font-size: 36px;
+        font-weight: 700;
+        margin-bottom: 15px;
+        color: var(--primary-deep-red);
+    }
+
+    .upgrade-cta-descriptionSD {
+        max-width: 750px;
+        margin: 0 auto 40px;
+        color: var(--text-muted);
+        line-height: 1.7;
+        font-size: 18px;
+    }
+
+    .upgrade-features-gridSD {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 30px;
+    }
+
+    .upgrade-feature-itemSD {
+        background: var(--background-light);
+        padding: 30px;
+        border-radius: 16px;
+        border: 1px solid var(--border-color);
+    }
+
+    .upgrade-iconSD {
+        font-size: 36px;
+        color: var(--primary-dark-red);
+        margin-bottom: 20px;
+    }
+
+    .upgrade-feature-itemSD h3 {
+        font-size: 20px;
+        font-weight: 600;
+        margin-bottom: 12px;
+        color: var(--text-dark);
+    }
+
+    .upgrade-feature-itemSD p {
+        font-size: 15px;
+        color: var(--text-muted);
+        line-height: 1.6;
+    }
+
+    /* --- Footer --- */
+    .footer-sectionSD {
+        text-align: center;
+        padding-top: 60px;
+        margin-top: 80px;
+        border-top: 1px solid var(--border-color);
+    }
+
+    .trust-info-containerSD {
+        display: flex;
+        justify-content: center;
+        gap: 50px;
+        margin-bottom: 25px;
+        flex-wrap: wrap;
+    }
+
+    .trust-itemSD {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-weight: 500;
+        font-size: 16px;
+        color: var(--text-muted);
+    }
+
+    .branding-infoSD p {
+        margin: 5px 0;
+        color: var(--text-muted);
+    }
+
+    .anshviva-brandSD {
+        font-weight: bold;
+        color: var(--primary-deep-red);
+    }
+
+    /* --- Responsive Adjustments --- */
+    @@media (max-width: 1200px) {
+        .pricing-cards-containerSD {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .pricing-cardSD.best-value-card {
+            transform: scale(1); /* Reset scale on smaller screens */
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .pricing-cards-containerSD {
+            grid-template-columns: 1fr;
+        }
+
+        .main-headingSD {
+            font-size: 40px;
+        }
+
+        .taglineSD {
+            font-size: 18px;
+        }
+    }
+</style>
+
+<div class="main-content-wrapperSD">
+    <div class="content-padding-wrapperSD">
+
+        @{
+            var userPlanList = ViewBag.UserupgradeList as List<User>;
+            var currentUserPlanId = 1; // Default to a base/free plan ID
+            var activePlans = ViewBag.CurrentActivePlans as List<User>;
+            if (activePlans != null && activePlans.Any())
+            {
+                currentUserPlanId = activePlans.First().PlanId;
+            }
+        }
+
+        <div class="header-pricing-wrapperSD">
+            <header class="header-sectionSD">
+                <h1 class="main-headingSD">Choose Your Perfect Plan</h1>
+                <p class="taglineSD">Unlock exclusive features and connect with your ideal partner faster.</p>
+            </header>
+
+            <main class="pricing-cards-containerSD">
+                @if (userPlanList != null && userPlanList.Any())
+                {
+                    foreach (var plan in userPlanList)
+                    {
+                        <div class="pricing-cardSD @(plan.IsbestValue == 1 ? "best-value-card" : "")">
+                            @if (plan.IsbestValue == 1)
+                            {
+                                <div class="popular-badgeSD">Best Value</div>
+                            }
+                            <div class="card-headerSD">
+                                <h3 class="plan-titleSD">@plan.PlanName</h3>
+                                <div class="price-containerSD">
+                                    <p class="priceSD">₹@plan.Amount <span class="durationSD">/@plan.Duration</span></p>
+                                </div>
+                            </div>
+
+                            <div class="feature-comparisonSD">
+                                <table>
+                                    <tr>
+                                        <td>
+                                            @if (plan.InterestSD > 0)
+                                            {<i class="fas fa-check-circle"></i>}
+                                            else
+                                            {<i class="fas fa-times-circle"></i>}
+                                        </td>
+                                        <td>
+                                            @if (plan.InterestSD > 0)
+                                            {<span>Send up to <strong>@plan.InterestSD</strong> Interests</span>}
+                                        else
+                                        {<span class="feature-unavailable">Send Interests</span>}
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            @if (plan.ProfileCardSD > 0)
+                                            {<i class="fas fa-check-circle"></i>}
+                                            else
+                                            {<i class="fas fa-times-circle"></i>}
+                                        </td>
+                                        <td>
+                                            @if (plan.ProfileCardSD > 0)
+                                            {<span><strong>@plan.ProfileCardSD</strong> Profile Suggestions</span>}
+                                        else
+                                        {<span class="feature-unavailable">Profile Suggestions</span>}
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            @if (plan.MessageLimitSD > 0)
+                                            {<i class="fas fa-check-circle"></i>}
+                                            else
+                                            {<i class="fas fa-times-circle"></i>}
+                                        </td>
+                                        <td>
+                                            @if (plan.MessageLimitSD > 0)
+                                            {<span><strong>@plan.MessageLimitSD</strong> Messages Daily</span>}
+                                        else
+                                        {<span class="feature-unavailable">Daily Messages</span>}
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            @if (plan.ViewProfileSD > 0)
+                                            {<i class="fas fa-check-circle"></i>}
+                                            else
+                                            {<i class="fas fa-times-circle"></i>}
+                                        </td>
+                                        <td>
+                                            @if (plan.ViewProfileSD > 0)
+                                            {<span>View <strong>@plan.ViewProfileSD</strong> Full Profiles</span>}
+                                        else
+                                        {<span class="feature-unavailable">View Full Profiles</span>}
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            @if (plan.MessagePersonSD > 0)
+                                            {<i class="fas fa-check-circle"></i>}
+                                            else
+                                            {<i class="fas fa-times-circle"></i>}
+                                        </td>
+                                        <td>
+                                            @if (plan.MessagePersonSD > 0)
+                                            {<span>Contact <strong>@plan.MessagePersonSD</strong> New People</span>}
+                                        else
+                                        {<span class="feature-unavailable">Contact New People</span>}
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+
+                            <div class="button-containerSD">
+                                @if (plan.PlanId == currentUserPlanId && plan.PlanId == 1)
+                                {
+                                    <button class="select-buttonSD" disabled>Your Current Plan</button>
+                                }
+                               else if (plan.PlanId == currentUserPlanId && plan.PlanId > 1)
+                                {
+                                    <button class="select-buttonSD">Your Current Plan</button>
+                                }
+                                else if (plan.PlanId < currentUserPlanId)
+                                {
+                                    <button class="select-buttonSD disabled-btnSD" disabled>Downgrade Unavailable</button>
+                                }
+                                else
+                                {
+                                    <form action="@Url.Action("ProceedToPayment", "User")" method="post">
+                                        <input type="hidden" name="planId" value="@plan.PlanId" />
+                                        <button type="submit" class="select-buttonSD @(plan.IsbestValue == 1 ? "select-button-best-valueSD" : "")">
+                                            Upgrade Now
+                                        </button>
+                                    </form>
+                                }
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <p>No upgrade plans are available at the moment. Please check back later!</p>
+                }
+            </main>
+        </div>
+
+        <section class="upgrade-cta-sectionSD">
+            <h2 class="upgrade-cta-headingSD">Unlock Your Perfect Match</h2>
+            <p class="upgrade-cta-descriptionSD">
+                Step into a world of exclusive possibilities. Our premium features are meticulously designed to help you
+                find your soulmate faster, with unparalleled confidence and privacy.
+            </p>
+            <div class="upgrade-features-gridSD">
+                <div class="upgrade-feature-itemSD">
+                    <i class="fas fa-comments upgrade-iconSD"></i>
+                    <h3>Direct Connections</h3>
+                    <p>
+                        No more waiting! Initiate conversations instantly with any profile that truly sparks your interest.
+                    </p>
+                </div>
+                <div class="upgrade-feature-itemSD">
+                    <i class="fas fa-shield-alt upgrade-iconSD"></i>
+                    <h3>Enhanced Privacy</h3>
+                    <p>
+                        Control who views your profile and connect with members who are verified for genuine interactions.
+                    </p>
+                </div>
+                <div class="upgrade-feature-itemSD">
+                    <i class="fas fa-star upgrade-iconSD"></i>
+                    <h3>Advanced Matching</h3>
+                    <p>
+                        Our algorithm prioritizes your profile, showing you to more compatible matches.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <footer class="footer-sectionSD">
+            <div class="trust-info-containerSD">
+                <div class="trust-itemSD">
+                    <i class="fas fa-user-shield"></i>
+                    <span>100% Privacy Protected</span>
+                </div>
+                <div class="trust-itemSD">
+                    <i class="fas fa-headset"></i>
+                    <span>24/7 Premium Support</span>
+                </div>
+                <div class="trust-itemSD">
+                    <i class="fas fa-heart"></i>
+                    <span>Millions of Happy Couples</span>
+                </div>
+            </div>
+            <div class="branding-infoSD">
+                <p>&copy; @DateTime.Now.Year <span class="anshviva-brandSD">ANSHVivah</span>. All Rights Reserved.</p>
+                <p class="tagline-footerSD">Your Journey to a Beautiful Union Begins Here.</p>
+            </div>
+        </footer>
+    </div>
+</div>

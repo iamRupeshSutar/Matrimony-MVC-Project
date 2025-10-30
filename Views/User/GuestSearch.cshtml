@@ -1,0 +1,1029 @@
+﻿@model GSTLibrary.User
+@{
+    Layout = null;
+    var users = ViewBag.Users as List<GSTLibrary.User> ?? new List<GSTLibrary.User>();
+    bool isPost = ViewBag.Users != null;
+    var religions = ViewBag.Religions as SelectList ?? new SelectList(Enumerable.Empty<SelectListItem>());
+    int pageSize = 10;
+
+    // --- Data for Filters ---
+    var maritalStatuses = users.Select(u => u.MaritalStatus).Where(s => !string.IsNullOrEmpty(s)).Distinct().OrderBy(s => s).ToList();
+    var religionsInResults = users.Select(u => u.Religion).Where(r => !string.IsNullOrEmpty(r)).Distinct().OrderBy(r => r).ToList();
+}
+
+@functions {
+    private string MaskName(string fullName)
+    {
+        if (string.IsNullOrWhiteSpace(fullName)) return "Protected Name";
+        var nameParts = fullName.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+        var maskedParts = nameParts.Select(part => part.Length > 1 ? part[0] + new string('*', part.Length - 1) : part);
+        return string.Join(" ", maskedParts);
+    }
+    private string MaskUserCode(string userCode)
+    {
+        if (string.IsNullOrWhiteSpace(userCode) || userCode.Length <= 3) return "***";
+        return userCode.Substring(0, 3) + new string('*', userCode.Length - 3);
+    }
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Results - Ansh Vivah</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #8d0d2e;
+            --secondary: #e1b555;
+            --light-bg: #fdf6f7;
+            --text: #333;
+            --text-light: #6c585a;
+            --border-color: #e8dee0;
+            --card-bg: #fff;
+            --shadow: 0 4px 20px rgba(0,0,0,0.06);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+            background-color: var(--light-bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .font-display {
+            font-family: 'Playfair Display', serif;
+        }
+
+        .brand-gradient {
+            background: linear-gradient(135deg, #8a003c 0%, #600029 100%);
+        }
+
+        .matrimonial-container {
+            max-width: 1400px; /* Increased max-width for filter panel */
+            margin: 20px auto;
+            padding: 0 15px;
+        }
+
+        .search-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            padding: 25px 30px;
+            margin-bottom: 30px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px 25px;
+            align-items: end;
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 9px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 14px;
+            background-color: #fafafa;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+        }
+
+        .find-matches-btn {
+            background: var(--secondary);
+            color: #fff;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+            .find-matches-btn:hover {
+                background: #d4a743;
+                box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+                transform: translateY(-2px);
+            }
+
+        /* --- NEW LAYOUT STYLES --- */
+        .results-layout {
+            display: flex;
+            flex-direction: row;
+            gap: 30px;
+            align-items: flex-start;
+        }
+
+        .filter-panel {
+            flex: 0 0 280px; /* Fixed width for filter panel */
+            position: sticky;
+            top: 90px; /* Make it sticky */
+        }
+
+        .results-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .profiles-grid-new {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr); /* Creates exactly two equal columns */
+            gap: 20px; /* Reduced the gap from 25px */
+        }
+
+        @@media (max-width: 992px) {
+            .results-layout {
+                flex-direction: column;
+            }
+
+            .filter-panel {
+                width: 100%;
+                position: static;
+                margin-bottom: 30px;
+            }
+
+            .profiles-grid-new {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* --- FILTER PANEL STYLES --- */
+        .filter-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            padding: 20px;
+        }
+
+        .filter-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+
+        .filter-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .clear-filters-btn {
+            font-size: 0.8rem;
+            color: var(--text-light);
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+            .clear-filters-btn:hover {
+                color: var(--primary);
+            }
+
+        .filter-group {
+            border-bottom: 1px solid var(--border-color);
+            padding: 15px 0;
+        }
+
+            .filter-group:last-child {
+                border-bottom: none;
+            }
+
+        .filter-group-title {
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #555;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+            .checkbox-item label {
+                margin-left: 8px;
+                font-size: 14px;
+            }
+
+            .checkbox-item input[type="checkbox"] {
+                accent-color: var(--primary);
+            }
+
+        /* --- RANGE SLIDER STYLES --- */
+        .range-slider-group {
+            padding: 10px 0;
+        }
+
+        .range-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: var(--text-light);
+            margin-bottom: 5px;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 5px;
+            background: #ddd;
+            outline: none;
+            border-radius: 5px;
+        }
+
+            input[type="range"]::-webkit-slider-thumb {
+                -webkit-appearance: none;
+                appearance: none;
+                width: 16px;
+                height: 16px;
+                background: var(--primary);
+                cursor: pointer;
+                border-radius: 50%;
+            }
+
+            input[type="range"]::-moz-range-thumb {
+                width: 16px;
+                height: 16px;
+                background: var(--primary);
+                cursor: pointer;
+                border-radius: 50%;
+            }
+
+        /* --- LOADER STYLES --- */
+        #loader-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.7);
+            z-index: 1000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .spinner {
+            border: 5px solid var(--border-color);
+            border-top: 5px solid var(--primary);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+        }
+
+        @@keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Profile Card styles (mostly unchanged) */
+        .profile-card-final {
+            display: none; /* This is correct. Default state is hidden. */
+            background-color: #fff;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            /* display: flex; <-- REMOVED FROM HERE */
+            flex-direction: row;
+            transition: all 0.3s ease;
+        }
+
+            .profile-card-final:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+            }
+
+            .profile-card-final.visible {
+                display: flex;
+            }
+
+        .profile-photo-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .profile-card-right {
+            flex: 1;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .profile-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .profile-card-full-name {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1F2937;
+        }
+
+        .profile-card-id {
+            font-size: 12px;
+            color: #9CA3AF;
+        }
+
+        .profile-card-details {
+            font-size: 14px;
+            color: #4B5563;
+            margin-top: 2px;
+        }
+
+        .profile-card-divider {
+            margin: 12px 0;
+            border-color: #F3F4F6;
+        }
+
+        .profile-card-info-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px;
+            flex-grow: 1;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            font-size: 14px;
+            color: #374151;
+        }
+
+        .info-icon {
+            width: 16px;
+            margin-right: 12px;
+            text-align: center;
+        }
+
+        .profile-card-actions {
+            margin-top: 16px;
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            border: 1px solid transparent;
+            transition: all 0.2s ease-in-out;
+            cursor: pointer;
+        }
+
+            .action-btn:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+            }
+
+        .btn-interest {
+            background-color: transparent;
+            color: var(--primary);
+            border-color: var(--primary);
+        }
+
+            .btn-interest:hover {
+                background-color: rgba(141, 13, 46, 0.08);
+            }
+
+        .btn-chat {
+            background-color: transparent;
+            color: #10B981;
+            border-color: #10B981;
+        }
+
+            .btn-chat:hover {
+                background-color: rgba(16, 185, 129, 0.1);
+            }
+
+        .btn-view {
+            background-color: white;
+            color: #4B5563;
+            border-color: #D1D5DB;
+        }
+
+            .btn-view:hover {
+                background-color: #f9fafb;
+                border-color: #9CA3AF;
+            }
+
+        .action-btn i {
+            margin-right: 6px;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 5px;
+            margin-top: 30px;
+        }
+
+        .page-btn {
+            padding: 8px 14px;
+            border: 1px solid var(--border-color);
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+            .page-btn.active {
+                background: var(--primary);
+                color: white;
+                border-color: var(--primary);
+            }
+
+        .scroll-top-btn {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            background-color: #8d0d2e;
+            color: white;
+            border: none;
+            cursor: pointer;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+        }
+
+            .scroll-top-btn.visible {
+                display: flex;
+            }
+
+        .no-results {
+            text-align: center;
+            padding: 40px;
+            background: var(--card-bg);
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+        }
+
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 16px;
+            font-size: 12px;
+            font-weight: 600;
+            color: white;
+            white-space: nowrap;
+        }
+
+        .status-never-married, .status-unmarried, .status-single {
+            background-color: #0284C7;
+        }
+
+        .status-divorced {
+            background-color: #D97706;
+        }
+
+        .status-widowed {
+            background-color: #8B5CF6;
+        }
+
+        .status-annulled {
+            background-color: #DC2626;
+        }
+
+        .status-default {
+            background-color: #6B7280;
+        }
+
+        .blur-photo {
+            filter: blur(8px);
+            -webkit-filter: blur(8px);
+            transform: scale(1.1);
+        }
+
+        .profile-card-photo-container {
+            flex: 0 0 198px;
+            overflow: hidden;
+        }
+        /* --- NEW: Styles for Collapsible Filters --- */
+        .filter-group-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .filter-toggle-icon {
+            color: var(--primary);
+            font-size: 14px;
+        }
+
+        .filter-group-content {
+            display: none; /* Hide content by default */
+            padding-top: 15px;
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <header class="brand-gradient text-white shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="@Url.Action("Index", "User")" class="text-3xl font-display font-bold">Ansh Vivah</a>
+            <div class="flex items-center space-x-4">
+                <a href="@Url.Action("Login", "User")" class="px-5 py-2 rounded-full hover:bg-white/10">Login</a>
+                <a href="@Url.Action("Register", "User")" class="bg-white text-[#920042] px-5 py-2 rounded-full font-semibold">Sign Up Free</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow container mx-auto px-6 py-12 matrimonial-container" id="top-header">
+
+        <div class="search-card">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-bold" style="color: var(--primary);">Find Your Partner</h2>
+                <div class="w-20 h-1 mx-auto mt-2" style="background-color: var(--secondary);"></div>
+            </div>
+            @using (Html.BeginForm("GuestSearch", "User", FormMethod.Post, new { id = "guest-refine-search-form" }))
+            {
+                <div class="form-grid">
+                    <div class="form-group"><label>I'm looking for a</label>@Html.DropDownListFor(m => m.Gender, new List<SelectListItem> { new SelectListItem { Text = "Bride", Value = "Bride" }, new SelectListItem { Text = "Groom", Value = "Groom" } }, new { @class = "form-control" })</div>
+                    <div class="form-group"><label>Min Age</label>@Html.DropDownListFor(m => m.MinAge, Enumerable.Range(18, 53).Select(i => new SelectListItem { Text = i.ToString(), Value = i.ToString() }), "-- From --", new { @class = "form-control" })</div>
+                    <div class="form-group"><label>Max Age</label>@Html.DropDownListFor(m => m.MaxAge, Enumerable.Range(18, 53).Select(i => new SelectListItem { Text = i.ToString(), Value = i.ToString() }), "-- To --", new { @class = "form-control" })</div>
+                    <div class="form-group"><label>Religion</label>@Html.DropDownListFor(m => m.ReligionId, new SelectList(ViewBag.Religions, "Value", "Text"), "Choose Religion", new { @id = "religion", @class = "form-control" })</div>
+                </div>
+                <div class="text-center"><button type="submit" class="find-matches-btn"><i class="fas fa-search"></i> Refine Search</button></div>
+            }
+            <div class="text-right mt-4 text-sm">
+                <a href="@Url.Action("Login", "User", new { message = "advanced_search" })" class="text-gray-500 hover:text-red-700 transition-colors">Advanced Search</a>
+                <span class="text-gray-300 mx-1">|</span>
+                <a href="@Url.Action("Login", "User", new { message = "id_search" })" class="text-gray-500 hover:text-red-700 transition-colors">ID Search</a>
+            </div>
+        </div>
+
+        <div id="results-section">
+            @if (users.Any())
+            {
+                <div class="results-layout">
+                    <aside class="filter-panel">
+                        <div class="filter-card" id="filter-form">
+                            <div class="filter-header">
+                                <h3 class="filter-title"><span id="match-count">@users.Count</span> Matches</h3>
+                                <button id="clear-filters-btn" class="clear-filters-btn">CLEAR ALL</button>
+                            </div>
+
+                            <div class="filter-group">
+                                <div class="filter-group-header">
+                                    <h4 class="filter-group-title">Marital Status</h4>
+                                    <span class="filter-toggle-icon"><i class="fas fa-plus"></i></span>
+                                </div>
+                                <div class="filter-group-content">
+                                    @foreach (var status in maritalStatuses)
+                                    {
+                                        <div class="checkbox-item">
+                                            <input type="checkbox" id="status-@status.Replace(" ", "")" name="maritalStatus" value="@status">
+                                            <label for="status-@status.Replace(" ", "")">@status</label>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+
+                            <div class="filter-group">
+                                <div class="filter-group-header">
+                                    <h4 class="filter-group-title">Religion</h4>
+                                    <span class="filter-toggle-icon"><i class="fas fa-plus"></i></span>
+                                </div>
+                                <div class="filter-group-content">
+                                    <div class="checkbox-item">
+                                        <input type="checkbox" id="religion-Hindu" name="religionFilter" value="Hindu">
+                                        <label for="religion-Hindu">Hindu</label>
+                                    </div>
+                                    <div class="checkbox-item">
+                                        <input type="checkbox" id="religion-Muslim" name="religionFilter" value="Muslim">
+                                        <label for="religion-Muslim">Muslim</label>
+                                    </div>
+                                    <div class="checkbox-item">
+                                        <input type="checkbox" id="religion-Christian" name="religionFilter" value="Christian">
+                                        <label for="religion-Christian">Christian</label>
+                                    </div>
+                                    <div class="checkbox-item">
+                                        <input type="checkbox" id="religion-Sikh" name="religionFilter" value="Sikh">
+                                        <label for="religion-Sikh">Sikh</label>
+                                    </div>
+                                    <div class="checkbox-item">
+                                        <input type="checkbox" id="religion-Buddhist" name="religionFilter" value="Buddhist">
+                                        <label for="religion-Buddhist">Buddhist</label>
+                                    </div>
+                                    <div class="checkbox-item">
+                                        <input type="checkbox" id="religion-Jain" name="religionFilter" value="Jain">
+                                        <label for="religion-Jain">Jain</label>
+                                    </div>
+                                    <div class="checkbox-item">
+                                        <input type="checkbox" id="religion-Parsi" name="religionFilter" value="Parsi">
+                                        <label for="religion-Parsi">Parsi</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="filter-group">
+                                <div class="filter-group-header">
+                                    <h4 class="filter-group-title">Education</h4>
+                                    <span class="filter-toggle-icon"><i class="fas fa-plus"></i></span>
+                                </div>
+                                <div class="filter-group-content">
+                                    <div class="checkbox-item"><input type="checkbox" id="edu-hs" name="education" value="High School"><label for="edu-hs">High School (10th/12th)</label></div>
+                                    <div class="checkbox-item"><input type="checkbox" id="edu-bachelors" name="education" value="Bachelors"><label for="edu-bachelors">Bachelors</label></div>
+                                    <div class="checkbox-item"><input type="checkbox" id="edu-masters" name="education" value="Masters"><label for="edu-masters">Masters</label></div>
+                                    <div class="checkbox-item"><input type="checkbox" id="edu-doctorate" name="education" value="Doctorate"><label for="edu-doctorate">Doctorate</label></div>
+                                </div>
+                            </div>
+
+                                <div class="filter-group">
+                                    <h4 class="filter-group-title">Height</h4>
+                                    <div class="range-slider-group">
+                                        <div class="range-labels">
+                                            <span id="min-height-label">4' 0"</span>
+                                            <span id="max-height-label">7' 0"</span>
+                                        </div>
+                                        <input type="range" min="48" max="84" value="48" class="slider" id="min-height-slider">
+                                        <input type="range" min="48" max="84" value="84" class="slider" id="max-height-slider">
+                                    </div>
+                                </div>
+
+                                <div class="filter-group">
+                                    <h4 class="filter-group-title">Annual Income (in Lakhs)</h4>
+                                    <div class="range-slider-group">
+                                        <div class="range-labels">
+                                            <span id="min-income-label">₹ 0</span>
+                                            <span id="max-income-label">₹ 100+</span>
+                                        </div>
+                                        <input type="range" min="0" max="100" value="0" class="slider" id="min-income-slider">
+                                        <input type="range" min="0" max="100" value="100" class="slider" id="max-income-slider">
+                                    </div>
+                                </div>
+                            </div>
+                    </aside>
+
+                    <div class="results-content">
+                        <div class="profiles-grid-new">
+                            @foreach (var u in users)
+                            {
+                                var statusClass = (u.MaritalStatus?.ToLower() ?? "default").Replace(" ", "-");
+                                <div class="profile-card-final"
+                                     data-marital-status="@u.MaritalStatus"
+                                     data-religion="@u.Religion"
+                                     data-height="@u.Height"
+                                     data-income="@u.IncomeRange"
+                                     data-age="@u.Age"
+                                     data-qualification="@u.Qualification">
+
+                                    <div class="profile-card-photo-container">
+                                        <img src="~/Content/Assets/Media/@u.Photo" alt="Blurred profile photo" class="profile-photo-img blur-photo" />
+                                    </div>
+                                    <div class="profile-card-right">
+                                        <div class="profile-card-header">
+                                            <div>
+                                                <h3 class="profile-card-full-name">@MaskName(u.FullName)</h3>
+                                                <p class="profile-card-id">@MaskUserCode(u.UserCode)</p>
+                                            </div>
+                                            <span class="status-badge status-@statusClass">@u.MaritalStatus</span>
+                                        </div>
+                                        <p class="profile-card-details">@u.Age yrs, @u.Height</p>
+                                        <p class="profile-card-details">@u.CityName, @u.StateName</p>
+                                        <hr class="profile-card-divider">
+                                        <div class="profile-card-info-grid">
+                                            <div class="info-item"><i class="fas fa-graduation-cap info-icon" style="color: #3B82F6;"></i> <span>@u.Qualification</span></div>
+                                            <div class="info-item"><i class="fas fa-praying-hands info-icon" style="color: #6B7280;"></i> <span>@u.Religion</span></div>
+                                            <div class="info-item"><i class="fas fa-language info-icon" style="color: #8B5CF6;"></i> <span>@u.MotherTongue</span></div>
+                                            <div class="info-item"><i class="fas fa-wallet info-icon" style="color: #10B981;"></i> <span>@u.IncomeRange</span></div>
+                                        </div>
+                                        <div class="profile-card-actions">
+                                            <button class="action-btn btn-interest" onclick="window.location.href='@Url.Action("Login", "User", new { message = "send_interest" })'"><i class="fas fa-heart"></i> Interest</button>
+                                            <button class="action-btn btn-chat" onclick="window.location.href='@Url.Action("Login", "User", new { message = "start_chat" })'"><i class="fas fa-comments"></i> Chat</button>
+                                            <button class="action-btn btn-view" onclick="window.location.href='@Url.Action("Login", "User", new { message = "view_profile" })'"><i class="fas fa-eye"></i> View</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                        <div id="pagination-container" class="pagination"></div>
+                    </div>
+                </div>
+            }
+            else if (isPost)
+            {
+                <div class="no-results"><h3>No Profiles Found</h3><p>Your search criteria did not match any profiles. Try broadening your search.</p></div>
+            }
+        </div>
+        <button class="scroll-top-btn" id="scrollTopBtn"><i class="fas fa-arrow-up"></i></button>
+    </main>
+
+    <footer class="brand-gradient text-white pt-16 pb-8">
+        <div class="container mx-auto px-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
+                <div class="md:col-span-2 lg:col-span-1">
+                    <h3 class="text-2xl font-display font-bold mb-4">Ansh Vivah</h3>
+                    <p class="text-pink-200">Your search for a perfect life partner ends here. Join us and start a beautiful journey.</p>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4 text-lg">Quick Links</h4>
+                    <ul class="space-y-2 text-pink-200">
+                        <li><a href="@Url.Action("Index", "User")#how-it-works" class="hover:text-white transition-colors">How It Works</a></li>
+                        <li><a href="@Url.Action("Index", "User")#success-stories" class="hover:text-white transition-colors">Stories</a></li>
+                        <li><a href="@Url.Action("Index", "User")#pricing" class="hover:text-white transition-colors">Pricing Plans</a></li>
+                        <li><a href="@Url.Action("Index", "User")#faq" class="hover:text-white transition-colors">FAQs</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4 text-lg">Legal</h4>
+                    <ul class="space-y-2 text-pink-200">
+                        <li><a href="#" class="hover:text-white transition-colors">Terms of Use</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Privacy Policy</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4 text-lg">Follow Us</h4>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-pink-200 hover:text-white transform hover:scale-110 transition-transform"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="text-pink-200 hover:text-white transform hover:scale-110 transition-transform"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="text-pink-200 hover:text-white transform hover:scale-110 transition-transform"><i class="fab fa-instagram"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-white/20 mt-10 pt-6 text-center text-pink-200 text-sm">
+                <p>&copy; @DateTime.Now.Year Ansh Vivah Matrimony. All Rights Reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <div id="loader-overlay">
+        <div class="spinner"></div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+    $(document).ready(function () {
+        // --- CORRECTED Helper Functions for Filtering ---
+
+        /**
+         * Converts height strings (e.g., "5 ft 6 in", "5'6\"", "6ft") into total inches.
+         * This version is more robust and handles multiple formats.
+         */
+        const heightToInches = (heightStr) => {
+            if (!heightStr) return 0;
+            const numbers = heightStr.match(/\d+/g); // Finds all numbers in the string
+            if (!numbers) return 0;
+
+            const feet = parseInt(numbers[0], 10) || 0;
+            const inches = parseInt(numbers[1], 10) || 0; // Will be 0 if only one number is found
+            return (feet * 12) + inches;
+        };
+
+        /**
+         * Converts income strings (e.g., "₹ 5 Lakh to 7 Lakh", "Upto 10 Lakhs") into a number.
+         * It takes the first number found and multiplies by Lakh/Crore if present.
+         */
+        const incomeToNumber = (incomeStr) => {
+            if (!incomeStr || incomeStr.toLowerCase().includes('not specified')) return 0;
+
+            // Find the first floating point number in the string (e.g., 5, 7.5)
+            const match = incomeStr.match(/[\d.]+/);
+            if (match && match[0]) {
+                let value = parseFloat(match[0]);
+                if (incomeStr.toLowerCase().includes('lakh')) {
+                    value *= 100000;
+                } else if (incomeStr.toLowerCase().includes('crore')) {
+                    value *= 10000000;
+                }
+                return value;
+            }
+            return 0; // Return 0 if no number is found
+        };
+
+        const getEducationCategory = (qualStr) => {
+            if (!qualStr) return "Other";
+            const q = qualStr.toLowerCase();
+            if (q.includes('phd') || q.includes('doctorate')) return "Doctorate";
+            if (q.includes('master') || q.includes('m.s') || q.includes('m.e') || q.includes('m.tech') || q.includes('m.sc') || q.includes('m.com') || q.includes('m.a') || q.includes('mba') || q.includes('mca')) return "Masters";
+            if (q.includes('bachelor') || q.includes('b.e') || q.includes('b.tech') || q.includes('b.sc') || q.includes('b.com') || q.includes('b.a') || q.includes('bba') || q.includes('bca') || q.includes('llb')) return "Bachelors";
+            if (q.includes('12th') || q.includes('hsc') || q.includes('10th') || q.includes('ssc') || q.includes('high school') || q.includes('intermediate')) return "High School";
+            if (q.includes('diploma')) return "Bachelors"; // Diploma ko Bachelors ke saath group kar rahe hain
+            return "Other";
+        };
+
+        // --- Cache jQuery Selectors ---
+        const allProfileCards = $('.profile-card-final');
+        const loader = $('#loader-overlay');
+        const matchCountEl = $('#match-count');
+        const paginationContainer = $('#pagination-container');
+        const filterForm = $('#filter-form');
+
+        // --- Pagination & Filtering State ---
+        let filteredCards = allProfileCards;
+        const pageSize = @pageSize;
+        let currentPage = 1;
+
+        // --- Pre-process data for faster filtering ---
+        allProfileCards.each(function () {
+            const card = $(this);
+            const heightStr = card.data('height');
+            const incomeStr = card.data('income');
+
+            // Store parsed numerical values for better performance
+            $.data(this, 'heightInches', heightToInches(heightStr));
+            $.data(this, 'incomeValue', incomeToNumber(incomeStr));
+            $.data(this, 'educationCategory', getEducationCategory(card.data('qualification')));
+        });
+
+        // --- Core Filtering Logic ---
+        // --- Core Filtering Logic ---
+        function applyFilters() {
+            loader.css('display', 'flex');
+
+            const selectedStatuses = $('input[name="maritalStatus"]:checked').map((_, el) => $(el).val()).get();
+            const selectedReligions = $('input[name="religionFilter"]:checked').map((_, el) => $(el).val()).get();
+            const selectedEducations = $('input[name="education"]:checked').map((_, el) => $(el).val()).get(); // NEW
+            const minHeight = parseInt($('#min-height-slider').val(), 10);
+            const maxHeight = parseInt($('#max-height-slider').val(), 10);
+            const minIncome = parseInt($('#min-income-slider').val(), 10) * 100000;
+            let maxIncome = parseInt($('#max-income-slider').val(), 10) * 100000;
+            if (maxIncome >= 10000000) maxIncome = Infinity;
+
+            filteredCards = allProfileCards.filter(function () {
+                const cardStatus = $(this).data('marital-status');
+                const cardReligion = $(this).data('religion');
+                const cardEducationCat = $.data(this, 'educationCategory'); // NEW
+                const cardHeight = $.data(this, 'heightInches');
+                const cardIncome = $.data(this, 'incomeValue');
+
+                // --- UPDATED: Added educationMatch ---
+                const statusMatch = selectedStatuses.length === 0 || selectedStatuses.includes(cardStatus);
+                const religionMatch = selectedReligions.length === 0 || selectedReligions.includes(cardReligion);
+                const educationMatch = selectedEducations.length === 0 || selectedEducations.includes(cardEducationCat); // NEW
+                const heightMatch = cardHeight >= minHeight && cardHeight <= maxHeight;
+                const incomeMatch = cardIncome >= minIncome && cardIncome <= maxIncome;
+
+                return statusMatch && religionMatch && educationMatch && heightMatch && incomeMatch;
+            });
+
+            matchCountEl.text(filteredCards.length);
+            currentPage = 1;
+
+            setTimeout(() => {
+                renderPage(currentPage);
+                setupPagination();
+                loader.hide();
+            }, 250);
+        }
+
+        // --- Pagination Logic ---
+        function renderPage(page) {
+            allProfileCards.hide().removeClass('visible');
+            const startIndex = (page - 1) * pageSize;
+            const endIndex = startIndex + pageSize;
+            filteredCards.slice(startIndex, endIndex).addClass('visible').show();
+        }
+
+        function setupPagination() {
+            paginationContainer.empty();
+            const totalCards = filteredCards.length;
+            const totalPages = Math.ceil(totalCards / pageSize);
+
+            if (totalPages <= 1) return;
+
+            if (currentPage > 1) paginationContainer.append(`<button data-page="${currentPage - 1}" class="page-btn">Prev</button>`);
+
+            let startPage = Math.max(1, currentPage - 2);
+            let endPage = Math.min(totalPages, currentPage + 2);
+
+            if (startPage > 1) paginationContainer.append(`<button data-page="1" class="page-btn">1</button>`);
+            if (startPage > 2) paginationContainer.append(`<span class="page-ellipsis" style="padding: 8px 4px;">...</span>`);
+
+            for (let i = startPage; i <= endPage; i++) {
+                paginationContainer.append(`<button data-page="${i}" class="page-btn ${i === currentPage ? 'active' : ''}">${i}</button>`);
+            }
+
+            if (endPage < totalPages - 1) paginationContainer.append(`<span class="page-ellipsis" style="padding: 8px 4px;">...</span>`);
+            if (endPage < totalPages) paginationContainer.append(`<button data-page="${totalPages}" class="page-btn">${totalPages}</button>`);
+
+            if (currentPage < totalPages) paginationContainer.append(`<button data-page="${currentPage + 1}" class="page-btn">Next</button>`);
+        }
+
+        paginationContainer.on('click', '.page-btn', function () {
+            const page = $(this).data('page');
+            if (page) {
+                currentPage = parseInt(page);
+                renderPage(currentPage);
+                setupPagination();
+                $('.results-content')[0].scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        });
+
+        // --- Event Listeners for Filters ---
+        filterForm.on('change', 'input[type="checkbox"]', applyFilters);
+        filterForm.on('input', 'input[type="range"]', function(){
+            const minHeightSlider = $('#min-height-slider');
+            const maxHeightSlider = $('#max-height-slider');
+            const minIncomeSlider = $('#min-income-slider');
+            const maxIncomeSlider = $('#max-income-slider');
+
+            if (parseInt(minHeightSlider.val()) > parseInt(maxHeightSlider.val())) {
+                maxHeightSlider.val(minHeightSlider.val());
+            }
+            if (parseInt(minIncomeSlider.val()) > parseInt(maxIncomeSlider.val())) {
+                maxIncomeSlider.val(minIncomeSlider.val());
+            }
+
+            const inchesToFtIn = (inches) => `${Math.floor(inches / 12)}' ${inches % 12}"`;
+            $('#min-height-label').text(inchesToFtIn(minHeightSlider.val()));
+            $('#max-height-label').text(inchesToFtIn(maxHeightSlider.val()));
+
+            const formatIncome = (val) => val >= 100 ? `₹ ${val}L+` : `₹ ${val}L`;
+            $('#min-income-label').text(formatIncome(minIncomeSlider.val()));
+            $('#max-income-label').text(formatIncome(maxIncomeSlider.val()));
+        });
+
+        filterForm.on('change', 'input[type="range"]', applyFilters);
+
+        $('#clear-filters-btn').on('click', function() {
+            filterForm.find('input[type="checkbox"]').prop('checked', false);
+            $('#min-height-slider').val(48);
+            $('#max-height-slider').val(84);
+            $('#min-income-slider').val(0);
+            $('#max-income-slider').val(100);
+            filterForm.find('input[type="range"]').trigger('input');
+            applyFilters();
+        });
+
+        // --- Initial Page Load Setup ---
+        if (allProfileCards.length > 0) {
+            renderPage(1);
+            setupPagination();
+        }
+
+        const scrollBtn = $('#scrollTopBtn');
+        $(window).on('scroll', () => scrollBtn.toggleClass('visible', $(window).scrollTop() > 300));
+        scrollBtn.on('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+        @if(isPost) {
+            <text>
+            setTimeout(() => {
+                const results = document.getElementById('search-card');
+                if (results) { window.scrollTo({ top: results.offsetTop - 80, behavior: 'smooth' }); }
+            }, 100);
+            </text>
+        }
+
+        $('.filter-group-header').on('click', function () {
+            // The content to be shown or hidden
+            const content = $(this).siblings('.filter-group-content');
+
+            // The icon to be toggled (+/-)
+            const icon = $(this).find('i');
+
+            // Toggle the content with a smooth slide effect
+            content.slideToggle(300);
+
+            // Toggle the icon class between plus and minus
+            icon.toggleClass('fa-plus fa-minus');
+        });
+    });
+
+    </script>
+</body>
+</html>

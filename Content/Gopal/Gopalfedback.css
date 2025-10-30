@@ -1,0 +1,196 @@
+﻿@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+
+/* --- Body and Page Wrapper (UPDATED FOR LAYOUT) --- */
+body {
+    font-family: 'Poppins', sans-serif;
+    background-color: #f8f9fa; /* Thoda halka background color */
+}
+
+/* Yeh naya wrapper form ko menu ke neeche laayega */
+.feedback-page-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start; /* Form ko upar se start karega */
+    padding-top: 40px; /* Menu bar ke liye jagah */
+    padding-bottom: 50px;
+    min-height: 100vh;
+}
+
+
+/* --- Main Container --- */
+.feedback-container {
+    background-color: white;
+    border-radius: 16px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+    padding: 35px 40px;
+    width: 100%;
+    max-width: 600px; /* Form thoda chauda kiya */
+    animation: fadeInUp 0.5s ease-out forwards;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* --- Header & Icon --- */
+.feedback-header {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.feedback-icon {
+    font-size: 40px;
+    margin-bottom: 15px;
+    background-image: linear-gradient(45deg, #f72585, #7209b7, #4361ee);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    display: inline-block;
+}
+
+.feedback-header h2 {
+    color: #2c3e50;
+    font-size: 26px;
+    font-weight: 600;
+    margin: 0;
+}
+
+.feedback-header p {
+    color: #7f8c8d;
+    font-size: 16px;
+    margin-top: 8px;
+}
+
+/* --- Informational Note --- */
+.info-note {
+    text-align: center;
+    padding: 12px 15px;
+    background-color: #fff5f5;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    margin-bottom: 25px;
+    color: #b91c1c;
+    font-size: 14px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+    .info-note i {
+        color: #ef4444;
+    }
+
+    .info-note strong {
+        color: #991b1b;
+        font-weight: 700;
+    }
+
+
+/* --- Enhanced Star Rating --- */
+.rating-container {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 30px;
+}
+
+.rating-stars {
+    display: flex;
+    gap: 15px;
+}
+
+.rating-star {
+    font-size: 36px;
+    color: #dce0e6;
+    cursor: pointer;
+    transition: color 0.2s ease, transform 0.2s ease;
+}
+
+    .rating-star:hover,
+    .rating-star.hover {
+        color: #FFD700;
+        transform: scale(1.15);
+    }
+
+    .rating-star.active {
+        color: #FFC107;
+        text-shadow: 0 0 8px rgba(255, 193, 7, 0.5);
+    }
+
+/* --- Textarea --- */
+.feedback-textarea {
+    width: 100%;
+    min-height: 130px;
+    padding: 15px;
+    border: 1px solid #e0e0e0;
+    border-radius: 10px;
+    font-size: 16px;
+    font-family: 'Poppins', sans-serif;
+    resize: vertical;
+    margin-bottom: 25px;
+    transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+    .feedback-textarea::placeholder {
+        color: #aaa;
+    }
+
+    .feedback-textarea:focus {
+        border-color: #80004B; /* Naya focus color */
+        outline: none;
+        box-shadow: 0 0 0 4px rgba(128, 0, 75, 0.1);
+    }
+
+/* --- Buttons (COLOR UPDATED) --- */
+.feedback-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 15px;
+}
+
+.feedback-button {
+    padding: 12px 30px;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    transition: all 0.3s ease;
+}
+
+.button-submit {
+    background-color: #80004B; /* Aapke image jaisa naya color */
+    color: white;
+    box-shadow: 0 4px 15px rgba(128, 0, 75, 0.2);
+}
+
+    .button-submit:hover {
+        background-color: #6a003f; /* Hover par thoda dark */
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(128, 0, 75, 0.3);
+    }
+
+/* --- SweetAlert Custom Toast --- */
+.swal2-toast-custom {
+    border-radius: 12px !important;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1) !important;
+}
+
+.feedback-button[disabled] {
+    background-color: #ccc !important;
+    color: #666 !important;
+    cursor: not-allowed !important;
+}
+
+.rating-star[style*="pointer-events: none"] {
+    color: #aaa !important;
+}

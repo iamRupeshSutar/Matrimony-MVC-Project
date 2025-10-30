@@ -1,0 +1,701 @@
+﻿@model GSTLibrary.User
+
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Personal Details</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+
+    <script src="@Url.Content("~/Scripts/Prasad/Register.js")"></script>
+    <script src="@Url.Content("~/Scripts/Prasad/stepper.js")"></script>
+
+    <style>
+        :root {
+            --primary-color: #6366F1;
+            --completed-color: #22C55E;
+            --background-color: #F3F4F6;
+            --error-color: #EF4444;
+            --brand-pink: rgb(190, 24, 93);
+            --border-color: #d1d5db;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--background-color);
+        }
+
+        .form-wrapper {
+            box-shadow: 0 20px 50px -15px rgba(0, 0, 0, 0.2);
+        }
+
+        .input-field {
+            transition: all 0.3s ease;
+            background-color: #F9FAFB;
+            height: 44px;
+        }
+
+        textarea.input-field {
+            height: auto;
+            padding-top: 0.625rem;
+            padding-bottom: 0.625rem;
+        }
+
+        .input-field:focus, .input-field:focus-within {
+            box-shadow: 0 0 0 3px rgba(190, 24, 93, 0.3);
+            background-color: #fff;
+            border-color: var(--brand-pink);
+        }
+
+        .input-error {
+            border-color: var(--error-color) !important;
+        }
+
+        .input-completed {
+            border-color: var(--completed-color) !important;
+        }
+
+        .error-message {
+            color: var(--error-color);
+            font-size: 0.8rem;
+            height: 1rem;
+            margin-top: 0.25rem;
+        }
+
+        .stepper-item .stepper-circle {
+            background-color: #fff;
+            border-color: #d1d5db;
+            color: #6b7280;
+        }
+
+        .stepper-item.completed .stepper-circle, .stepper-item.active .stepper-circle {
+            background-color: var(--brand-pink);
+            border-color: var(--brand-pink);
+            color: white;
+        }
+
+        .stepper-item.active .stepper-circle {
+            transform: scale(1.1);
+            box-shadow: 0 4px 12px rgba(190, 24, 93, 0.3);
+        }
+
+        .stepper-item.active .stepper-label {
+            color: var(--brand-pink);
+            font-weight: 600;
+        }
+
+        .connector-line.completed {
+            background-color: var(--brand-pink);
+        }
+
+        .custom-select-container {
+            position: relative;
+        }
+
+        .custom-select-value {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 9px 12px;
+            background-color: #fafafa;
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            height: 44px;
+        }
+
+        .custom-select-container.open .custom-select-value {
+            border-color: var(--brand-pink);
+            box-shadow: 0 0 0 3px rgba(190, 24, 93, 0.3);
+        }
+
+        .custom-select-value.input-error {
+            border-color: var(--error-color) !important;
+        }
+
+        .custom-select-value.input-completed {
+            border-color: var(--completed-color) !important;
+        }
+
+        .custom-select-value::after {
+            content: '\f078';
+            font-family: 'Font Awesome 5 Free';
+            font-weight: 900;
+            color: #999;
+            transition: transform 0.3s ease;
+        }
+
+        .custom-select-container.open .custom-select-value::after {
+            transform: rotate(180deg);
+        }
+
+        .custom-select-options {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: #fff;
+            border: 1px solid #e8dee0;
+            border-radius: 8px;
+            margin-top: 6px;
+            max-height: 220px;
+            overflow-y: auto;
+            z-index: 100;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+            padding-top: 50px;
+        }
+
+        .custom-select-container.open .custom-select-options {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .custom-select-search-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 8px;
+            background-color: #fff;
+            border-bottom: 1px solid #e8dee0;
+            z-index: 101;
+        }
+
+        .custom-select-search {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #e8dee0;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+
+        .custom-select-options ul {
+            list-style: none;
+            padding: 5px;
+            margin: 0;
+        }
+
+        .custom-select-options li {
+            padding: 10px 12px;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: background-color 0.2s ease;
+        }
+
+            .custom-select-options li:hover {
+                background-color: #fce7f3;
+            }
+
+            .custom-select-options li.selected {
+                background-color: var(--brand-pink);
+                color: white;
+                font-weight: 500;
+            }
+    </style>
+</head>
+<body class="p-4 flex items-center justify-center min-h-screen">
+    <div class="w-full max-w-5xl mx-auto">
+        <div class="text-center mb-6 animate__animated animate__fadeInDown">
+            <h1 class="text-3xl md:text-4xl font-bold text-gray-800">Profile Setup</h1>
+        </div>
+
+        <div class="bg-white rounded-xl overflow-hidden form-wrapper animate__animated animate__fadeInUp flex flex-col h-[90vh] max-h-[800px]">
+            <div class="p-6 border-b border-gray-200 shrink-0">
+                <div class="flex items-center">
+                    @{ var step = ViewBag.Step ?? 1; }
+                    <div class="stepper-item flex-1 text-center @(step > 1 ? "completed" : "") @(step == 1 ? "active" : "")">
+                        <div class="stepper-circle w-10 h-10 mx-auto border-2 rounded-full flex items-center justify-center"> <i class="@(step > 1 ? "fas fa-check" : "fas fa-user")"></i> </div>
+                        <p class="stepper-label mt-2 text-sm">Personal Details</p>
+                    </div>
+                    <div class="flex-1 h-1 connector-line @(step > 1 ? "completed" : "bg-gray-200")"></div>
+                    <div class="stepper-item flex-1 text-center @(step > 2 ? "completed" : "") @(step == 2 ? "active" : "")">
+                        <div class="stepper-circle w-10 h-10 mx-auto border-2 rounded-full flex items-center justify-center"> <i class="@(step > 2 ? "fas fa-check" : "fas fa-users")"></i> </div>
+                        <p class="stepper-label mt-2 text-sm">Family & Lifestyle</p>
+                    </div>
+                    <div class="flex-1 h-1 connector-line @(step > 2 ? "completed" : "bg-gray-200")"></div>
+                    <div class="stepper-item flex-1 text-center @(step > 3 ? "completed" : "") @(step == 3 ? "active" : "")">
+                        <div class="stepper-circle w-10 h-10 mx-auto border-2 rounded-full flex items-center justify-center"> <i class="@(step > 3 ? "fas fa-check" : "fas fa-praying-hands")"></i> </div>
+                        <p class="stepper-label mt-2 text-sm">Religion & Astrology</p>
+                    </div>
+                    <div class="flex-1 h-1 connector-line @(step > 3 ? "completed" : "bg-gray-200")"></div>
+                    <div class="stepper-item flex-1 text-center @(step > 4 ? "completed" : "") @(step == 4 ? "active" : "")">
+                        <div class="stepper-circle w-10 h-10 mx-auto border-2 rounded-full flex items-center justify-center"> <i class="@(step > 4 ? "fas fa-check" : "fas fa-heart")"></i> </div>
+                        <p class="stepper-label mt-2 text-sm">Partner Preferences</p>
+                    </div>
+                    <div class="flex-1 h-1 connector-line @(step > 4 ? "completed" : "bg-gray-200")"></div>
+                    <div class="stepper-item flex-1 text-center @(step > 5 ? "completed" : "") @(step == 5 ? "active" : "")">
+                        <div class="stepper-circle w-10 h-10 mx-auto border-2 rounded-full flex items-center justify-center"> <i class="@(step > 5 ? "fas fa-check" : "fas fa-briefcase")"></i> </div>
+                        <p class="stepper-label mt-2 text-sm">Contact & Career</p>
+                    </div>
+                </div>
+            </div>
+            <div class="grow overflow-y-auto">
+                @using (Html.BeginForm("SavePersonalDetail", "User", FormMethod.Post, new { @id = "personalForm", @class = "p-6 md:p-8", novalidate = "novalidate" }))
+                {
+                    @Html.AntiForgeryToken()
+                    @Html.ValidationSummary(true, "", new { @class = "text-danger hidden" })
+
+                    <div class="text-left mb-6 bg-blue-50 border border-blue-200 p-3 rounded-lg">
+                        <p class="text-sm text-blue-800"><i class="fas fa-info-circle mr-2"></i>Please fill in your personal details. Fields marked with a red <span class="text-red-500 font-semibold">*</span> are mandatory.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
+                        <div>
+                            <label for="bodytype" class="block text-sm font-medium text-gray-700 mb-1">Body Type<span class="text-red-500 ml-1">*</span></label>
+                            <select id="bodytype" name="BodyType" class="form-control input-field"></select>
+                            <p id="bodytypeError" class="error-message"></p>
+                        </div>
+                        <div>
+                            <label for="personalmaritialstatus" class="block text-sm font-medium text-gray-700 mb-1">Marital Status<span class="text-red-500 ml-1">*</span></label>
+                            <select id="personalmaritialstatus" name="PersonalMaritialStatus" class="form-control input-field"></select>
+                            <p id="personalmaritialstatusError" class="error-message"></p>
+                        </div>
+
+                        <div>
+                            <label for="personalcountry" class="block text-sm font-medium text-gray-700 mb-1">Country<span class="text-red-500 ml-1">*</span></label>
+                            <select id="personalcountry" name="PersonalCountryName" class="form-control input-field"></select>
+                            <p id="personalcountryError" class="error-message"></p>
+                        </div>
+                        <div>
+                            <label for="personalstate" class="block text-sm font-medium text-gray-700 mb-1">State<span class="text-red-500 ml-1">*</span></label>
+                            <select id="personalstate" name="PersonalStateName" class="form-control input-field"></select>
+                            <p id="personalstateError" class="error-message"></p>
+                        </div>
+                        <div>
+                            <label for="personalcity" class="block text-sm font-medium text-gray-700 mb-1">City<span class="text-red-500 ml-1">*</span></label>
+                            <select id="personalcity" name="PersonalCityName" class="form-control input-field"></select>
+                            <p id="personalcityError" class="error-message"></p>
+                        </div>
+
+                        <div>
+                            <label for="MobileNumber" class="block text-sm font-medium text-gray-700 mb-1">Mobile Number<span class="text-red-500 ml-1">*</span></label>
+                            @Html.HiddenFor(model => model.PhoneCode)
+                            <div class="flex items-center">
+                                <div class="w-2/5 pr-2">
+                                    <input type="text" id="phoneCodeDisplay" class="input-field w-full rounded-lg border border-gray-300 bg-gray-200 text-center cursor-not-allowed" readonly />
+                                </div>
+                                <div class="w-3/5 relative">
+                                    @Html.TextBoxFor(model => model.MobileNumber, new { @class = "input-field w-full pl-4 pr-10 py-2.5 rounded-lg border border-gray-300", placeholder = "Number", oninput = "this.value=this.value.replace(/[^0-9]/g,'')", type = "tel" })
+                                    <i class="fas fa-mobile-alt absolute right-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                                </div>
+                            </div>
+                            <p id="MobileNumberError" class="error-message"></p>
+                        </div>
+
+                        <div>
+                            <label for="AltMobileNumber" class="block text-sm font-medium text-gray-700 mb-1">Alternate Mobile (Optional)</label>
+                            <div class="flex items-center">
+                                <div class="w-2/5 pr-2">
+                                    <input type="text" id="altPhoneCodeDisplay" class="input-field w-full rounded-lg border border-gray-300 bg-gray-200 text-center cursor-not-allowed" readonly />
+                                </div>
+                                <div class="w-3/5 relative">
+                                    @Html.TextBoxFor(model => model.AltMobileNumber, new { @class = "input-field w-full pl-4 pr-10 py-2.5 rounded-lg border border-gray-300", placeholder = "Number", oninput = "this.value=this.value.replace(/[^0-9]/g,'')", type = "tel" })
+                                    <i class="fas fa-phone-alt absolute right-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                                </div>
+                            </div>
+                            <p id="AltMobileNumberError" class="error-message"></p>
+                        </div>
+
+                        <div>
+                            <label for="personalmothertoungue" class="block text-sm font-medium text-gray-700 mb-1">Mother Tongue<span class="text-red-500 ml-1">*</span></label>
+                            <select id="personalmothertoungue" name="PersonalMotherToungue" class="form-control input-field"></select>
+                            <p id="personalmothertoungueError" class="error-message"></p>
+                        </div>
+                        <div>
+                            <label for="personalskin" class="block text-sm font-medium text-gray-700 mb-1">Skin Tone<span class="text-red-500 ml-1">*</span></label>
+                            <select id="personalskin" name="PersonalSkin" class="form-control input-field"></select>
+                            <p id="personalskinError" class="error-message"></p>
+                        </div>
+                        <div>
+                            <label for="personalheight" class="block text-sm font-medium text-gray-700 mb-1">Height<span class="text-red-500 ml-1">*</span></label>
+                            <select id="personalheight" name="PersonalHeight" class="form-control input-field"></select>
+                            <p id="personalheightError" class="error-message"></p>
+                        </div>
+                        <div>
+                            <label for="personaldiet" class="block text-sm font-medium text-gray-700 mb-1">Diet<span class="text-red-500 ml-1">*</span></label>
+                            <select id="personaldiet" name="PersonalDiet" class="form-control input-field"></select>
+                            <p id="personaldietError" class="error-message"></p>
+                        </div>
+                        <div>
+                            <label for="personalbloodgroup" class="block text-sm font-medium text-gray-700 mb-1">Blood Group<span class="text-red-500 ml-1">*</span></label>
+                            <select id="personalbloodgroup" name="PersonalBloodGroup" class="form-control input-field"></select>
+                            <p id="personalbloodgroupError" class="error-message"></p>
+                        </div>
+                        <div>
+                            <label for="personalsmoke" class="block text-sm font-medium text-gray-700 mb-1">Smoke<span class="text-red-500 ml-1">*</span></label>
+                            <select id="personalsmoke" name="PersonalSmoke" class="form-control input-field"></select>
+                            <p id="personalsmokeError" class="error-message"></p>
+                        </div>
+                        <div>
+                            <label for="personaldrink" class="block text-sm font-medium text-gray-700 mb-1">Drink<span class="text-red-500 ml-1">*</span></label>
+                            <select id="personaldrink" name="PersonalDrink" class="form-control input-field"></select>
+                            <p id="personaldrinkError" class="error-message"></p>
+                        </div>
+
+                        <div class="md:col-span-2">
+                            <label for="PermanentAddress" class="block text-sm font-medium text-gray-700 mb-1">Permanent Address<span class="text-red-500 ml-1">*</span></label>
+                            @Html.TextAreaFor(model => model.PermanentAddress, new { @class = "input-field w-full px-4 py-2.5 rounded-lg border border-gray-300", placeholder = "Enter your permanent address", rows = "2", maxlength = "50" })
+                            <p id="PermanentAddressError" class="error-message"></p>
+                        </div>
+
+                        <div class="md:col-span-2">
+                            <label class="flex items-center text-sm text-gray-600 cursor-pointer">
+                                <input type="checkbox" id="sameAsPermanent" class="h-4 w-4 rounded border-gray-300 text-pink-600 focus:ring-pink-500">
+                                <span class="ml-2">Correspondence address is same as permanent address</span>
+                            </label>
+                        </div>
+
+                        <div class="md:col-span-2">
+                            <label for="CorrespondAddress" class="block text-sm font-medium text-gray-700 mb-1">Correspondence Address<span id="correspondenceRequired" class="text-red-500 ml-1">*</span></label>
+                            @Html.TextAreaFor(model => model.CorrespondAddress, new { @class = "input-field w-full px-4 py-2.5 rounded-lg border border-gray-300", placeholder = "Enter your correspondence address", rows = "2", maxlength = "50" })
+                            <p id="CorrespondAddressError" class="error-message"></p>
+                        </div>
+
+                        <div class="md:col-span-2">
+                            <label for="Bio" class="block text-sm font-medium text-gray-700 mb-1">About Yourself<span class="text-red-500 ml-1">*</span></label>
+                            @* ✅ CHANGE 1: Increased maxlength from 50 to 500 *@
+                            @Html.TextAreaFor(model => model.Bio, new { @class = "input-field w-full px-4 py-2.5 rounded-lg border border-gray-300", placeholder = "Tell us something about yourself...", rows = "3", maxlength = "500" })
+                            <p id="BioError" class="error-message"></p>
+                        </div>
+
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Disability<span class="text-red-500 ml-1">*</span></label>
+                            <div class="flex items-center space-x-4">
+                                <label class="inline-flex items-center"><input type="radio" name="Disability" value="Yes" class="h-4 w-4 text-pink-600 focus:ring-pink-500" /><span class="ml-2">Yes</span></label>
+                                <label class="inline-flex items-center"><input type="radio" name="Disability" value="No" class="h-4 w-4 text-pink-600 focus:ring-pink-500" checked /><span class="ml-2">No</span></label>
+                            </div>
+                            <p id="DisabilityError" class="error-message"></p>
+                        </div>
+
+                        <div id="disabilityNameContainer" class="hidden md:col-span-2">
+                            <label for="DisabilityName" class="block text-sm font-medium text-gray-700 mb-1">Specify Disability<span class="text-red-500 ml-1">*</span></label>
+                            @Html.TextBoxFor(model => model.DisabilityName, new { @class = "input-field w-full px-4 py-2.5 rounded-lg border border-gray-300", placeholder = "e.g., Physical" })
+                            <p id="DisabilityNameError" class="error-message"></p>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <div class="p-6 bg-gray-50 border-t border-gray-200 shrink-0 flex items-center justify-center space-x-4">
+                <button type="button" id="btnContinue" class="bg-pink-700 hover:bg-pink-800 text-white font-semibold py-2 px-8 rounded-lg shadow-md hover:shadow-lg transition duration-200 transform hover:-translate-y-0.5 flex items-center justify-center">
+                    <span>Continue</span><i class="fas fa-arrow-right ml-2"></i>
+                </button>
+                <button type="button" id="btnClear" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 px-6 rounded-lg shadow-sm transition duration-200 flex items-center">
+                    <i class="fas fa-undo mr-2"></i>Clear
+                </button>
+                <a href="@Url.Action("Register", "User")" class="bg-red-100 hover:bg-red-200 text-red-700 font-semibold py-2 px-6 rounded-lg shadow-sm transition duration-200 flex items-center">
+                    <i class="fas fa-times mr-2"></i>Cancel
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    // --- Custom Dropdown UI Functionality ---
+    function initializeCustomSelect(selector) {
+        $(selector).each(function () {
+            const $originalSelect = $(this);
+            if ($originalSelect.parent().is('.custom-select-container')) { $originalSelect.parent().find('.custom-select-value, .custom-select-options').remove(); }
+            else { $originalSelect.wrap('<div class="custom-select-container"></div>'); }
+            $originalSelect.hide();
+            const $container = $originalSelect.parent();
+            $container.append('<div class="custom-select-value"></div>');
+            $container.append(`<div class="custom-select-options"><div class="custom-select-search-container"> <input type="text" class="custom-select-search" placeholder="Search..."> </div><ul></ul></div>`);
+            const $valueDisplay = $container.find('.custom-select-value');
+            const $optionsList = $container.find('.custom-select-options ul');
+            const $searchInput = $container.find('.custom-select-search');
+            function updateOptions() {
+                $optionsList.empty();
+                $originalSelect.find('option').each(function () {
+                    const $option = $(this);
+                    const $li = $('<li></li>').text($option.text()).attr('data-value', $option.val());
+                    if ($originalSelect.val() === $option.val()) { $li.addClass('selected'); $valueDisplay.text($option.text()); }
+                    if (!$originalSelect.val() && $option.is(':first-child')) { $valueDisplay.text($option.text()); }
+                    $optionsList.append($li);
+                });
+            }
+            updateOptions();
+            $originalSelect.on('DOMSubtreeModified', updateOptions);
+            $searchInput.on('keyup', function () { const filter = $(this).val().toUpperCase(); $optionsList.find('li').each(function () { $(this).toggle($(this).text().toUpperCase().indexOf(filter) > -1); }); });
+            $searchInput.on('click', e => e.stopPropagation());
+            $valueDisplay.on('click', function (e) { e.stopPropagation(); $('.custom-select-container').not($container).removeClass('open'); $container.toggleClass('open'); if ($container.hasClass('open')) $searchInput.val('').trigger('keyup').focus(); });
+            $optionsList.on('click', 'li', function () { const $li = $(this); $originalSelect.val($li.data('value')).trigger('change'); $valueDisplay.text($li.text()); $optionsList.find('.selected').removeClass('selected'); $li.addClass('selected'); $container.removeClass('open'); });
+            $originalSelect.on('change', updateOptions);
+        });
+    }
+
+    $(document).on('click', () => $('.custom-select-container').removeClass('open'));
+
+    // --- Page Specific Logic ---
+    $(document).ready(function () {
+        toastr.options = { "closeButton": true, "progressBar": true, "positionClass": "toast-top-right" };
+
+        const fields = {
+            bodytype: $('#bodytype'), personalmaritialstatus: $('#personalmaritialstatus'), MobileNumber: $('#MobileNumber'), AltMobileNumber: $('#AltMobileNumber'),
+            personalcountry: $('#personalcountry'), personalstate: $('#personalstate'), personalcity: $('#personalcity'), personalmothertoungue: $('#personalmothertoungue'),
+            personalskin: $('#personalskin'), personalheight: $('#personalheight'), personaldiet: $('#personaldiet'), personalbloodgroup: $('#personalbloodgroup'),
+            personalsmoke: $('#personalsmoke'), personaldrink: $('#personaldrink'), PermanentAddress: $('#PermanentAddress'), CorrespondAddress: $('#CorrespondAddress'),
+            Bio: $('#Bio'), Disability: $('input[name="Disability"]'), DisabilityName: $('#DisabilityName'), SameAsPermanent: $('#sameAsPermanent')
+        };
+
+        const showError = (field, message) => {
+            const fieldId = field.attr('id') || field.attr('name');
+            const errorElement = $('#' + fieldId + 'Error');
+            const customSelect = field.closest('.custom-select-container');
+            if (customSelect.length > 0) { customSelect.find('.custom-select-value').addClass('input-error').removeClass('input-completed'); }
+            else { field.addClass('input-error').removeClass('input-completed'); }
+            errorElement.text(message);
+        };
+
+        const clearError = (field) => {
+            const fieldId = field.attr('id') || field.attr('name');
+            const errorElement = $('#' + fieldId + 'Error');
+            const customSelect = field.closest('.custom-select-container');
+            if (customSelect.length > 0) {
+                const customValue = customSelect.find('.custom-select-value').removeClass('input-error');
+                if (field.val()) customValue.addClass('input-completed');
+            } else {
+                field.removeClass('input-error');
+                if (field.val()) field.addClass('input-completed');
+            }
+            errorElement.text('');
+        };
+
+        const clearAllErrors = () => Object.values(fields).forEach(field => clearError(field));
+
+        function fillDrop(selector, data, valueField, textField, placeholder) {
+            const phText = placeholder || '-- Select --';
+            const $dropdown = $(selector).empty().append($('<option/>', { value: '', text: phText }));
+            $.each(data, (i, item) => {
+                const $option = $('<option/>', { value: item[valueField], text: item[textField] });
+                if (item.Extra2) { $option.attr('data-phonecode', item.Extra2); }
+                if (item.Extra3) { $option.attr('data-length', item.Extra3); }
+                $dropdown.append($option);
+            });
+            initializeCustomSelect(selector);
+        }
+
+        function loadInitialDropdowns() {
+            const urls = {
+                bodyTypes: '@Url.Action("GetBodyType", "User")', maritalStatuses: '@Url.Action("PersonalGetMaritialStatus", "User")',
+                countries: '@Url.Action("GetCountry", "User")', motherTongues: '@Url.Action("GetMotherTounge", "User")',
+                skinColors: '@Url.Action("GetSkin", "User")', heights: '@Url.Action("GetHeight", "User")', diets: '@Url.Action("GetDiet", "User")',
+                bloodGroups: '@Url.Action("GetBloodGroup", "User")', smokeHabits: '@Url.Action("GetHabit", "User")', drinkHabits: '@Url.Action("GetHabits", "User")'
+            };
+            $.getJSON(urls.bodyTypes, data => fillDrop('#bodytype', data, 'Value', 'Text'));
+            $.getJSON(urls.maritalStatuses, data => fillDrop('#personalmaritialstatus', data, 'Value', 'Text'));
+            $.getJSON(urls.countries, data => fillDrop('#personalcountry', data, 'Value', 'Text')).done(() => $('#personalcountry').trigger('change'));
+            $.getJSON(urls.motherTongues, data => fillDrop('#personalmothertoungue', data, 'Value', 'Text'));
+            $.getJSON(urls.skinColors, data => fillDrop('#personalskin', data, 'Value', 'Text'));
+            $.getJSON(urls.heights, data => fillDrop('#personalheight', data, 'Value', 'Text'));
+            $.getJSON(urls.diets, data => fillDrop('#personaldiet', data, 'Value', 'Text'));
+            $.getJSON(urls.bloodGroups, data => fillDrop('#personalbloodgroup', data, 'Value', 'Text'));
+            $.getJSON(urls.smokeHabits, data => fillDrop('#personalsmoke', data, 'Value', 'Text'));
+            $.getJSON(urls.drinkHabits, data => fillDrop('#personaldrink', data, 'Value', 'Text'));
+            initializeCustomSelect('#personalstate, #personalcity');
+        }
+
+        $('#personalcountry').change(function () {
+            const $selectedOption = $(this).find('option:selected');
+            const countryId = $selectedOption.val();
+            let phoneCode = $selectedOption.data('phonecode') || '';
+            const mobileLength = $selectedOption.data('length') || 10;
+
+            if (phoneCode) {
+                phoneCode = '+' + phoneCode;
+            }
+
+            $('#PhoneCode').val(phoneCode);
+            $('#phoneCodeDisplay').val(phoneCode);
+            $('#altPhoneCodeDisplay').val(phoneCode);
+            $('#MobileNumber, #AltMobileNumber').attr('maxlength', mobileLength).val('');
+            clearError($('#MobileNumber'));
+            clearError($('#AltMobileNumber'));
+
+            if (countryId) $.getJSON('@Url.Action("GetState", "User")', { countryId: countryId }, data => {
+                fillDrop('#personalstate', data, 'Value', 'Text'); fillDrop('#personalcity', [], 'Value', 'Text');
+            });
+            else { fillDrop('#personalstate', [], 'Value', 'Text'); fillDrop('#personalcity', [], 'Value', 'Text'); }
+        });
+
+        $('#personalstate').change(function () {
+            var stateId = $(this).val();
+            if (stateId) $.getJSON('@Url.Action("GetCity", "User")', { stateId: stateId }, data => fillDrop('#personalcity', data, 'Value', 'Text'));
+            else fillDrop('#personalcity', [], 'Value', 'Text');
+        });
+
+        loadInitialDropdowns();
+
+        $('input, textarea, select').on('input change', function () {
+            clearError($(this));
+        }).on('blur', function() {
+            validateField($(this));
+        });
+
+        fields.Disability.on('change', function () {
+            const container = $('#disabilityNameContainer');
+            if ($(this).val() === 'Yes' && $(this).is(':checked')) container.removeClass('hidden');
+            else { container.addClass('hidden'); fields.DisabilityName.val(''); clearError(fields.DisabilityName); }
+        }).trigger('change');
+
+        fields.SameAsPermanent.on('change', function () {
+            const isChecked = $(this).is(':checked');
+            if (isChecked) {
+                fields.CorrespondAddress.val(fields.PermanentAddress.val()).attr('readonly', true).addClass('bg-gray-100');
+                $('#correspondenceRequired').hide();
+                clearError(fields.CorrespondAddress);
+            } else {
+                fields.CorrespondAddress.val('').removeAttr('readonly').removeClass('bg-gray-100');
+                $('#correspondenceRequired').show();
+            }
+        }).trigger('change');
+
+        fields.PermanentAddress.on('input', function() {
+            if (fields.SameAsPermanent.is(':checked')) {
+                fields.CorrespondAddress.val($(this).val());
+                clearError(fields.CorrespondAddress);
+            }
+        });
+
+        $('#btnClear').click(function () {
+            $('#personalForm')[0].reset();
+            $('select.form-control').each(function() {
+                const placeholder = $(this).find('option:first').text();
+                $(this).closest('.custom-select-container').find('.custom-select-value').text(placeholder);
+            });
+            $('input[name="Disability"][value="No"]').prop('checked', true).trigger('change');
+            fields.SameAsPermanent.prop('checked', false).trigger('change');
+            clearAllErrors();
+            $('.input-field, .custom-select-value').removeClass('input-completed input-error');
+            Swal.fire({ toast: true, icon: 'info', title: 'Form cleared!', position: 'top-end', showConfirmButton: false, timer: 2000 });
+        });
+
+        function validateField(field) {
+            const fieldId = field.attr('id');
+            let isValid = true;
+            getValidationRules().forEach(rule => {
+                if (rule.f.attr('id') === fieldId) {
+                    const val = rule.f.is(':radio') ? null : (rule.f.val() ? rule.f.val().trim() : '');
+                    if (rule.c(val)) {
+                        showError(rule.f, rule.m);
+                        isValid = false;
+                    } else {
+                        clearError(rule.f);
+                    }
+                }
+            });
+            return isValid;
+        }
+
+        function getValidationRules() {
+            const requiredMobileLength = parseInt($('#MobileNumber').attr('maxlength')) || 10;
+            const mobileRegex = new RegExp(`^\\d{${requiredMobileLength}}$`);
+
+            return [
+                { f: fields.bodytype, c: v => !v, m: "Body Type is required." },
+                { f: fields.personalmaritialstatus, c: v => !v, m: "Marital Status is required." },
+                { f: fields.MobileNumber, c: v => !v, m: "Mobile number is required." },
+                { f: fields.MobileNumber, c: v => v && !mobileRegex.test(v), m: `Enter a valid ${requiredMobileLength}-digit number.` },
+                { f: fields.AltMobileNumber, c: v => v && !mobileRegex.test(v), m: `Alternate number must be ${requiredMobileLength} digits.` },
+                { f: fields.AltMobileNumber, c: v => v && v === fields.MobileNumber.val(), m: "Alternate number must be different." },
+                { f: fields.personalcountry, c: v => !v, m: "Country is required." },
+                { f: fields.personalstate, c: v => !v, m: "State is required." },
+                { f: fields.personalcity, c: v => !v, m: "City is required." },
+                { f: fields.personalmothertoungue, c: v => !v, m: "Mother tongue is required." },
+                { f: fields.personalskin, c: v => !v, m: "Skin tone is required." },
+                { f: fields.personalheight, c: v => !v, m: "Height is required." },
+                { f: fields.personaldiet, c: v => !v, m: "Diet preference is required." },
+                { f: fields.personalbloodgroup, c: v => !v, m: "Blood group is required." },
+                { f: fields.personalsmoke, c: v => !v, m: "Smoking habit is required." },
+                { f: fields.personaldrink, c: v => !v, m: "Drinking habit is required." },
+                { f: fields.PermanentAddress, c: v => !v, m: "Permanent address is required." },
+                { f: fields.PermanentAddress, c: v => v && v.length < 10, m: "Min 10 characters." },
+                { f: fields.PermanentAddress, c: v => v && v.length > 50, m: "Max 50 characters." },
+                { f: fields.CorrespondAddress, c: v => !fields.SameAsPermanent.is(':checked') && !v, m: "Correspondence address is required." },
+                { f: fields.CorrespondAddress, c: v => !fields.SameAsPermanent.is(':checked') && v && v.length < 10, m: "Min 10 characters." },
+                { f: fields.CorrespondAddress, c: v => !fields.SameAsPermanent.is(':checked') && v && v.length > 50, m: "Max 50 characters." },
+                { f: fields.Bio, c: v => !v, m: "About yourself is required." },
+                { f: fields.Bio, c: v => v && v.length < 20, m: "Please write at least 20 characters." },
+                // ✅ CHANGE 2: Updated validation rule from 50 to 500
+                { f: fields.Bio, c: v => v && v.length > 500, m: "Please keep it under 500 characters." },
+                { f: fields.Disability, c: () => $('input[name="Disability"]:checked').length === 0, m: "Please select an option." },
+                { f: fields.DisabilityName, c: v => fields.Disability.filter(':checked').val() === 'Yes' && !v, m: "Please specify the disability." }
+            ];
+        }
+
+        function validateForm() {
+            let isFormValid = true;
+            clearAllErrors();
+            getValidationRules().forEach(rule => {
+                const val = rule.f.is(':radio') ? null : (rule.f.val() ? rule.f.val().trim() : '');
+                if (rule.c(val)) {
+                    showError(rule.f, rule.m);
+                    isFormValid = false;
+                }
+            });
+            return isFormValid;
+        }
+
+        $('#btnContinue').click(function () {
+            if (validateForm()) {
+                Swal.fire({
+                    title: 'Saving Details...',
+                    text: 'Please wait.',
+                    allowOutsideClick: false,
+                    didOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+
+                $.ajax({
+                    url: '@Url.Action("SavePersonalDetail", "User")',
+                    type: 'POST',
+                    data: $('#personalForm').serialize(),
+                    success: function (response) {
+                        Swal.close();
+                        if (response.success) {
+                            toastr.success('Details Saved! Moving to the next step.');
+                            setTimeout(() => {
+                                window.location.href = '@Url.Action("FamilyLifestyle", "User")';
+                            }, 5000);
+                        } else {
+                            toastr.error(response.message || 'An unknown error occurred.');
+                        }
+                    },
+                    error: function () {
+                        Swal.close();
+                        toastr.error('Could not connect to the server.', 'Server Error');
+                    }
+                });
+            } else {
+              const firstErrorField = $('.input-error, .custom-select-value.input-error').first();
+              if (firstErrorField.length > 0) {
+                  firstErrorField[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+              }
+            }
+        });
+    });
+    </script>
+</body>
+</html>

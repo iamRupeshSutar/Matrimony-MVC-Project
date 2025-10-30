@@ -1,0 +1,236 @@
+﻿/* === GLOBAL BODY === */
+body {
+    font-family: 'Poppins', sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: #f9f9fb;
+    min-height: 100vh;
+    box-sizing: border-box;
+    padding-top: 100px;
+
+}
+
+/* === HEADER PROMPT === */
+.GZ-header-prompt {
+    background-color: #fff;
+    border-bottom: 1px solid #e0e0e0;
+    padding: 15px 20px;
+    text-align: center;
+    font-size: 1rem;
+    color: #555;
+    margin-bottom: 10px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+/* === GALLERY SECTION === */
+.GZ-gallery-section {
+    text-align: center;
+    margin-bottom: 50px;
+}
+
+    .GZ-gallery-section h1 {
+        font-size: 2.2rem;
+        color: #333;
+        margin-top: 0;
+        margin-bottom: 10px;
+    }
+
+/* === ADD NEW PHOTO BUTTON === */
+.GZ-add-new-photos-btn {
+    background-color: #ff4d6d;
+    color: #fff;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 25px;
+    font-size: 0.95rem;
+    cursor: pointer;
+    margin-bottom: 40px;
+    font-weight: 600;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+}
+
+    .GZ-add-new-photos-btn:hover {
+        background-color: #e64460;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 10px rgba(255, 77, 109, 0.4);
+    }
+
+/* === GALLERY GRID === */
+.GZ-gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+    padding: 0 20px;
+    justify-items: start;
+}
+
+/* === GALLERY CARD === */
+.GZ-gallery-item {
+    width: 260px;
+    height: 320px;
+    background: #ffffff;
+    border-radius: 12px;
+    border: 1px solid #e5e5e5;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    padding: 15px;
+    position: relative;
+    text-align: center;
+    box-sizing: border-box;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    overflow: hidden;
+}
+
+    .GZ-gallery-item:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 18px rgba(0, 0, 0, 0.1);
+    }
+
+    /* === IMAGE STYLE === */
+    .GZ-gallery-item img {
+        width: 100%;
+        height: 240px;
+        object-fit: cover;
+        border-radius: 8px;
+        transition: opacity 0.3s ease;
+    }
+
+/* === PROFILE BUTTON (Bottom Center) === */
+.GZ-profile-photo-btn {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: #007bff;
+    color: #fff;
+    border: none;
+    padding: 7px 14px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    font-weight: 600;
+    white-space: nowrap;
+    box-shadow: 0 2px 5px rgba(0, 123, 255, 0.2);
+    transition: all 0.2s ease;
+    display: none;
+}
+
+/* === DELETE BUTTON (Hidden, Show on Hover) === */
+.GZ-delete-btn {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: #dc3545;
+    color: #fff;
+    border: none;
+    padding: 7px 14px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    font-weight: 600;
+    white-space: nowrap;
+    box-shadow: 0 2px 5px rgba(220, 53, 69, 0.2);
+    transition: all 0.2s ease;
+    display: none;
+}
+
+.GZ-gallery-item:hover .GZ-profile-photo-btn,
+.GZ-gallery-item:hover .GZ-delete-btn {
+    display: inline-block;
+}
+
+.GZ-profile-photo-btn:hover {
+    background-color: #0062cc;
+    box-shadow: 0 4px 8px rgba(0, 123, 255, 0.4);
+    transform: translateX(-50%) translateY(-1px);
+}
+
+.GZ-delete-btn:hover {
+    background-color: #c82333;
+    box-shadow: 0 4px 8px rgba(220, 53, 69, 0.4);
+    transform: translateX(-50%) translateY(-1px);
+}
+
+/* === HIDDEN FILE INPUT === */
+#fileInput {
+    position: fixed;
+    left: -9999px;
+    top: -9999px;
+    opacity: 0;
+    pointer-events: none;
+    z-index: -1;
+}
+
+/* === RESPONSIVE DESIGN === */
+@media (max-width: 768px) {
+    .GZ-gallery-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .GZ-gallery-item {
+        width: 100%;
+        height: auto;
+    }
+
+        .GZ-gallery-item img {
+            height: 240px;
+            object-fit: cover;
+            object-position: top;
+        }
+}
+
+@media (max-width: 480px) {
+    .GZ-gallery-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .GZ-gallery-item img {
+        height: 200px;
+        object-fit: cover;
+        object-position: top;
+    }
+}
+
+/* === LIMIT INFO HEADING STYLES === */
+.GZ-upload-limit-info {
+    background-color: #fff4f7;
+    border: 1px solid #f8d7da;
+    color: #a94442;
+    padding: 15px 25px;
+    border-radius: 10px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin: 20px auto;
+    max-width: 750px;
+    text-align: center;
+    box-shadow: 0 4px 10px rgba(255, 0, 77, 0.06);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+    .GZ-upload-limit-info .GZ-info-icon {
+        font-size: 1.5rem;
+    }
+
+#profileImage {
+    object-fit: cover;
+    object-position: top;
+}
+
+.GZ-no-photos-message {
+    text-align: center;
+    padding: 30px;
+    color: #777;
+    border: 2px dashed #ddd;
+    border-radius: 10px;
+    margin-top: 20px;
+    font-size: 18px;
+}
+
+.GZ-highlight {
+    color: #e91e63;
+    font-weight: bold;
+}

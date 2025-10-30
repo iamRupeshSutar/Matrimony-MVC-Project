@@ -1,0 +1,264 @@
+﻿@{
+    ViewBag.Title = "Add Plan With Features";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create New Plan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: transparent; /* Modal ke background ke liye transparent */
+        }
+
+        .form-container {
+            background-color: #ffffff;
+            /* No border-radius, as it will be part of the modal */
+        }
+
+        .form-section {
+            padding: 1.5rem; /* 24px */
+        }
+
+        .section-title {
+            font-size: 1rem; /* 16px */
+            font-weight: 600;
+            color: #374151; /* Dark Gray */
+            padding-bottom: 0.75rem; /* 12px */
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem; /* 12px */
+        }
+
+        .form-input-group {
+            position: relative;
+        }
+
+        .form-input, .form-select {
+            background-color: #f9fafb;
+            border: 1px solid #d1d5db;
+            color: #1f2937;
+            border-radius: 0.5rem; /* 8px */
+            padding: 0.625rem 0.75rem; /* 10px 12px */
+            padding-left: 2.5rem; /* Icon ke liye space */
+            transition: all 0.2s ease-in-out;
+            width: 100%;
+            font-size: 0.875rem; /* 14px */
+        }
+
+            .form-input:focus, .form-select:focus {
+                border-color: #1f2937; /* Darker gray on focus */
+                background-color: white;
+                box-shadow: 0 0 0 3px rgba(31, 41, 55, 0.1);
+                outline: none;
+            }
+
+        .input-icon {
+            position: absolute;
+            left: 0.875rem; /* 14px */
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9ca3af;
+            font-size: 0.875rem; /* 14px */
+            pointer-events: none;
+        }
+
+        .form-label {
+            display: block;
+            color: #4b5563;
+            font-size: 0.875rem; /* 14px */
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .submit-btn {
+            background-color: #111827; /* Near Black */
+            color: white;
+            font-weight: 600;
+            padding: 0.75rem 1.5rem;
+            font-size: 0.9rem; /* 15px */
+            border-radius: 0.5rem;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.06);
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+            .submit-btn:hover {
+                background-color: #374151; /* Dark Gray on hover */
+                transform: translateY(-2px);
+                box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            }
+
+            .submit-btn:active {
+                transform: translateY(0);
+            }
+
+            .submit-btn:disabled {
+                opacity: 0.7;
+                cursor: not-allowed;
+            }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <form id="planForm" method="post" action="@Url.Action("PlanActivity", "Admin")">
+
+            <div class="form-section">
+                <div class="pb-6">
+                    <h2 class="text-xl font-bold text-gray-800">New Subscription Plan</h2>
+                    <p class="text-gray-500 mt-1 text-sm">Fill in the details below to add a new subscription plan.</p>
+                </div>
+
+                <div class="pt-6 border-t border-gray-200">
+                    <h3 class="section-title mb-6"><i class="fas fa-file-invoice-dollar text-gray-400"></i>Plan Details</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div>
+                            <label class="form-label" for="planNameInput">Plan Name</label>
+                            <div class="form-input-group">
+                                <i class="fas fa-tags input-icon"></i>
+                                <input type="text" id="planNameInput" name="PlanName" class="form-input" placeholder="e.g., Gold Plan" required />
+                            </div>
+                        </div>
+                        <div>
+                            <label class="form-label" for="amountInput">Price (₹)</label>
+                            <div class="form-input-group">
+                                <i class="fas fa-rupee-sign input-icon"></i>
+                                <input type="number" id="amountInput" name="Amount" class="form-input" placeholder="1999" min="0" step="any" required />
+                            </div>
+                        </div>
+                        <div>
+                            <label class="form-label">Duration</label>
+                            <div class="flex">
+                                <div class="form-input-group flex-grow">
+                                    <i class="fas fa-calendar-alt input-icon"></i>
+                                    <input type="number" id="durationValue" class="form-input rounded-r-none" placeholder="12" min="1" required />
+                                </div>
+                                <select id="durationUnit" class="form-select !pl-3 rounded-l-none border-l-0 w-auto" required>
+                                    <option value="Days">Days</option>
+                                    <option value="Months" selected>Months</option>
+                                    <option value="Years">Years</option>
+                                </select>
+                            </div>
+                            <div class="mt-2 text-xs text-gray-500">
+                                <span>Total: <span id="totalDays" class="font-semibold text-gray-700"></span></span>
+                                <span class="ml-2">(1 Month = 28 days)</span>
+                            </div>
+                        </div>
+                    </div>
+                    <input type="hidden" name="Duration" id="durationCombined" />
+                </div>
+            </div>
+
+            <div class="form-section border-t border-gray-200">
+                <h3 class="section-title mb-6"><i class="fas fa-cogs text-gray-400"></i>Features & Limits</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-5">
+                    <div>
+                        <label class="form-label" for="interestInput">Send Interests</label>
+                        <div class="form-input-group">
+                            <i class="fas fa-heart input-icon"></i>
+                            <input type="number" id="interestInput" name="Interest" class="form-input" placeholder="e.g., 50" min="0" required />
+                        </div>
+                    </div>
+                    <div>
+                        <label class="form-label" for="profileCardsInput">Profile Card Views</label>
+                        <div class="form-input-group">
+                            <i class="fas fa-id-card input-icon"></i>
+                            <input type="number" id="profileCardsInput" name="Profilecards" class="form-input" placeholder="e.g., 100" min="0" required />
+                        </div>
+                    </div>
+                    <div>
+                        <label class="form-label" for="viewProfileInput">View Full Profiles</label>
+                        <div class="form-input-group">
+                            <i class="fas fa-eye input-icon"></i>
+                            <input type="number" id="viewProfileInput" name="Viewprofile" class="form-input" placeholder="e.g., 25" min="0" required />
+                        </div>
+                    </div>
+                    <div>
+                        <label class="form-label" for="messagePersonInput">Message New People</label>
+                        <div class="form-input-group">
+                            <i class="fas fa-user-plus input-icon"></i>
+                            <input type="number" id="messagePersonInput" name="MessagePerson" class="form-input" placeholder="e.g., 25" min="0" required />
+                        </div>
+                    </div>
+                    <div>
+                        <label class="form-label" for="messageLimitInput">Total Messages</label>
+                        <div class="form-input-group">
+                            <i class="fas fa-envelope-open-text input-icon"></i>
+                            <input type="number" id="messageLimitInput" name="MessageLimit" class="form-input" placeholder="e.g., 500" min="0" required />
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section border-t border-gray-200 bg-gray-50 text-right">
+                <button type="submit" class="submit-btn w-full sm:w-auto justify-center">
+                    <i class="fas fa-plus-circle"></i>
+                    <span>Create Plan</span>
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        (function () {
+            if (typeof $ === 'undefined') {
+                console.error("jQuery is not loaded. This script requires jQuery.");
+                return;
+            }
+
+            $(function () {
+                const $durationValue = $("#durationValue");
+                const $durationUnit = $("#durationUnit");
+                const $durationCombined = $("#durationCombined");
+                const $totalDays = $("#totalDays");
+
+                function calculateTotalDays() {
+                    const value = parseInt($durationValue.val(), 10) || 0;
+                    const unit = $durationUnit.val();
+                    let totalDays = 0;
+
+                    if (unit === 'Days') {
+                        totalDays = value;
+                    } else if (unit === 'Months') {
+                        totalDays = value * 28;
+                    } else if (unit === 'Years') {
+                        totalDays = value * 365;
+                    }
+                    $totalDays.text(totalDays + ' days');
+                }
+
+                function updateDuration() {
+                    const value = $durationValue.val() ? $durationValue.val().trim() : '';
+                    const unit = $durationUnit.val();
+                    $durationCombined.val(value ? `${value} ${unit}` : "");
+                }
+
+                updateDuration();
+                calculateTotalDays();
+
+                $durationValue.on("input", function () {
+                    updateDuration();
+                    calculateTotalDays();
+                });
+
+                $durationUnit.on("change", function () {
+                    updateDuration();
+                    calculateTotalDays();
+                });
+            });
+        })();
+    </script>
+</body>
+</html>

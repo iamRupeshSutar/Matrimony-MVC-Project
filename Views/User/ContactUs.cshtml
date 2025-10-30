@@ -1,8 +1,306 @@
-﻿
-@{
-    ViewBag.Title = "ContactUs";
-    Layout = "~/Views/Shared/_Layout.cshtml";
-}
+﻿@*
+    This is a CSHTML partial view. It should be rendered within a main layout file (_Layout.cshtml).
+    The <style> and <script> tags would typically be moved into dedicated @section blocks in your main view
+    (e.g., @section Styles { ... } and @section Scripts { ... }) for best practice.
+*@
 
-<h2>ContactUs</h2>
-<p>Contact Us page</p>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+
+<style>
+
+    .cu-font-heading {
+        font-family: 'Playfair Display', serif;
+    }
+    .cu-brand-gradient-bg {
+        background: linear-gradient(135deg, #8a003c 0%, #600029 100%);
+    }
+    .cu-brand-gradient-text {
+        background: linear-gradient(135deg, #8a003c 0%, #600029 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    .cu-hero-bg {
+        background-color: #600029;
+        position: relative;
+        overflow: hidden;
+    }
+    .cu-hero-bg::before, .cu-hero-bg::after {
+        content: '';
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(100px);
+        z-index: 0;
+    }
+    .cu-hero-bg::before {
+        background: rgba(255, 175, 200, 0.2);
+        width: 450px;
+        height: 450px;
+        top: -200px;
+        left: -200px;
+    }
+    .cu-hero-bg::after {
+        background: rgba(225, 138, 170, 0.2);
+        width: 350px;
+        height: 350px;
+        bottom: -150px;
+        right: -150px;
+    }
+    .cu-abstract-design {
+        position: absolute;
+        opacity: 0.07;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cpath fill='%23FFFFFF' d='M162.9,121.2c-2.2-10.4-11.3-17.9-21.7-17.9h-1c-5.8,0-11.2,2.5-14.9,6.6c-3.7-4.1-9.1-6.6-14.9-6.6h-1 c-10.4,0-19.5,7.5-21.7,17.9c-0.5,2.5-0.1,5.1,1.2,7.3l36.4,61.7c1.4,2.4,4,3.8,6.8,3.8s5.4-1.4,6.8-3.8l36.4-61.7 C163,126.3,163.4,123.7,162.9,121.2z M100,89.5c-10.4,0-18.8-8.4-18.8-18.8s8.4-18.8,18.8-18.8s18.8,8.4,18.8,18.8 S110.4,89.5,100,89.5z M47.8,70.7C37.4,70.7,29,62.3,29,51.9s8.4-18.8,18.8-18.8s18.8,8.4,18.8,18.8S58.2,70.7,47.8,70.7z M152.2,70.7c-10.4,0-18.8-8.4-18.8-18.8s8.4-18.8,18.8-18.8s18.8,8.4,18.8,18.8S162.6,70.7,152.2,70.7z'%3E%3C/path%3E%3C/svg%3E");
+        background-size: contain;
+        background-repeat: no-repeat;
+        z-index: 0;
+    }
+    .cu-glass-card {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(15px);
+        -webkit-backdrop-filter: blur(15px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    .cu-accordion-content {
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.4s ease-in-out, padding 0.4s ease-in-out;
+    }
+    .cu-accordion-button .fa-chevron-down {
+        transition: transform 0.3s ease-in-out;
+    }
+    .cu-accordion-button.open {
+        background-color: #fdf2f5;
+    }
+    .cu-accordion-button.open .fa-chevron-down {
+        transform: rotate(180deg);
+    }
+    .cu-form-input:focus {
+        border-color: #c47171;
+        box-shadow: 0 0 0 3px rgba(138, 0, 60, 0.15);
+    }
+    @@keyframes cu-fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .cu-fade-in {
+        animation: cu-fadeIn 0.8s ease-out forwards;
+    }
+    .cu-mandala-bg {
+        background-image: url("data:image/svg+xml,%3Csvg width='84' height='84' viewBox='0 0 84 84' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%238a003c' fill-opacity='0.04'%3E%3Cpath d='M42 0C18.804 0 0 18.804 0 42s18.804 42 42 42 42-18.804 42-42S65.196 0 42 0zm0 82C20.009 82 2 63.991 2 42S20.009 2 42 2s40 18.009 40 40-18.009 40-40 40zM21 42c0-11.598 9.402-21 21-21s21 9.402 21 21-9.402 21-21 21-21-9.402-21-21zm21-19c-10.493 0-19 8.507-19 19s8.507 19 19 19 19-8.507 19-19-8.507-19-19-19z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+</style>
+
+<div class="cu-antialiased">
+    <!-- Main Content -->
+    <main>
+        <!-- Section 1: Hero with Contact Form -->
+        <section class="cu-hero-bg text-white py-16 md:py-20">
+            <div class="cu-abstract-design top-0 right-0 h-40 w-40 -translate-y-1/4 translate-x-1/4"></div>
+            <div class="cu-abstract-design bottom-0 left-0 h-40 w-40 translate-y-1/4 -translate-x-1/4"></div>
+            <div class="container mx-auto px-6 relative z-10">
+                <div class="grid lg:grid-cols-2 gap-10 items-center">
+                    <!-- Left Column: Text -->
+                    <div class="pr-0 lg:pr-8">
+                        <h1 class="cu-font-heading text-5xl md:text-6xl font-bold mb-4 leading-tight">Let's Connect</h1>
+                        <p class="text-lg opacity-80 mb-8">
+                            Your journey to finding a life partner is sacred. Our team is here to provide support and answer any questions you may have.
+                        </p>
+                        <div class="flex space-x-4">
+                            <a href="#locations" class="bg-white/90 text-[#600029] font-semibold py-2.5 px-6 rounded-full hover:bg-white transition-all duration-300">Our Locations</a>
+                            <a href="#faq" class="bg-white/20 text-white font-semibold py-2.5 px-6 rounded-full hover:bg-white/30 transition-all duration-300">View FAQ</a>
+                        </div>
+                    </div>
+                    <!-- Right Column: Form Card -->
+                    <div>
+                        <div class="cu-glass-card p-6 md:p-8 rounded-2xl shadow-2xl">
+                            <h2 class="cu-font-heading text-2xl font-bold mb-5 text-center text-white">Send a Message</h2>
+                            <form id="contactForm" method="post" action="/User/ContactusMessage">
+                                @Html.AntiForgeryToken()
+                                <div class="mb-4">
+                                    <input type="text" id="from_name" name="from_name" placeholder="Full Name" required class="cu-form-input block w-full px-4 py-2.5 text-sm text-white rounded-md bg-white/10 border border-white/20 placeholder-white/60 focus:outline-none transition duration-300">
+                                </div>
+                                <div class="mb-4">
+                                    <input type="email" id="from_email" name="from_email" placeholder="Email Address" required class="cu-form-input block w-full px-4 py-2.5 text-sm text-white rounded-md bg-white/10 border border-white/20 placeholder-white/60 focus:outline-none transition duration-300">
+                                </div>
+                                <div class="mb-5">
+                                    <textarea id="message" name="message" rows="4" placeholder="Your Message" required class="cu-form-input block w-full px-4 py-2.5 text-sm text-white rounded-md bg-white/10 border border-white/20 placeholder-white/60 focus:outline-none transition duration-300"></textarea>
+                                </div>
+                                <div>
+                                    <button type="submit" id="submitBtn" class="w-full text-[#600029] bg-white font-bold text-base py-3 px-5 rounded-lg shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-300">
+                                        Submit Inquiry
+                                    </button>
+                                </div>
+                            </form>
+                            <!-- Static placeholder for status messages. Can be controlled by client-side JS if needed. -->
+                            <div id="statusMessage" class="hidden mt-5 p-3 rounded-md text-center text-sm"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Other sections remain the same -->
+        <section id="locations" class="py-16 md:py-20 bg-white cu-mandala-bg">
+            <div class="container mx-auto px-6 cu-fade-in">
+                <div class="text-center mb-12">
+                    <h2 class="cu-font-heading text-4xl font-bold cu-brand-gradient-text mb-2">Visit Our Sanctuaries</h2>
+                    <p class="text-base text-gray-600 max-w-xl mx-auto">We are present in major cities to provide a personal touch to your partner search.</p>
+                </div>
+                <div class="grid lg:grid-cols-2 gap-10 items-center">
+                    <div class="h-96 md:h-[450px] rounded-xl shadow-2xl overflow-hidden border">
+                        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d242117.6810143525!2d73.7164415296391!3d18.52456485994404!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bc2bf2e67461101%3A0x828d43bf9d9ee343!2sPune%2C%20Maharashtra!5e0!3m2!1sen!2sin!4v1678190000000!5m2!1sen!2sin" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                    </div>
+                    <div class="space-y-6">
+                        <div class="flex items-start space-x-5 p-5 bg-gray-50/75 rounded-lg border border-gray-200/80">
+                            <i class="fas fa-map-marker-alt text-2xl text-[#8a003c] mt-1"></i>
+                            <div>
+                                <h4 class="font-semibold text-lg text-[#600029]">Headquarters (Pune)</h4>
+                                <p class="text-sm text-gray-600">555 Matrimony Lane, Koregaon Park, Pune, 411001</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start space-x-5 p-5 bg-gray-50/75 rounded-lg border border-gray-200/80">
+                            <i class="fas fa-map-marker-alt text-2xl text-[#8a003c] mt-1"></i>
+                            <div>
+                                <h4 class="font-semibold text-lg text-[#600029]">Branch Office (Mumbai)</h4>
+                                <p class="text-sm text-gray-600">456 Union Plaza, Bandra West, Mumbai, 400050</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start space-x-5 p-5 bg-gray-50/75 rounded-lg border border-gray-200/80">
+                            <i class="fas fa-map-marker-alt text-2xl text-[#8a003c] mt-1"></i>
+                            <div>
+                                <h4 class="font-semibold text-lg text-[#600029]">Branch Office (Delhi)</h4>
+                                <p class="text-sm text-gray-600">789 Shaadi Lane, Connaught Place, New Delhi, 110001</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="faq" class="py-16 md:py-20 bg-gray-50/75">
+            <div class="container mx-auto px-6 max-w-4xl cu-fade-in">
+                <div class="text-center mb-12">
+                    <h2 class="cu-font-heading text-4xl font-bold cu-brand-gradient-text mb-2">Your Questions, Answered</h2>
+                    <p class="text-base text-gray-600 max-w-xl mx-auto">Find clarity on our processes and how we help you find 'the one'.</p>
+                </div>
+                <div class="space-y-3" id="faq-accordion">
+                    <div class="border border-gray-200 rounded-lg bg-white shadow-sm">
+                        <button class="cu-accordion-button w-full flex justify-between items-center text-left p-5 font-semibold text-base text-gray-800 focus:outline-none rounded-lg">
+                            <span>How do you verify profiles?</span>
+                            <i class="fas fa-chevron-down text-sm text-gray-500"></i>
+                        </button>
+                        <div class="cu-accordion-content px-5">
+                            <p class="pb-5 text-sm text-gray-600 leading-relaxed">Our dedicated team manually reviews each profile. We verify identity documents and phone numbers to ensure the authenticity and safety of our members, creating a trusted community.</p>
+                        </div>
+                    </div>
+                    <div class="border border-gray-200 rounded-lg bg-white shadow-sm">
+                        <button class="cu-accordion-button w-full flex justify-between items-center text-left p-5 font-semibold text-base text-gray-800 focus:outline-none rounded-lg">
+                            <span>Can I control who sees my photos?</span>
+                            <i class="fas fa-chevron-down text-sm text-gray-500"></i>
+                        </button>
+                        <div class="cu-accordion-content px-5">
+                            <p class="pb-5 text-sm text-gray-600 leading-relaxed">Absolutely. We provide robust privacy settings that allow you to control who can view your photos and personal contact information. You can grant access only to profiles you are interested in.</p>
+                        </div>
+                    </div>
+                    <div class="border border-gray-200 rounded-lg bg-white shadow-sm">
+                        <button class="cu-accordion-button w-full flex justify-between items-center text-left p-5 font-semibold text-base text-gray-800 focus:outline-none rounded-lg">
+                            <span>What subscription plans do you offer?</span>
+                            <i class="fas fa-chevron-down text-sm text-gray-500"></i>
+                        </button>
+                        <div class="cu-accordion-content px-5">
+                            <p class="pb-5 text-sm text-gray-600 leading-relaxed">We offer a range of subscription plans, from a free basic membership to premium plans with advanced features like dedicated relationship managers, profile highlighting, and unlimited messaging.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="cu-brand-gradient-bg text-white pt-16 pb-8">
+        <div class="container mx-auto px-6">
+            <div class="grid md:grid-cols-4 gap-8 mb-10">
+                <div class="col-span-4 md:col-span-1">
+                    <h3 class="cu-font-heading text-2xl font-bold mb-2">Anshvivah</h3>
+                    <p class="opacity-80 text-sm">Connecting hearts, creating families.</p>
+                    <div class="mt-4 flex space-x-4">
+                        <a href="#" class="text-white/80 hover:text-white transition-colors"><i class="fab fa-facebook-f text-lg"></i></a>
+                        <a href="#" class="text-white/80 hover:text-white transition-colors"><i class="fab fa-instagram text-lg"></i></a>
+                        <a href="#" class="text-white/80 hover:text-white transition-colors"><i class="fab fa-twitter text-lg"></i></a>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="font-semibold text-base mb-3">Quick Links</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="#" class="opacity-80 hover:opacity-100 transition-opacity">Home</a></li>
+                        <li><a href="#" class="opacity-80 hover:opacity-100 transition-opacity">Search</a></li>
+                        <li><a href="#" class="opacity-80 hover:opacity-100 transition-opacity">Login</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold text-base mb-3">Legal</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="#" class="opacity-80 hover:opacity-100 transition-opacity">Privacy Policy</a></li>
+                        <li><a href="#" class="opacity-80 hover:opacity-100 transition-opacity">Terms of Use</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold text-base mb-3">Company</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="#" class="opacity-80 hover:opacity-100 transition-opacity">About Us</a></li>
+                        <li><a href="#" class="opacity-80 hover:opacity-100 transition-opacity">Contact Us</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-white/20 pt-6 text-center text-xs opacity-70">
+                &copy; 2025 Anshvivah. All Rights Reserved. Designed with love.
+            </div>
+        </div>
+    </footer>
+</div>
+
+<script>
+
+    (function() {
+        // --- Accordion Logic ---
+        const accordionContainer = document.getElementById('faq-accordion');
+        if (accordionContainer) {
+            const accordionButtons = accordionContainer.querySelectorAll('.cu-accordion-button');
+
+            accordionButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const content = button.nextElementSibling;
+                    const isOpen = button.classList.contains('open');
+
+                    accordionButtons.forEach(otherButton => {
+                        if (otherButton !== button) {
+                            otherButton.classList.remove('open');
+                            otherButton.nextElementSibling.style.maxHeight = null;
+                        }
+                    });
+
+                    if (!isOpen) {
+                        button.classList.add('open');
+                        content.style.maxHeight = content.scrollHeight + "px";
+                    }
+                });
+            });
+        }
+
+        // --- Scroll Animation Logic ---
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('cu-fade-in');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.cu-fade-in').forEach(el => {
+            observer.observe(el);
+        });
+    })();
+</script>

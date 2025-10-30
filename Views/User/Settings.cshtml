@@ -1,9 +1,351 @@
-﻿
-@{
+﻿@{
     ViewBag.Title = "Settings";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<h2>Settings</h2>
+<!-- CSS and Font Links -->
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<!-- SweetAlert2 -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
-<p>This is settings</p>
+<style>
+    body {
+        font-family: 'Poppins', sans-serif;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .form-container-animated {
+        animation: fadeIn 0.7s ease-out forwards;
+    }
+
+    .input-field:focus {
+        border-color: #e83e8c;
+        box-shadow: 0 0 0 3px rgba(232, 62, 140, 0.2);
+    }
+
+    .input-error {
+        border-color: #ef4444 !important; /* Ensure error border is visible */
+    }
+
+        .input-error:focus {
+            border-color: #ef4444;
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2);
+        }
+
+    .strength-bar-segment {
+        flex-grow: 1;
+        height: 4px;
+        background-color: #e9ecef;
+        border-radius: 2px;
+        transition: background-color 0.3s ease;
+    }
+</style>
+
+<main class="bg-gray-50 min-h-screen flex items-center justify-center py-4 px-3">
+    <div class="form-container-animated bg-white p-4 md:p-5 rounded-xl shadow-lg w-full max-w-md border border-gray-200">
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-gray-800">Change Password</h1>
+        </div>
+
+        <form id="changePasswordForm" class="space-y-5" novalidate>
+            @Html.AntiForgeryToken()
+
+            <!-- Hidden field for UserCode, primarily for server fallback -->
+            <input type="hidden" name="UserCode" value="@Session["UserCode"]" />
+
+            <div>
+                <label for="currentPassword" class="block text-sm font-medium text-gray-700 mb-2">Current Password</label>
+                <div class="relative">
+                    <input type="password" id="currentPassword" name="CurrentPassword"
+                           class="input-field w-full bg-gray-100 border-2 border-transparent p-2 rounded-lg text-gray-800 focus:outline-none transition-colors"
+                           required>
+                    <span class="absolute inset-y-0 right-0 flex items-center pr-3 cursor-pointer text-gray-400 hover:text-gray-600 toggle-password">
+                        <i class="fa-solid fa-eye"></i>
+                    </span>
+                </div>
+                <p class="error-text h-4 text-xs text-red-500 mt-1"></p>
+            </div>
+
+
+            <div>
+                <label for="newPassword" class="block text-sm font-medium text-gray-700 mb-2">New Password</label>
+                <div class="relative">
+                    <input type="password" id="newPassword" name="NewPassword"
+                           class="input-field w-full bg-gray-100 border-2 border-transparent p-2 rounded-lg text-gray-800 focus:outline-none transition-colors"
+                           required>
+                    <span class="absolute inset-y-0 right-0 flex items-center pr-3 cursor-pointer text-gray-400 hover:text-gray-600 toggle-password">
+                        <i class="fa-solid fa-eye"></i>
+                    </span>
+                </div>
+                <p class="error-text h-4 text-xs text-red-500 mt-1"></p>
+            </div>
+
+
+            <div class="pt-1">
+                <div id="strengthBarContainer" class="flex items-center gap-2"></div>
+                <p id="strengthText" class="text-xs text-gray-500 mt-1 h-4"></p>
+            </div>
+
+            <div>
+                <label for="confirmPassword" class="block text-sm font-medium text-gray-700 mb-2">Confirm Password</label>
+                <div class="relative">
+                    <input type="password" id="confirmPassword" name="ConfirmPassword"
+                           class="input-field w-full bg-gray-100 border-2 border-transparent p-2 rounded-lg text-gray-800 focus:outline-none transition-colors"
+                           required>
+                    <span class="absolute inset-y-0 right-0 flex items-center pr-3 cursor-pointer text-gray-400 hover:text-gray-600 toggle-password">
+                        <i class="fa-solid fa-eye"></i>
+                    </span>
+                </div>
+                <p id="matchMessage" class="error-text h-4 text-xs mt-2"></p>
+            </div>
+
+
+            <div class="flex items-center gap-4 pt-6 button-group">
+                <!-- Changed pt-4 to pt-6 and added button-group class -->
+                <button type="submit" id="submitButton" class="w-full bg-pink-600 hover:bg-pink-700 text-white font-bold py-3 px-4 rounded-lg transition-all duration-300 focus:outline-none focus:ring-4 focus:ring-pink-200 flex items-center justify-center disabled:opacity-70 disabled:cursor-not-allowed">
+                    <span class="button-text">Update</span>
+                    <svg class="animate-spin h-5 w-5 text-white hidden ml-2 button-spinner" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                </button>
+                <button type="button"
+                        class="w-full bg-white border-2 border-gray-300 hover:bg-gray-100 text-gray-700 font-bold py-3 px-4 rounded-lg transition-all duration-300 focus:outline-none focus:ring-4 focus:ring-gray-200"
+                        onclick="window.location.href='/User/Dashboard'">
+                    Cancel
+                </button>
+            </div>
+        </form>
+    </div>
+</main>
+
+<!-- The old messageBox div is no longer needed as Swal creates its own elements -->
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.getElementById('changePasswordForm');
+            const currentPasswordInput = document.getElementById('currentPassword');
+            const newPasswordInput = document.getElementById('newPassword');
+            const confirmPasswordInput = document.getElementById('confirmPassword');
+            const matchMessage = document.getElementById('matchMessage');
+            const submitButton = document.getElementById('submitButton');
+            const buttonText = submitButton.querySelector('.button-text');
+            const buttonSpinner = submitButton.querySelector('.button-spinner');
+            const strengthBarContainer = document.getElementById('strengthBarContainer');
+            const strengthText = document.getElementById('strengthText');
+            const STRENGTH_LEVELS = 5;
+
+            // Build strength bar
+            for (let i = 0; i < STRENGTH_LEVELS; i++) {
+                const segment = document.createElement('div');
+                segment.className = 'strength-bar-segment';
+                strengthBarContainer.appendChild(segment);
+            }
+            const strengthSegments = strengthBarContainer.querySelectorAll('.strength-bar-segment');
+
+            const showError = (input, message) => {
+                input.classList.add('input-error');
+                const errorElement = input.parentElement.nextElementSibling;
+                if (errorElement) errorElement.textContent = message;
+            };
+
+            const clearError = (input) => {
+                input.classList.remove('input-error');
+                const errorElement = input.parentElement.nextElementSibling;
+                if (errorElement && errorElement.classList.contains('error-text')) {
+                    errorElement.textContent = '';
+                }
+            };
+
+            // Toggle password visibility
+            document.querySelectorAll('.toggle-password').forEach(icon => {
+                icon.addEventListener('click', () => {
+                    const input = icon.parentElement.querySelector('input');
+                    const iconElement = icon.querySelector('i');
+                    const isPassword = input.type === 'password';
+                    input.type = isPassword ? 'text' : 'password';
+                    iconElement.classList.toggle('fa-eye', !isPassword);
+                    iconElement.classList.toggle('fa-eye-slash', isPassword);
+                });
+            });
+
+            // Add input listeners to clear errors on type
+            [currentPasswordInput, newPasswordInput, confirmPasswordInput].forEach(input => {
+                input.addEventListener('input', () => clearError(input));
+            });
+
+            // Password strength check
+            newPasswordInput.addEventListener('input', () => {
+                const strength = checkPasswordStrength(newPasswordInput.value);
+                updateStrengthUI(strength);
+                validatePasswordsMatch();
+            });
+
+            function checkPasswordStrength(password) {
+                let score = 0;
+                if (password.length > 0) score++;
+                if (password.length >= 8) score++;
+                if (/[A-Z]/.test(password)) score++;
+                if (/[0-9]/.test(password)) score++;
+                if (/[^A-Za-z0-9]/.test(password)) score++;
+                return score;
+            }
+
+            function updateStrengthUI(score) {
+                const info = {
+                    0: { text: '', color: '#e9ecef' }, 1: { text: 'Very Weak', color: '#ef4444' },
+                    2: { text: 'Weak', color: '#f97316' }, 3: { text: 'Medium', color: '#f59e0b' },
+                    4: { text: 'Strong', color: '#22c55e' }, 5: { text: 'Very Strong', color: '#16a34a' }
+                };
+                const currentInfo = info[score] || info[0];
+                strengthText.textContent = currentInfo.text;
+                strengthText.style.color = currentInfo.color;
+                strengthSegments.forEach((seg, idx) => {
+                    seg.style.backgroundColor = (idx < score) ? '#E83E8C' : '#e9ecef';
+                });
+            }
+
+            confirmPasswordInput.addEventListener('input', validatePasswordsMatch);
+
+            function validatePasswordsMatch() {
+                const newPass = newPasswordInput.value;
+                const confirmPass = confirmPasswordInput.value;
+                if (newPass && confirmPass) {
+                    if (newPass === confirmPass) {
+                        matchMessage.textContent = 'Passwords match!';
+                        matchMessage.className = 'text-xs text-green-600 h-4 mt-2';
+                        clearError(confirmPasswordInput);
+                    } else {
+                        matchMessage.textContent = 'Passwords do not match.';
+                        matchMessage.className = 'text-xs text-red-500 h-4 mt-2';
+                    }
+                } else {
+                    matchMessage.textContent = '';
+                }
+            }
+
+            const validateForm = () => {
+                let isValid = true;
+                if (!currentPasswordInput.value.trim()) { showError(currentPasswordInput, 'Current password is required.'); isValid = false; }
+                if (!newPasswordInput.value.trim()) { showError(newPasswordInput, 'New password is required.'); isValid = false; }
+                else if (checkPasswordStrength(newPasswordInput.value) < 4) { showError(newPasswordInput, 'Please choose a stronger password.'); isValid = false; }
+                if (!confirmPasswordInput.value.trim()) { showError(confirmPasswordInput, 'Please confirm your new password.'); isValid = false; }
+                if (isValid && newPasswordInput.value !== confirmPasswordInput.value) { showError(confirmPasswordInput, 'Passwords do not match.'); isValid = false; }
+                return isValid;
+            };
+
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                if (!validateForm()) return;
+
+                setLoading(true);
+                const formData = new FormData(form);
+                const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+
+                fetch('@Url.Action("ChangePassword", "User")', {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'RequestVerificationToken': token
+                    },
+                })
+                .then(response => {
+                    if (!response.ok) throw new Error('Network response was not ok.');
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.success) {
+                        showToastMessage(data.message, 'success');
+                        form.reset();
+                        updateStrengthUI(0);
+                        validatePasswordsMatch();
+                    } else {
+                        showToastMessage(data.message || 'An unknown error occurred.', 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('Fetch Error:', error);
+                    showToastMessage('Could not reach the server. Please try again.', 'error');
+                })
+                .finally(() => setLoading(false));
+            });
+
+            function setLoading(isLoading) {
+                submitButton.disabled = isLoading;
+                buttonText.classList.toggle('hidden', isLoading);
+                buttonSpinner.classList.toggle('hidden', !isLoading);
+            }
+
+            // --- UPDATED Toast Message Function using SweetAlert2 ---
+            function showToastMessage(message, type = 'success') {
+                Swal.fire({
+                    toast: true,
+                    position: 'top-end',
+                    icon: type, // 'success' or 'error'
+                    title: message,
+                    showConfirmButton: false,
+                    timer: 3000,
+                    timerProgressBar: true,
+                    didOpen: (toast) => {
+                        toast.addEventListener('mouseenter', Swal.stopTimer);
+                        toast.addEventListener('mouseleave', Swal.resumeTimer);
+                    }
+                });
+            }
+        });
+
+
+
+        //Current password aani New password same aasala tr validation
+        const validateForm = () => {
+            let isValid = true;
+
+            if (!currentPasswordInput.value.trim()) {
+                showError(currentPasswordInput, 'Current password is required.');
+                isValid = false;
+            }
+
+            if (!newPasswordInput.value.trim()) {
+                showError(newPasswordInput, 'New password is required.');
+                isValid = false;
+            }
+            else if (newPasswordInput.value === currentPasswordInput.value) {
+                showError(newPasswordInput, 'Enter a New Password different from the Current Password.');
+                isValid = false;
+            }
+            else if (checkPasswordStrength(newPasswordInput.value) < 4) {
+                showError(newPasswordInput, 'Please choose a stronger password.');
+                isValid = false;
+            }
+
+            if (!confirmPasswordInput.value.trim()) {
+                showError(confirmPasswordInput, 'Please confirm your new password.');
+                isValid = false;
+            }
+
+            if (isValid && newPasswordInput.value !== confirmPasswordInput.value) {
+                showError(confirmPasswordInput, 'Passwords do not match.');
+                isValid = false;
+            }
+
+            return isValid;
+        };
+
+    </script>
+}

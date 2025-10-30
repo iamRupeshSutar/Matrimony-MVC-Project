@@ -1,0 +1,361 @@
+﻿@model AdminLayer.AdminProperties
+
+@functions {
+    // Helper function to get a color-coded badge for the payment status
+    public static string GetPaymentStatusBadge(string status)
+    {
+        string badgeClass = "bg-warning-subtle text-warning-emphasis";
+        string iconClass = "fa-hourglass-half";
+        string normalizedStatus = status?.ToLower() ?? "";
+
+        if (normalizedStatus == "success" || normalizedStatus == "paid" || normalizedStatus == "verified")
+        {
+            badgeClass = "bg-success-subtle text-success-emphasis";
+            iconClass = "fa-check-circle";
+        }
+        else if (normalizedStatus == "failed" || normalizedStatus == "rejected")
+        {
+            badgeClass = "bg-danger-subtle text-danger-emphasis";
+            iconClass = "fa-times-circle";
+        }
+        return $"<span class=\"badge {badgeClass} p-2 text-uppercase\"><i class=\"fas {iconClass} me-1\"></i> {status}</span>";
+    }
+
+    // Helper function to get a color-coded badge for the plan status (Active/Expired)
+    public static string GetPlanStatusBadge(string expiryDateStr)
+    {
+        if (string.IsNullOrEmpty(expiryDateStr) || expiryDateStr.Equals("N/A", StringComparison.OrdinalIgnoreCase))
+        {
+            return $"<span class=\"badge bg-secondary-subtle text-secondary-emphasis p-2\"><i class=\"fas fa-question-circle me-1\"></i> Unknown</span>";
+        }
+
+        if (expiryDateStr.Equals("Lifetime", StringComparison.OrdinalIgnoreCase))
+        {
+            return $"<span class=\"badge bg-info-subtle text-info-emphasis p-2\"><i class=\"fas fa-check-circle me-1\"></i> Active</span>";
+        }
+
+        if (DateTime.TryParse(expiryDateStr, out DateTime expiryDate))
+        {
+            if (expiryDate.Date >= DateTime.Now.Date)
+            {
+                return $"<span class=\"badge bg-success-subtle text-success-emphasis p-2\"><i class=\"fas fa-check-circle me-1\"></i> Active</span>";
+            }
+            else
+            {
+                return $"<span class=\"badge bg-danger-subtle text-danger-emphasis p-2\"><i class=\"fas fa-times-circle me-1\"></i> Expired</span>";
+            }
+        }
+
+        return $"<span class=\"badge bg-secondary-subtle text-secondary-emphasis p-2\"><i class=\"fas fa-question-circle me-1\"></i> Invalid Date</span>";
+    }
+}
+
+<!-- Google Font -->
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+
+<div class="receipt-container">
+    <div id="receiptContent" class="receipt-card">
+        <!-- Area to be captured for PDF -->
+        <div id="receiptOnly">
+            <header class="receipt-header">
+                <div class="logo-section">
+                    <img src="~/Content/Assets/logo/AnshLogo.jpg" alt="AnshVivah Logo" class="logo" />
+                    <div class="company-details">
+                        <h4 class="company-name">Ansh Vivah</h4>
+                        <p class="company-address">123 Matrimony Lane, Pune, MH 411001, India</p>
+                    </div>
+                </div>
+                <div class="receipt-title">
+                    <h5>PAYMENT RECEIPT</h5>
+
+                </div>
+            </header>
+
+            <section class="receipt-info">
+                <div class="billed-to">
+                    <strong>Billed To:</strong>
+                    <p>
+                        @Model.FullName (@Model.UserCode)<br />
+                        @Model.PermanentAddress<br />
+                        @Model.Email<br />
+                        @Model.MobileNumber
+                    </p>
+                </div>
+                <div class="invoice-details">
+                    <p><strong>Receipt No:</strong> <span>@Model.TransactionId</span></p>
+                    <p><strong>Order ID:</strong> <span>@Model.OrderId</span></p>
+                    <p><strong>Date:</strong> <span>@Model.Date.Value.ToString("dd-MMM-yyyy")</span></p>
+                    <p><strong>Payment Method:</strong> <span>@Model.PaymentMethod</span></p>
+                </div>
+            </section>
+
+            <section class="plan-status-section">
+                <div>
+                    <strong>Plan Status:</strong>
+                    @Html.Raw(GetPlanStatusBadge(Model.ExpiryDate))
+                </div>
+                <div>
+                    <strong>Expires On:</strong>
+                    <span>
+                        @if (!string.IsNullOrEmpty(Model.ExpiryDate) && !Model.ExpiryDate.Equals("N/A", StringComparison.OrdinalIgnoreCase))
+                        {
+                            if (Model.ExpiryDate.Equals("Lifetime", StringComparison.OrdinalIgnoreCase))
+                            {
+                                @: Lifetime Membership
+                            }
+                            else if (DateTime.TryParse(Model.ExpiryDate, out DateTime expiry))
+                            {
+                                @expiry.ToString("dd-MMM-yyyy")
+                            }
+                            else
+                            {
+                                @: Not Applicable
+                            }
+                        }
+                        else
+                        {
+                            @: Not Applicable
+                        }
+                    </span>
+                </div>
+            </section>
+
+            <section class="receipt-body">
+                <table class="table receipt-table">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Description</th>
+                            <th>Duration</th>
+                            <th class="text-end">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="fw-bold">@Model.PlanName Membership</td>
+                            <td>@Model.Duration</td>
+                            <td class="text-end">₹@Convert.ToDecimal(Model.Amount).ToString("N2")</td>
+                        </tr>
+                        <tr>
+                            <td colspan="3" class="plan-features">
+                                <h6 class="features-title">Plan Features Included:</h6>
+                                <ul>
+                                    <li>Send up to <strong>@Model.Interest</strong> interests to other members.</li>
+                                    <li>Connect with up to <strong>@Model.MessagePerson</strong> new people.</li>
+                                    <li>Send up to <strong>@Model.MessageLimit</strong> messages per conversation.</li>
+                                    <li>Receive <strong>@Model.Profilecards</strong> curated profile suggestions.</li>
+                                    <li>View up to <strong>@Model.Viewprofile</strong> detailed profiles.</li>
+                                </ul>
+                            </td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr class="total-row">
+                            <td colspan="2" class="text-end"><strong>Total Paid</strong></td>
+                            <td class="text-end"><strong>₹@Convert.ToDecimal(Model.Amount).ToString("N2")</strong></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </section>
+
+            <footer class="receipt-footer">
+                <p>Thank you for your business with Ansh Vivah!</p>
+                <small>This is a computer-generated receipt and does not require a signature.</small>
+            </footer>
+        </div>
+
+        <!-- Action Button (outside PDF capture area) -->
+        <div class="receipt-actions">
+            <button class="btn btn-primary w-100" onclick="downloadReceiptPDF()">
+                <i class="fas fa-download me-2"></i> Download PDF
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- html2pdf Script -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<script>
+    function downloadReceiptPDF() {
+        const element = document.getElementById('receiptOnly');
+        const transactionId = "@Model.TransactionId";
+
+        const opt = {
+            margin:       0.5,
+            filename:     `AnshVivah_Receipt_${transactionId}.pdf`,
+            image:        { type: 'jpeg', quality: 0.98 },
+            html2canvas:  { scale: 2, useCORS: true },
+            jsPDF:        { unit: 'in', format: 'a4', orientation: 'portrait' }
+        };
+
+        html2pdf().set(opt).from(element).save();
+    }
+</script>
+
+<!-- Styles -->
+<style>
+    .receipt-container {
+        padding: 20px;
+        background-color: #e9ecef;
+        font-family: 'Roboto', sans-serif;
+    }
+
+    .receipt-card {
+        background-color: #fff;
+        border-radius: 8px;
+        max-width: 800px;
+        margin: auto;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        border: 1px solid #dee2e6;
+    }
+
+    #receiptOnly {
+        padding: 2rem;
+    }
+
+    .receipt-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        padding-bottom: 1.5rem;
+        border-bottom: 2px solid #dee2e6;
+        margin-bottom: 1.5rem;
+    }
+
+    .logo-section {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .logo {
+        height: 50px;
+    }
+
+    .company-name {
+        font-weight: 700;
+        color: #343a40;
+        margin: 0;
+    }
+
+    .company-address {
+        font-size: 0.85rem;
+        color: #6c757d;
+        margin: 0;
+    }
+
+    .receipt-title {
+        text-align: right;
+    }
+
+        .receipt-title h2 {
+            font-weight: 700;
+            color: #0d6efd;
+            margin: 0 0 10px 0;
+        }
+
+    .receipt-info {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 1.5rem;
+        font-size: 0.9rem;
+    }
+
+    .billed-to, .invoice-details {
+        line-height: 1.6;
+    }
+
+        .invoice-details p {
+            margin-bottom: 0.25rem;
+        }
+
+        .invoice-details span {
+            color: #495057;
+            font-weight: 500;
+        }
+
+    .plan-status-section {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background-color: #f8f9fa;
+        padding: 1rem;
+        border-radius: 6px;
+        margin-bottom: 2rem;
+        font-size: 0.95rem;
+    }
+
+        .plan-status-section strong {
+            color: #343a40;
+        }
+
+        .plan-status-section span {
+            font-weight: 500;
+            color: #495057;
+        }
+
+    .receipt-table {
+        font-size: 0.95rem;
+    }
+
+        .receipt-table thead {
+            vertical-align: middle;
+        }
+
+        .receipt-table th, .receipt-table td {
+            padding: 0.75rem 1rem;
+        }
+
+        .receipt-table tfoot td {
+            border-top: 2px solid #dee2e6;
+        }
+
+    .total-row {
+        font-size: 1.1rem;
+        color: #0d6efd;
+    }
+
+    .plan-features {
+        background-color: #f8f9fa;
+        padding: 1rem 1.5rem !important;
+        font-size: 0.85rem;
+        color: #495057;
+    }
+
+    .features-title {
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        color: #343a40;
+    }
+
+    .plan-features ul {
+        padding-left: 20px;
+        margin-bottom: 0;
+        list-style-type: '✓  ';
+    }
+
+    .plan-features li {
+        margin-bottom: 0.25rem;
+    }
+
+    .receipt-footer {
+        text-align: center;
+        margin-top: 2rem;
+        padding-top: 1rem;
+        border-top: 1px dashed #adb5bd;
+        font-size: 0.85rem;
+        color: #6c757d;
+    }
+
+        .receipt-footer p {
+            margin-bottom: 5px;
+        }
+
+    .receipt-actions {
+        padding: 1.5rem;
+        background-color: #f8f9fa;
+        border-bottom-left-radius: 8px;
+        border-bottom-right-radius: 8px;
+        border-top: 1px solid #dee2e6;
+    }
+</style>

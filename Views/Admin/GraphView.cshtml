@@ -1,0 +1,451 @@
+﻿@model List<AdminLayer.AdminProperties>
+
+@{
+    string type = ViewBag.Type as string ?? "User";
+    string title = $"{type} List";
+    if (type == "Plan")
+    {
+        title = $"Users for Plan";
+    }
+}
+
+<style>
+    /* Scoped styles for this partial view */
+    .user-list-container {
+        padding: 1rem;
+    }
+
+    #partialUserTable thead th {
+        background-color: #000000 !important;
+        color: white !important;
+    }
+
+    #partialUserTable th, #partialUserTable td {
+        border: 1px solid #dee2e6 !important;
+        vertical-align: middle;
+    }
+
+    #partialUserTable tbody tr:hover {
+        background-color: #f1f5f9;
+    }
+
+    /* Black-themed pagination */
+    .dataTables_paginate .pagination .page-item .page-link {
+        color: #343a40;
+        border-color: #dee2e6;
+    }
+
+    .dataTables_paginate .pagination .page-item.active .page-link {
+        background-color: #000000;
+        border-color: #000000;
+        color: white;
+        z-index: 1;
+    }
+
+    .dataTables_paginate .pagination .page-item .page-link:hover {
+        background-color: #e9ecef;
+        color: #000000;
+    }
+
+    .dataTables_paginate .pagination .page-item.disabled .page-link {
+        color: #6c757d;
+    }
+
+    .page-link:focus {
+        box-shadow: 0 0 0 0.2rem rgba(0, 0, 0, 0.25);
+    }
+
+    th, td {
+        font-size: 12px !important;
+        padding: 2px !important;
+    }
+</style>
+
+<div class="user-list-container">
+    <h4 class="mb-3">@title</h4>
+
+    <div class="controls-row mb-3 p-3 border rounded">
+        <div class="d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-end gap-3">
+                <div class="col-auto">
+                    <label class="form-label fw-semibold small"><i class="fas fa-calendar-alt me-1"></i>Date Range</label>
+                    <div id="partial-reportrange" style="background: #fff; cursor: pointer; padding: 5px 10px; border: 1px solid #ccc; width: 100%">
+                        <i class="fa fa-calendar"></i>&nbsp;
+                        <span></span> <i class="fa fa-caret-down"></i>
+                    </div>
+                </div>
+                <div class="col-auto">
+                    <label class="form-label fw-semibold small"><i class="fas fa-search me-1"></i>Search</label>
+                    <input type="text" id="partial-customSearch" class="form-control form-control-sm" placeholder="Search...">
+                </div>
+            </div>
+            <div class="export-buttons d-flex align-items-center gap-1">
+                <button id="refreshBtn" class="btn btn-info btn-sm text-white" title="Refresh Data">
+                    <i id="refreshIcon" class="fas fa-sync-alt"></i>
+                </button>
+                <button id="partial-exportPDF" class="btn btn-danger btn-sm" title="Export to PDF"><i class="fas fa-file-pdf"></i></button>
+                <button id="partial-exportExcel" class="btn btn-success btn-sm" title="Export to Excel"><i class="fas fa-file-excel"></i></button>
+                <button id="partial-exportCSV" class="btn btn-warning btn-sm text-white" title="Export to CSV"><i class="fas fa-file-csv"></i></button>
+                <button id="partial-exportPrint" class="btn btn-secondary btn-sm" title="Print"><i class="fas fa-print"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table id="partialUserTable" class="table table-striped table-hover w-100">
+            <thead>
+                @if (type == "Male" || type == "Female" || type == "All" || type == "Ban")
+                {
+                    <tr>
+                        <th><input type="checkbox" class="form-check-input" id="partial-selectAll"></th>
+                        <th>Sr.No</th>
+                        <th>User Code</th>
+                        <th>Full Name</th>
+                        <th>Email</th>
+                        <th>Mobile Number</th>
+                        @if (type == "Ban")
+                        {
+                            <th>Status</th>
+                            <th>Date</th>
+                        }
+                        else
+                        {
+                            <th>Registration Date</th>
+                        }
+                    </tr>
+                }
+                else if (type == "Verified" || type == "Unverified")
+                {
+                    <tr>
+                        <th><input type="checkbox" class="form-check-input" id="partial-selectAll"></th>
+                        <th>Sr.No</th>
+                        <th>User Code</th>
+                        <th>Full Name</th>
+                        <th>Email</th>
+                        <th>Mobile Number</th>
+                        <th>Gender</th>
+                        <th>Status</th>
+                        <th>Registration Date</th>
+                    </tr>
+                }
+                else if (type == "Plan")
+                {
+                    <tr>
+                        <th><input type="checkbox" class="form-check-input" id="partial-selectAll"></th>
+                        <th>Sr.No</th>
+                        <th>User Code</th>
+                        <th>Full Name</th>
+                        <th>Email</th>
+                        <th>Mobile Number</th>
+                        <th>Plan Name</th>
+                        <th>Transaction Date</th>
+                    </tr>
+                }
+            </thead>
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    foreach (var item in Model)
+                    {
+                        <tr>
+                            <td><input type="checkbox" class="form-check-input row-checkbox"></td>
+                            <td></td>
+                            @if (type == "Male" || type == "Female" || type == "All" || type == "Ban")
+                            {
+                                <td>@item.UserCode</td>
+                                <td>@item.FullName</td>
+                                <td>@item.Email</td>
+                                <td>@item.MobileNumber</td>
+                                if (type == "Ban")
+                                {
+                                    <td><span class="badge bg-danger">@item.Status</span></td>
+                                    <td>@item.Date.ToString()</td>
+                                }
+                                else
+                                {
+                                    <td>@item.RegistrationDate.ToString()</td>
+                                }
+                            }
+                            else if (type == "Verified" || type == "Unverified")
+                            {
+                                <td>@item.UserCode</td>
+                                <td>@item.FullName</td>
+                                <td>@item.Email</td>
+                                <td>@item.MobileNumber</td>
+                                <td>@item.Gender</td>
+                                <td>@item.Status</td>
+                                <td>@item.RegistrationDate.ToString()</td>
+                            }
+                            else if (type == "Plan")
+                            {
+                                <td>@item.UserCode</td>
+                                <td>@item.FullName</td>
+                                <td>@item.Email</td>
+                                <td>@item.MobileNumber</td>
+                                <td>@item.PlanName</td>
+                                <td>@item.TransactionDate.ToString("yyyy-MM-dd")</td>
+                            }
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    $(function () {
+        // Prevent re-initialization if table already exists
+        if ($.fn.DataTable.isDataTable('#partialUserTable')) {
+            $('#partialUserTable').DataTable().destroy();
+        }
+
+        var table = $('#partialUserTable').DataTable({
+            responsive: true,
+            pageLength: 10,
+            lengthChange: false,
+            order: [[2, 'asc']],
+            columnDefs: [
+                { targets: 0, orderable: false, searchable: false, width: '30px' },
+                { targets: 1, orderable: false, searchable: false, width: '50px' }
+            ],
+        });
+
+        table.on('draw.dt', function () {
+            const pageInfo = table.page.info();
+            table.column(1, { page: 'current' }).nodes().each(function (cell, i) {
+                cell.innerHTML = i + 1 + pageInfo.start;
+            });
+        }).draw();
+
+        // Custom Search
+        $('#partial-customSearch').on('keyup input', function () {
+            table.search(this.value).draw();
+        });
+
+        // Date Range Picker
+        $('#partial-reportrange').daterangepicker({
+            autoUpdateInput: false,
+            maxDate: moment(),
+            locale: { cancelLabel: 'Clear' },
+            ranges: {
+                'Today': [moment(), moment()],
+                'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+                'Last 7 Days': [moment().subtract(6, 'days'), moment()],
+                'Last 30 Days': [moment().subtract(29, 'days'), moment()],
+                'This Month': [moment().startOf('month'), moment().endOf('month')],
+                'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]
+            }
+        });
+
+        $('#partial-reportrange span').html('Select a Date Range');
+
+        $('#partial-reportrange').on('apply.daterangepicker', function (ev, picker) {
+            $(this).find('span').html(picker.startDate.format('MMMM D, YYYY') + ' - ' + picker.endDate.format('MMMM D, YYYY'));
+            table.draw();
+        });
+
+        $('#partial-reportrange').on('cancel.daterangepicker', function (ev, picker) {
+            $(this).find('span').html('Select a Date Range');
+            table.draw();
+        });
+
+        $.fn.dataTable.ext.search.push(function (settings, data, dataIndex) {
+            if (settings.nTable.id !== 'partialUserTable') return true;
+            const dateRangeText = $('#partial-reportrange span').html();
+            if (!dateRangeText || dateRangeText === 'Select a Date Range') return true;
+            const dates = dateRangeText.split(' - ');
+            const startDate = moment(dates[0], 'MMMM D, YYYY');
+            const endDate = moment(dates[1], 'MMMM D, YYYY');
+            const rowDate = moment(data[data.length - 1], 'YYYY-MM-DD');
+            if (startDate.isValid() && endDate.isValid() && rowDate.isValid()) {
+                return rowDate.isBetween(startDate, endDate, null, '[]');
+            }
+            return true;
+        });
+
+        // Checkbox logic
+        $('#partial-selectAll').on('change', function () {
+            $('.row-checkbox', table.rows({ search: 'applied' }).nodes()).prop('checked', this.checked);
+        });
+        $('#partialUserTable tbody').on('change', '.row-checkbox', function () {
+            if (!this.checked) {
+                $('#partial-selectAll').prop('checked', false);
+            }
+        });
+
+        // ===================================================================
+        // EXPORT LOGIC
+        // ===================================================================
+        const pageTitle = '@Html.Raw(HttpUtility.JavaScriptStringEncode(title))';
+
+        function getSelectedData() {
+            const selectedRows = [];
+            let headers = [];
+            const viewType = '@type';
+            if (viewType === "Male" || viewType === "Female" || viewType === "All") {
+                headers = ['Sr No', 'User Code', 'Full Name', 'Email', 'Mobile Number', 'Registration Date'];
+            } else if (viewType === "Ban") {
+                headers = ['Sr No', 'User Code', 'Full Name', 'Email', 'Mobile Number', 'Status', 'Date'];
+            } else if (viewType === "Verified" || viewType === "Unverified") {
+                headers = ['Sr No', 'User Code', 'Full Name', 'Email', 'Mobile Number', 'Gender', 'Status', 'Registration Date'];
+            } else if (viewType === "Plan") {
+                headers = ['Sr No', 'User Code', 'Full Name', 'Email', 'Mobile Number', 'Plan Name', 'Transaction Date'];
+            }
+            let exportSrNo = 1;
+            table.rows({ search: 'applied' }).every(function () {
+                const node = this.node();
+                if ($(node).find('.row-checkbox').is(':checked')) {
+                    const rowData = this.data();
+                    let row = [exportSrNo++];
+                    row.push(...rowData.slice(2));
+                    // Ensure all data is converted to string to avoid pdfmake errors
+                    const stringifiedRow = row.map(cell => String(cell || ''));
+                    selectedRows.push(stringifiedRow);
+                }
+            });
+            if (selectedRows.length === 0) {
+                toastr.error('Please select at least one row to export.');
+                return null;
+            }
+            return { headers, data: selectedRows };
+        }
+
+        const getFormattedTimestamp = () => `Exported on: ${moment().format('MMMM Do YYYY, h:mm:ss a')}`;
+        const logoUrl = '@Url.Content("~/Content/Assets/logo/AnshLogo.jpg")';
+        let logoDataUrl = '';
+
+        function toDataURL(url, callback) {
+            const xhr = new XMLHttpRequest();
+            xhr.onload = function () {
+                const reader = new FileReader();
+                reader.onloadend = function () { callback(reader.result); }
+                reader.readAsDataURL(xhr.response);
+            };
+            xhr.open('GET', url);
+            xhr.responseType = 'blob';
+            xhr.send();
+        }
+
+        toDataURL(logoUrl, function (dataUrl) {
+            logoDataUrl = dataUrl;
+        });
+
+        $('#partial-exportPDF').on('click', function () {
+            const exportData = getSelectedData();
+            if (!exportData) return;
+            if (!logoDataUrl) {
+                toastr.warning('Logo is still loading, please wait a moment and try again.');
+                return;
+            }
+            const columnWidths = Array(exportData.headers.length).fill('*');
+            columnWidths[0] = 'auto';
+
+            pdfMake.createPdf({
+                pageMargins: [40, 40, 40, 40],
+                header: (currentPage, pageCount, pageSize) => ({
+                    text: getFormattedTimestamp(),
+                    alignment: 'right', fontSize: 9, color: 'grey', margin: [0, 20, 40, 0]
+                }),
+                content: [
+                    { image: logoDataUrl, width: 60, alignment: 'center', marginBottom: 5 },
+                    { text: 'Ansh Vivah', style: 'header' },
+                    { text: pageTitle, style: 'subheader', marginBottom: 10 },
+                    {
+                        table: {
+                            headerRows: 1,
+                            widths: ['*', '*', 'auto', 'auto', '*','*','auto'],
+                            body: [
+                                exportData.headers.map(h => ({ text: h, style: 'tableHeader' })),
+                                ...exportData.data
+                            ]
+                        }
+                    }
+                ],
+                styles: {
+                    header: { fontSize: 20, bold: true, alignment: 'center' },
+                    subheader: { fontSize: 14, alignment: 'center', margin: [0, 5, 0, 5] },
+                    tableHeader: { bold: true, fontSize: 10, color: 'white', fillColor: '#000000', alignment: 'center' }
+                },
+                // ***FIX: defaultStyle with alignment: 'center' to make it just like the Feedback PDF***
+                defaultStyle: {
+                    fontSize: 9,
+                    alignment: 'center'
+                }
+            }).download(`Ansh_Vivah_${pageTitle.replace(/ /g, '_')}.pdf`);
+            toastr.success('PDF export started!');
+        });
+
+        $('#partial-exportExcel').on('click', function () {
+            const exportData = getSelectedData();
+            if (!exportData) return;
+            const sheetData = [['Ansh Vivah'], [pageTitle], [getFormattedTimestamp()], [], exportData.headers, ...exportData.data];
+            const ws = XLSX.utils.aoa_to_sheet(sheetData);
+            const colCount = exportData.headers.length - 1;
+            ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: colCount } }, { s: { r: 1, c: 0 }, e: { r: 1, c: colCount } }, { s: { r: 2, c: 0 }, e: { r: 2, c: colCount } }];
+            ws['!cols'] = exportData.headers.map(h => ({ wch: h.length > 20 ? 30 : 20 }));
+            const headerRowIndex = 4;
+            for (let R = 0; R < sheetData.length; ++R) {
+                if (R === 3) continue;
+                for (let C = 0; C <= colCount; ++C) {
+                    const cellAddress = XLSX.utils.encode_cell({ r: R, c: C });
+                    if (!ws[cellAddress]) continue;
+                    ws[cellAddress].s = { alignment: { horizontal: 'center', vertical: 'center' }, font: { bold: (R < 3 || R === headerRowIndex) } };
+                }
+            }
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Data');
+            XLSX.writeFile(wb, `Ansh_Vivah_${pageTitle.replace(/ /g, '_')}.xlsx`);
+            toastr.success('Excel export started!');
+        });
+
+        $('#partial-exportCSV').on('click', function () {
+            const exportData = getSelectedData();
+            if (!exportData) return;
+            let csvContent = `"Ansh Vivah"\n"${pageTitle}"\n"${getFormattedTimestamp()}"\n\n` + exportData.headers.join(',') + '\n';
+            exportData.data.forEach(row => { csvContent += row.map(cell => `"${String(cell || '').replace(/"/g, '""')}"`).join(',') + '\n'; });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(new Blob([csvContent], { type: 'text/csv;charset=utf-8;' }));
+            link.download = `Ansh_Vivah_${pageTitle.replace(/ /g, '_')}.csv`;
+            link.click();
+            toastr.success('CSV export started!');
+        });
+
+        $('#partial-exportPrint').on('click', function () {
+            const exportData = getSelectedData();
+            if (!exportData) return;
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`<html><head><title>Print ${pageTitle}</title><style>
+                            /* ***FIX: CSS to prevent columns from getting cut off*** */
+                            @@page { size: auto; margin: 15px; }
+                            @@media print { body { -webkit-print-color-adjust: exact; } }
+                            body { font-family: Segoe UI, sans-serif; }
+                            .print-header { text-align: center; padding-bottom: 8px; border-bottom: 2px solid #000; margin-bottom: 10px; }
+                            .header-logo { max-width: 80px; height: auto; margin-bottom: 5px; }
+                            .title { font-size: 22px; font-weight: 700; margin: 0; }
+                            .subtitle { font-size: 16px; font-weight: normal; margin: 0; }
+                            .timestamp { font-size: 10px; color: grey; margin-top: 5px; }
+                            table { width: 100%; border-collapse: collapse; table-layout: fixed; } /* <-- Important fix */
+                            th, td { border: 1px solid #ddd; padding: 6px; font-size: 10px; word-wrap: break-word; } /* <-- Font size and word-wrap fix */
+                            th { background-color: #000 !important; color: #fff !important; text-align: center !important; }
+                            td { text-align: center !important; }
+                            tbody tr:nth-child(odd) { background-color: #f9f9f9 !important; }
+                            </style></head><body>
+                            <div class="print-header">
+                                <img src="${logoUrl}" class="header-logo" />
+                                <h1 class="title">Ansh Vivah</h1>
+                                <h2 class="subtitle">${pageTitle}</h2>
+                                <p class="timestamp">${getFormattedTimestamp()}</p>
+                            </div>
+                            <table>
+                                <thead><tr>${exportData.headers.map(h => `<th>${h}</th>`).join('')}</tr></thead>
+                                <tbody>${exportData.data.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody>
+                            </table>
+                        </body></html>`);
+            printWindow.document.close();
+            printWindow.focus();
+            setTimeout(() => printWindow.print(), 500);
+            toastr.success('Print dialog opened!');
+        });
+    });
+</script>

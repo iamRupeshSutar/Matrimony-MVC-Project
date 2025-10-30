@@ -1,10 +1,1674 @@
-﻿
-@{
+﻿@{
     ViewBag.Title = "Matches";
     Layout = "~/Views/Shared/_Layout.cshtml";
+
 }
 
-<h2>Matches</h2>
-<p>This is your activity view.</p>
+<!-- Tailwind CSS for styling -->
+<script src="https://cdn.tailwindcss.com"></script>
+<!-- Google Fonts: Poppins -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- Font Awesome for icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
 
+<style>
+    /* Custom styles for a more polished look */
+    body {
+        font-family: 'Poppins', sans-serif;
+        background-color: #f7f7f7;
+    }
+
+    /* --- Theme Colors --- */
+    :root {
+        --primary-color: #A32A4A;
+        --primary-hover: #86223c;
+        --text-primary: #333333;
+        --text-secondary: #666666;
+    }
+
+    /* --- New Themed Alert-Style Popup --- */
+    #info-alert-popup {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 2000;
+        display: flex;
+        align-items: flex-start;
+        gap: 15px;
+        background-color: #ffffff;
+        padding: 16px;
+        border-radius: 12px;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+        width: 100%;
+        max-width: 380px;
+        border-left: 5px solid var(--primary-color); /* Uses your page's theme color */
+        opacity: 0;
+        visibility: hidden;
+        transform: translateX(100%);
+        transition: all 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+    }
+
+        #info-alert-popup.visible {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(0);
+        }
+
+    .alert-icon-container {
+        font-size: 24px;
+        color: var(--primary-color); /* Uses your page's theme color */
+        flex-shrink: 0;
+        margin-top: 2px;
+    }
+
+    .alert-text-container {
+        flex-grow: 1;
+    }
+
+    #info-alert-popup h3 {
+        font-weight: 700;
+        color: #1f2937;
+        margin: 0 0 5px 0;
+        font-size: 16px;
+    }
+
+    #info-alert-popup p {
+        font-size: 14px;
+        color: #4b5563;
+        margin: 0;
+        line-height: 1.5;
+    }
+        /* Style for the upgrade link inside the popup */
+        #info-alert-popup p a {
+            color: var(--primary-color);
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+            #info-alert-popup p a:hover {
+                text-decoration: underline;
+            }
+
+
+    .alert-close-btn {
+        background: none;
+        border: none;
+        font-size: 24px;
+        color: #9ca3af;
+        cursor: pointer;
+        line-height: 1;
+        padding: 0;
+        transition: color 0.2s ease;
+    }
+
+        .alert-close-btn:hover {
+            color: #374151;
+        }
+    /* Style for the 'Interest Sent' button state */
+    /*.interest-sent-btn {
+        background-color: #d1d5db !important;*/ /* A neutral light grey */
+    /*color: #6b7280 !important;*/ /* A darker grey for the text */
+    /*cursor: default !important;
+        border-color: #d1d5db !important;*/ /* Matching grey border */
+    /*}*/
+
+    /* === ADD THIS NEW BUTTON STYLING === */
+
+    /* Base style for all action buttons on a card */
+    .action-button {
+        width: 100%;
+        font-weight: bold;
+        padding-top: 0.5rem;
+        padding-bottom: 0.5rem;
+        padding-left: 0.75rem;
+        padding-right: 0.75rem;
+        border-radius: 0.375rem; /* 6px */
+        font-size: 0.75rem; /* 12px */
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.375rem; /* 6px */
+        border: 1px solid transparent;
+    }
+
+    /* 1. Primary Button (Solid Fill) */
+    .btn-primary {
+        background-color: var(--primary-color);
+        border-color: var(--primary-color);
+        color: white;
+    }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+            border-color: var(--primary-hover);
+        }
+
+    /* 2. Secondary Button (Outlined) */
+    .btn-secondary {
+        background-color: transparent;
+        border-color: var(--primary-color);
+        color: var(--primary-color);
+    }
+
+        .btn-secondary:hover {
+            background-color: rgba(163, 42, 74, 0.05); /* Faint background on hover */
+            color: var(--primary-hover);
+            border-color: var(--primary-hover);
+        }
+
+    /* 3. Tertiary Button (Neutral) */
+    .btn-tertiary {
+        background-color: #f3f4f6; /* Light gray */
+        color: #4b5563; /* Dark gray text */
+    }
+
+        .btn-tertiary:hover {
+            background-color: #e5e7eb; /* Slightly darker gray */
+        }
+
+    /* Style for the 'Interest Sent' (disabled) state */
+    .interest-sent-btn {
+        background-color: #e5e7eb !important; /* A neutral light grey */
+        color: #9ca3af !important; /* A muted grey for the text */
+        cursor: default !important;
+        border-color: transparent !important;
+    }
+
+    /* Status pill colors */
+    .status-pill {
+        color: white;
+        padding: 2px 10px;
+        border-radius: 9999px;
+        font-size: 0.7rem;
+        font-weight: 500;
+        white-space: nowrap;
+    }
+
+    .status-never-married {
+        background-color: #29b6f6;
+    }
+
+    .status-widowed {
+        background-color: #78909c;
+    }
+
+    .status-divorced {
+        background-color: #ffa726;
+    }
+
+    .status-awaiting-divorce {
+        background-color: #ab47bc;
+    }
+
+    @@media (min-width: 640px) {
+        .sm\:w-40 {
+            width: 12rem; /* Your modified width */
+        }
+    }
+    /* Pagination active state */
+    .pagination-btn.active {
+        background-color: var(--primary-color);
+        color: white;
+        border-color: var(--primary-color);
+        font-weight: 700;
+    }
+
+    .pagination-btn:disabled {
+        color: #cccccc;
+        cursor: not-allowed;
+    }
+
+    /* Custom checkbox style */
+    .form-checkbox {
+        appearance: none;
+        background-color: #fff;
+        border: 1px solid #ccc;
+        width: 1.25rem;
+        height: 1.25rem;
+        border-radius: 0.25rem;
+        display: inline-block;
+        position: relative;
+        cursor: pointer;
+    }
+
+        .form-checkbox:checked {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+            .form-checkbox:checked::after {
+                content: '\f00c';
+                font-family: 'Font Awesome 6 Free';
+                font-weight: 900;
+                color: white;
+                position: absolute;
+                left: 50%;
+                top: 50%;
+                transform: translate(-50%, -50%);
+                font-size: 0.8rem;
+            }
+
+    /* Modal styles */
+    /* Modal styles - Glass Effect */
+    /* Modal styles - Glass Effect */
+    #profile-modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 50;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s ease;
+        padding: 1rem; /* Add some padding for mobile */
+    }
+
+        #profile-modal::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        #profile-modal.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+    #profile-modal-content {
+        position: relative;
+        transform: scale(0.95);
+        transition: transform 0.3s ease;
+        max-height: 90vh;
+        overflow-y: auto;
+        background: rgba(255, 255, 255, 0.9);
+        border-radius: 1rem;
+        width: 100%;
+        max-width: 64rem;
+        box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        margin: auto; /* Ensures centering */
+    }
+
+    #profile-modal.active #profile-modal-content {
+        transform: scale(1);
+    }
+
+    /* Mobile sidebar styles */
+    .sidebar-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        z-index: 40;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s ease;
+    }
+
+        .sidebar-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+    .mobile-sidebar {
+        position: fixed;
+        top: 0;
+        left: -100%;
+        width: 85%;
+        max-width: 350px;
+        height: 100%;
+        overflow-y: auto;
+        background-color: white;
+        z-index: 50;
+        transition: left 0.3s ease;
+        box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+    }
+
+        .mobile-sidebar.active {
+            left: 0;
+        }
+
+    .left {
+        position: sticky;
+        top: 0%;
+    }
+
+    /* Button animations */
+    .animated-btn {
+        transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+    }
+
+        .animated-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .animated-btn:active {
+            transform: translateY(0px);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+    .interest-btn .fa-heart {
+        transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .interest-btn.clicked .fa-heart {
+        transform: scale(0);
+    }
+
+    .interest-btn .fa-check {
+        transform: scale(0);
+        transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .interest-btn.clicked .fa-check {
+        transform: scale(1);
+    }
+
+    /* --- Tooltip Styles --- */
+    .tooltip-container {
+        position: relative;
+        display: inline-block;
+    }
+
+    .tooltip {
+        position: absolute;
+        top: 0;
+        left: 50%;
+        transform: translateX(-50%) translateY(0%) scale(0);
+        padding: 0.5em 0.8em;
+        opacity: 0;
+        pointer-events: none;
+        transition: all 0.2s;
+        background: #303030;
+        color: #fff;
+        border-radius: 0.5rem;
+        z-index: 99999;
+        font-size: 0.75rem;
+        font-weight: 500;
+        white-space: nowrap;
+    }
+
+        .tooltip::before {
+            position: absolute;
+            content: "";
+            height: 0.6em;
+            width: 0.6em;
+            bottom: -0.2em;
+            left: 50%;
+            transform: translate(-50%) rotate(45deg);
+            background: #303030;
+            border-bottom-right-radius: 0.175rem;
+        }
+
+    .tooltip-container:hover .tooltip {
+        opacity: 1;
+        pointer-events: auto;
+        transform: translateX(-50%) translateY(-130%) scale(1);
+    }
+
+    /*    .send-interest-btn {
+        background-color: var(--primary-color);
+        color: white;
+    }*/
+
+    #profile-modal {
+        /* ... your other styles like position, inset, etc. ... */
+        opacity: 0;
+        pointer-events: none; /* When not active, it's invisible AND un-clickable */
+        transition: opacity 0.3s ease;
+    }
+
+        #profile-modal.active {
+            opacity: 1;
+            pointer-events: auto; /* When active, it becomes visible AND clickable */
+        }
+
+    /* --- Upgrade Modal & Tooltip Styles --- */
+    .upgrade-modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0,0,0,0.6);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+        backdrop-filter: blur(5px);
+    }
+
+        .upgrade-modal-overlay.visible {
+            display: flex;
+        }
+
+    .tooltip-container-last-page {
+        position: relative;
+        display: inline-block;
+    }
+
+    .upgrade-tooltip {
+        position: absolute;
+        bottom: 100%;
+        left: 50%;
+        transform: translateX(-50%) translateY(10px);
+        margin-bottom: 15px;
+        width: 320px;
+        visibility: hidden;
+        opacity: 0;
+        transition: opacity 0.3s ease-out, transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        z-index: 50;
+    }
+
+    .tooltip-container-last-page:hover .upgrade-tooltip {
+        visibility: visible;
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+    }
+
+    .upgrade-tooltip-content {
+        position: relative;
+        padding: 20px;
+        background: rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(15px);
+        -webkit-backdrop-filter: blur(15px);
+        border-radius: 16px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1), inset 0 1px 1px rgba(255, 255, 255, 0.3);
+        text-align: left;
+    }
+
+    .upgrade-tooltip-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 12px;
+    }
+
+    .upgrade-tooltip-icon-wrapper {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background-color: rgba(138, 0, 60, 0.1);
+    }
+
+        .upgrade-tooltip-icon-wrapper i {
+            color: #8a003c;
+            font-size: 16px;
+        }
+
+    .upgrade-tooltip-header h3 {
+        font-size: 16px;
+        font-weight: 600;
+        color: #333;
+    }
+
+    .upgrade-tooltip-body p {
+        font-size: 14px;
+        color: #444;
+        line-height: 1.5;
+        margin: 0;
+    }
+
+        .upgrade-tooltip-body p:first-child {
+            margin-bottom: 4px;
+        }
+
+    .upgrade-tooltip-arrow {
+        position: absolute;
+        bottom: -6px;
+        left: 50%;
+        transform: translateX(-50%) rotate(45deg);
+        width: 12px;
+        height: 12px;
+        background: rgba(255, 255, 255, 0.2);
+        border-right: 1px solid rgba(255, 255, 255, 0.2);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    /* --- CSS for Self-Contained Upgrade Pop-up --- */
+    .upgrade-modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0,0,0,0.6);
+        display: none; /* Hidden by default */
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+        backdrop-filter: blur(5px);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+        .upgrade-modal-overlay.visible {
+            display: flex;
+            opacity: 1;
+        }
+
+    .upgrade-modal-content-split {
+        background-color: #ffffff;
+        border-radius: 16px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        width: 90%;
+        max-width: 750px;
+        display: flex;
+        overflow: hidden;
+        transform: scale(0.95);
+        transition: transform 0.3s ease;
+    }
+
+    .upgrade-modal-overlay.visible .upgrade-modal-content-split {
+        transform: scale(1);
+    }
+
+    .plan-details-left {
+        flex: 1;
+        padding: 45px 35px;
+        background-color: #f8f5f6;
+        border-right: 1px solid #e8dee0;
+        position: relative;
+    }
+
+    .best-plan-highlight {
+        position: absolute;
+        top: 20px;
+        right: -1px;
+        background: linear-gradient(135deg, #e1b555 0%, #c99a3b 100%);
+        color: white;
+        padding: 6px 15px;
+        font-size: 12px;
+        font-weight: 600;
+        border-radius: 16px 0 0 16px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .plan-title {
+        font-size: 26px;
+        font-weight: 700;
+        color: #600029;
+        margin-bottom: 30px;
+        text-align: left;
+    }
+
+    .feature-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        text-align: left;
+    }
+
+    .feature-item {
+        display: flex;
+        align-items: center;
+        font-size: 16px;
+        color: #333;
+        margin-bottom: 20px;
+    }
+
+        .feature-item i {
+            color: #8a003c;
+            font-size: 18px;
+            margin-right: 15px;
+            width: 20px;
+            text-align: center;
+        }
+
+    .upgrade-action-right {
+        flex: 1;
+        padding: 45px 35px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        text-align: center;
+        color: white;
+        background: linear-gradient(135deg, #8a003c 0%, #600029 100%);
+    }
+
+        .upgrade-action-right h2 {
+            font-size: 30px;
+            font-weight: 700;
+            margin: 0 0 15px 0;
+        }
+
+        .upgrade-action-right p {
+            font-size: 16px;
+            line-height: 1.6;
+            opacity: 0.9;
+            margin: 0 0 35px 0;
+        }
+
+    .upgrade-btn-cta {
+        display: inline-block;
+        width: 100%;
+        padding: 16px;
+        border-radius: 8px;
+        font-weight: 700;
+        font-size: 18px;
+        color: #8a003c;
+        text-decoration: none;
+        background-color: #ffffff;
+        border: none;
+        cursor: pointer;
+        transition: transform 0.2s ease;
+    }
+
+        .upgrade-btn-cta:hover {
+            transform: translateY(-3px);
+        }
+
+    .other-plans-link {
+        margin-top: 25px;
+    }
+
+        .other-plans-link a {
+            color: #ffffff;
+            opacity: 0.8;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+            .other-plans-link a:hover {
+                opacity: 1;
+                text-decoration: underline;
+            }
+
+    .close-modal-btn-split {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background: none;
+        border: none;
+        color: #aaa;
+        font-size: 24px;
+        cursor: pointer;
+        transition: color 0.2s ease;
+        line-height: 1;
+        z-index: 10;
+    }
+
+        .close-modal-btn-split:hover {
+            color: #666;
+        }
+</style>
+
+<!-- Mobile Header with Hamburger and Apply Filters Button -->
+<header class="lg:hidden bg-white shadow-sm sticky top-0 z-30">
+    <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+        <button id="mobile-menu-btn" class="text-gray-700 focus:outline-none">
+            <i class="fas fa-bars text-xl"></i>
+        </button>
+        <h1 class="text-lg font-bold text-gray-800">Matrimony Matches</h1>
+        <button id="mobile-filter-btn" class="bg-primary-color hover:bg-primary-hover text-white font-bold py-2 px-4 rounded-lg text-sm transition duration-300">
+            Apply Filters
+        </button>
+    </div>
+</header>
+
+<div id="complete-profile-modal" class="fixed inset-0 z-[100] flex items-center justify-center bg-black bg-opacity-60 backdrop-blur-sm" style="display: none;">
+    <div id="modal-content-area" class="bg-white rounded-xl shadow-2xl p-8 max-w-lg text-center transform transition-all scale-95 opacity-0">
+        <div class="text-primary-color mb-4">
+            <i class="fas fa-user-edit fa-4x"></i>
+        </div>
+        <h2 class="text-2xl font-bold text-gray-800 mb-3">Complete Your Partner Preferences</h2>
+        <p class="text-gray-600 mb-6">
+            To unlock your potential matches, you first need to tell us what you're looking for in a partner.
+        </p>
+        <a href="@Url.Action("PartnerPreference", "User")" class="inline-block bg-primary-color hover:bg-primary-hover text-white font-bold py-3 px-8 rounded-lg transition duration-300 text-lg shadow-lg">
+            <i class="fas fa-arrow-right mr-2"></i> Go to Preferences
+        </a>
+    </div>
+</div>
+
+
+<div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+<aside id="mobile-sidebar" class="mobile-sidebar">
+    <div class="p-6">
+        <div class="flex justify-between items-center mb-6 border-b pb-4">
+            <h2 class="text-xl font-bold text-gray-800">Filters</h2>
+            <button id="clearAllFiltersMobile" class="text-sm font-medium text-primary-color hover:text-primary-hover">Clear All</button>
+        </div>
+        <div class="space-y-6">
+            <div>
+                <h3 class="font-semibold mb-3 text-gray-700"><i class="fas fa-graduation-cap"></i> Education</h3>
+                <div class="space-y-2">
+                    <div><label class="flex items-center cursor-pointer"><input type="checkbox" name="education" value="Diploma" class="education-filter form-checkbox"> <span class="ml-3 text-gray-600">Diploma</span></label></div>
+                    <div><label class="flex items-center cursor-pointer"><input type="checkbox" name="education" value="Bachelor Degree" class="education-filter form-checkbox"> <span class="ml-3 text-gray-600">Bachelor Degree</span></label></div>
+                    <div><label class="flex items-center cursor-pointer"><input type="checkbox" name="education" value="Master Degree" class="education-filter form-checkbox"> <span class="ml-3 text-gray-600">Master Degree</span></label></div>
+                    <div><label class="flex items-center cursor-pointer"><input type="checkbox" name="education" value="PhD" class="education-filter form-checkbox"> <span class="ml-3 text-gray-600">PhD</span></label></div>
+                </div>
+            </div>
+            <div>
+                <h3 class="font-semibold mb-3 text-gray-700"><i class="fas fa-pray"></i> Religion</h3>
+                <div class="space-y-2">
+                    <div><label class="flex items-center cursor-pointer"><input type="checkbox" name="religion" value="Hindu" class="religion-filter form-checkbox"> <span class="ml-3 text-gray-600">Hindu</span></label></div>
+                    <div><label class="flex items-center cursor-pointer"><input type="checkbox" name="religion" value="Muslim" class="religion-filter form-checkbox"> <span class="ml-3 text-gray-600">Muslim</span></label></div>
+                    <div><label class="flex items-center cursor-pointer"><input type="checkbox" name="religion" value="Jain" class="religion-filter form-checkbox"> <span class="ml-3 text-gray-600">Jain</span></label></div>
+                    <div><label class="flex items-center cursor-pointer"><input type="checkbox" name="religion" value="Christian" class="religion-filter form-checkbox"> <span class="ml-3 text-gray-600">Christian</span></label></div>
+                    <div><label class="flex items-center cursor-pointer"><input type="checkbox" name="religion" value="Sikh" class="religion-filter form-checkbox"> <span class="ml-3 text-gray-600">Sikh</span></label></div>
+                </div>
+            </div>
+            <div>
+                <h3 class="font-semibold mb-3 text-gray-700"><i class="fas fa-language"></i> Mother Tongue</h3>
+                <div class="space-y-2">
+                    <div><label class="flex items-center cursor-pointer"><input type="checkbox" name="motherTongue" value="English" class="mother-tongue-filter form-checkbox"> <span class="ml-3 text-gray-600">English</span></label></div>
+                    <div><label class="flex items-center cursor-pointer"><input type="checkbox" name="motherTongue" value="Hindi" class="mother-tongue-filter form-checkbox"> <span class="ml-3 text-gray-600">Hindi</span></label></div>
+                    <div><label class="flex items-center cursor-pointer"><input type="checkbox" name="motherTongue" value="Bengali" class="mother-tongue-filter form-checkbox"> <span class="ml-3 text-gray-600">Bengali</span></label></div>
+                    <div><label class="flex items-center cursor-pointer"><input type="checkbox" name="motherTongue" value="Tamil" class="mother-tongue-filter form-checkbox"> <span class="ml-3 text-gray-600">Tamil</span></label></div>
+                </div>
+            </div>
+            <div>
+                <h3 class="font-semibold mb-3 text-gray-700"><i class="fas fa-money-bill-wave"></i> Salary</h3>
+                <div class="space-y-2">
+                    <div><label class="flex items-center cursor-pointer"><input type="checkbox" name="salary" value="0-5 Lakh" class="salary-filter form-checkbox"> <span class="ml-3 text-gray-600">0-5 Lakh</span></label></div>
+                    <div><label class="flex items-center cursor-pointer"><input type="checkbox" name="salary" value="5-10 Lakh" class="salary-filter form-checkbox"> <span class="ml-3 text-gray-600">5-10 Lakh</span></label></div>
+                    <div><label class="flex items-center cursor-pointer"><input type="checkbox" name="salary" value="10-15 Lakh" class="salary-filter form-checkbox"> <span class="ml-3 text-gray-600">10-15 Lakh</span></label></div>
+                    <div><label class="flex items-center cursor-pointer"><input type="checkbox" name="salary" value="15+ Lakh" class="salary-filter form-checkbox"> <span class="ml-3 text-gray-600">15+ Lakh</span></label></div>
+                </div>
+            </div>
+            <div>
+                <h3 class="font-semibold mb-3 text-gray-700"><i class="fas fa-utensils"></i> Eating Habits</h3>
+                <div class="space-y-2">
+                    <div><label class="flex items-center cursor-pointer"><input type="checkbox" name="eatingHabits" value="Vegetarian" class="eating-habits-filter form-checkbox"> <span class="ml-3 text-gray-600">Vegetarian</span></label></div>
+                    <div><label class="flex items-center cursor-pointer"><input type="checkbox" name="eatingHabits" value="Non-Vegetarian" class="eating-habits-filter form-checkbox"> <span class="ml-3 text-gray-600">Non-Vegetarian</span></label></div>
+                </div>
+            </div>
+        </div>
+        <button id="applyFiltersMobile" class="w-full bg-primary-color hover:bg-primary-hover text-white font-bold py-3 px-4 rounded-lg transition duration-300 mt-8 text-lg">Apply Filters</button>
+    </div>
+</aside>
+
+<div id="matches-main-content" class="container mx-auto px-4 lg:px-8 xl:px-12 py-6">
+    <div id="info-alert-popup">
+        <div class="alert-icon-container">
+            <i class="fas fa-check-circle"></i>
+        </div>
+        <div class="alert-text-container">
+            <h3 id="alert-title"></h3>
+            <p id="alert-message"></p>
+        </div>
+        <button id="alert-close-btn" class="alert-close-btn">&times;</button>
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <aside class="hidden lg:block lg:col-span-4 xl:col-span-3">
+            <div class="sticky top-6">
+                <div class="bg-white p-6 rounded-xl shadow-lg">
+                    <div class="flex justify-between items-center mb-6 border-b pb-4">
+                        <h2 class="text-xl font-bold text-gray-800">Filters</h2>
+                        <button id="clearAllFilters" class="text-sm font-medium text-primary-color hover:text-primary-hover">Clear All</button>
+                    </div>
+                    <div class="space-y-6">
+                        <div>
+                            <h3 class="font-semibold mb-3 text-gray-700"><i class="fas fa-graduation-cap"></i> Education</h3>
+                            <div class="space-y-2">
+                                <div><label class="flex items-center cursor-pointer"><input type="checkbox" name="education" value="Diploma" class="education-filter form-checkbox"> <span class="ml-3 text-gray-600">Diploma</span></label></div>
+                                <div><label class="flex items-center cursor-pointer"><input type="checkbox" name="education" value="Bachelor Degree" class="education-filter form-checkbox"> <span class="ml-3 text-gray-600">Bachelor Degree</span></label></div>
+                                <div><label class="flex items-center cursor-pointer"><input type="checkbox" name="education" value="Master Degree" class="education-filter form-checkbox"> <span class="ml-3 text-gray-600">Master Degree</span></label></div>
+                                <div><label class="flex items-center cursor-pointer"><input type="checkbox" name="education" value="PhD" class="education-filter form-checkbox"> <span class="ml-3 text-gray-600">PhD</span></label></div>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold mb-3 text-gray-700"><i class="fas fa-pray"></i> Religion</h3>
+                            <div class="space-y-2">
+                                <div><label class="flex items-center cursor-pointer"><input type="checkbox" name="religion" value="Hindu" class="religion-filter form-checkbox"> <span class="ml-3 text-gray-600">Hindu</span></label></div>
+                                <div><label class="flex items-center cursor-pointer"><input type="checkbox" name="religion" value="Muslim" class="religion-filter form-checkbox"> <span class="ml-3 text-gray-600">Muslim</span></label></div>
+                                <div><label class="flex items-center cursor-pointer"><input type="checkbox" name="religion" value="Jain" class="religion-filter form-checkbox"> <span class="ml-3 text-gray-600">Jain</span></label></div>
+                                <div><label class="flex items-center cursor-pointer"><input type="checkbox" name="religion" value="Christian" class="religion-filter form-checkbox"> <span class="ml-3 text-gray-600">Christian</span></label></div>
+                                <div><label class="flex items-center cursor-pointer"><input type="checkbox" name="religion" value="Sikh" class="religion-filter form-checkbox"> <span class="ml-3 text-gray-600">Sikh</span></label></div>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold mb-3 text-gray-700"><i class="fas fa-language"></i> Mother Tongue</h3>
+                            <div class="space-y-2">
+                                <div><label class="flex items-center cursor-pointer"><input type="checkbox" name="motherTongue" value="English" class="mother-tongue-filter form-checkbox"> <span class="ml-3 text-gray-600">English</span></label></div>
+                                <div><label class="flex items-center cursor-pointer"><input type="checkbox" name="motherTongue" value="Hindi" class="mother-tongue-filter form-checkbox"> <span class="ml-3 text-gray-600">Hindi</span></label></div>
+                                <div><label class="flex items-center cursor-pointer"><input type="checkbox" name="motherTongue" value="Bengali" class="mother-tongue-filter form-checkbox"> <span class="ml-3 text-gray-600">Bengali</span></label></div>
+                                <div><label class="flex items-center cursor-pointer"><input type="checkbox" name="motherTongue" value="Tamil" class="mother-tongue-filter form-checkbox"> <span class="ml-3 text-gray-600">Tamil</span></label></div>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold mb-3 text-gray-700"><i class="fas fa-money-bill-wave"></i> Salary</h3>
+                            <div class="space-y-2">
+                                <div><label class="flex items-center cursor-pointer"><input type="checkbox" name="salary" value="0-5 Lakh" class="salary-filter form-checkbox"> <span class="ml-3 text-gray-600">0-5 Lakh</span></label></div>
+                                <div><label class="flex items-center cursor-pointer"><input type="checkbox" name="salary" value="5-10 Lakh" class="salary-filter form-checkbox"> <span class="ml-3 text-gray-600">5-10 Lakh</span></label></div>
+                                <div><label class="flex items-center cursor-pointer"><input type="checkbox" name="salary" value="10-15 Lakh" class="salary-filter form-checkbox"> <span class="ml-3 text-gray-600">10-15 Lakh</span></label></div>
+                                <div><label class="flex items-center cursor-pointer"><input type="checkbox" name="salary" value="15+ Lakh" class="salary-filter form-checkbox"> <span class="ml-3 text-gray-600">15+ Lakh</span></label></div>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold mb-3 text-gray-700"><i class="fas fa-utensils"></i> Eating Habits</h3>
+                            <div class="space-y-2">
+                                <div><label class="flex items-center cursor-pointer"><input type="checkbox" name="eatingHabits" value="Vegetarian" class="eating-habits-filter form-checkbox"> <span class="ml-3 text-gray-600">Vegetarian</span></label></div>
+                                <div><label class="flex items-center cursor-pointer"><input type="checkbox" name="eatingHabits" value="Non-Vegetarian" class="eating-habits-filter form-checkbox"> <span class="ml-3 text-gray-600">Non-Vegetarian</span></label></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <main class="col-span-1 lg:col-span-8 xl:col-span-9">
+            <div id="profileCardsContainer" class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+            </div>
+            <div id="pagination-container" class="flex justify-center items-center mt-10 space-x-1 sm:space-x-2">
+            </div>
+        </main>
+    </div>
+</div>
+
+<div id="profile-modal" class="fixed inset-0 flex items-center justify-center p-4 z-50">
+    <div id="profile-modal-content" class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col transform scale-95">
+        <div class="p-6 border-b flex justify-between items-center">
+            <h2 id="modal-name" class="text-2xl font-bold text-primary-color"></h2>
+            <button id="modal-close-btn" class="text-gray-500 hover:text-gray-800 text-3xl">&times;</button>
+        </div>
+        <div id="modal-body" class="p-6 overflow-y-auto">
+        </div>
+        <div id="modal-footer" class="p-4 bg-gray-50 rounded-b-2xl flex justify-end space-x-3">
+        </div>
+    </div>
+</div>
+
+<div id="matchesUpgradeModal" class="upgrade-modal-overlay">
+    <div class="upgrade-modal-content-split">
+        <button type="button" class="close-modal-btn-split" title="Close">&times;</button>
+        <div class="plan-details-left">
+            <div class="best-plan-highlight">Best Value</div>
+            <h3 class="plan-title">Gold Plan</h3>
+            <ul class="feature-list">
+                <li class="feature-item"><i class="fas fa-heart"></i> <strong>250</strong> &nbsp; Interests</li>
+                <li class="feature-item"><i class="fas fa-eye"></i> <strong>100</strong>&nbsp; Profile Views</li>
+                <li class="feature-item"><i class="fas fa-id-card"></i> <strong>350</strong> &nbsp; Profile Cards in Search</li>
+                <li class="feature-item"><i class="fas fa-comments"></i> <strong>100</strong>&nbsp; Messages to New Members</li>
+            </ul>
+        </div>
+        <div class="upgrade-action-right">
+            <h2>Unlock Premium Access</h2>
+            <p id="upgrade-message">You have reached the limit of your current plan. Upgrade now to unlock unlimited connections.</p>
+            <a href="@Url.Action("Upgrade", "User")" class="upgrade-btn-cta">
+                Upgrade Now
+            </a>
+            <div class="other-plans-link">
+                <a href="#" class="no-thanks-link" ">No Thanks! Stay on Current Plan</a>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+// REPLACE your old show/close modal functions with these new ones.
+function showUpgradeModal(message) {
+    const modal = $('#matchesUpgradeModal'); // Use the new ID
+    const msgElement = modal.find('#upgrade-message');
+
+    if (message && msgElement.length) {
+        msgElement.text(message);
+    }
+
+    modal.addClass('visible');
+}
+
+function closeUpgradeModal() {
+    $('#matchesUpgradeModal').removeClass('visible');
+}
+
+//function closeUpgradeModal() {
+//    // This function is now much simpler: it just removes the modal content.
+//    $('#upgradeModalContainer').empty();
+//}
+    // ADD these two new functions to your script
+    function openProfileModal() {
+        const modal = $('#profile-modal');
+        modal.css('display', 'flex'); // Make sure it's not hidden with display:none
+
+        // A tiny delay allows the browser to apply 'display:flex' before starting the opacity transition
+        setTimeout(() => {
+            modal.addClass('active');
+        }, 10);
+    }
+
+    function closeProfileModal() {
+        $('#profile-modal').removeClass('active');
+    }
+    document.addEventListener('DOMContentLoaded', () => {
+        const isProfileComplete = @Html.Raw(Json.Encode(ViewBag.ProfileComplete ?? true));
+
+        if (!isProfileComplete) {
+            // Agar profile complete nahi hai:
+
+            // 1. Main content (filters aur cards) ko hide kar do.
+            // Hum .container.mx-auto ko target kar rahe hain jo aapke code me hai.
+            const mainContainer = document.getElementById('matches-main-content');
+            if (mainContainer) {
+                mainContainer.style.display = 'none';
+            }
+
+            // 2. "Complete Profile" wala modal dikhao.
+            const modal = document.getElementById('complete-profile-modal');
+            const modalContent = document.getElementById('modal-content-area');
+
+            if (modal && modalContent) {
+                modal.style.display = 'flex'; // Modal ko visible karo
+
+                // Animation ke liye chota sa delay
+                setTimeout(() => {
+                    modalContent.style.transform = 'scale(1)';
+                    modalContent.style.opacity = '1';
+                }, 50);
+            }
+
+            // 3. Baaki ka script run hone se roko, kyunki matches hai hi nahi.
+            return;
+        }
+
+        // Function to calculate age from date string (YYYY-MM-DD)
+        // REPLACE your old function with this one
+        function calculateAge(dateString) {
+            // 1. Check if the dateString is missing, null, or empty. If so, return 'N/A'.
+            if (!dateString) {
+                return 'N/A';
+            }
+
+            const birthDate = new Date(dateString);
+
+            // 2. Check if the created date is invalid. If so, return 'N/A'.
+            if (isNaN(birthDate.getTime())) {
+                return 'N/A';
+            }
+
+            // If the date is valid, proceed with the original calculation
+            const today = new Date();
+            let age = today.getFullYear() - birthDate.getFullYear();
+            const monthDiff = today.getMonth() - birthDate.getMonth();
+
+            if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+                age--;
+            }
+
+            return age;
+        }
+
+        // ✅ Profile Data from server-side
+        const allProfiles = @Html.Raw(Json.Encode(ViewBag.UserMatchesSD ?? new List<GSTLibrary.User>()));
+        const permissions = @Html.Raw(Json.Encode(ViewBag.Permissions ?? new {}));
+        const sentInterestCodes = @Html.Raw(Json.Encode(ViewBag.InterestSentList ?? new List<string>()));
+        const viewerUserCode = @Html.Raw(Json.Encode(ViewBag.ViewerUserCode));
+        console.log("Profiles Loaded:", allProfiles);
+
+        let currentPage = 1;
+        const profilesPerPage = 10;
+        let filteredProfiles = [...allProfiles];
+
+        const profileCardsContainer = document.getElementById('profileCardsContainer');
+        const paginationContainer = document.getElementById('pagination-container');
+        const clearAllFiltersButton = document.getElementById('clearAllFilters');
+        const clearAllFiltersMobileButton = document.getElementById('clearAllFiltersMobile');
+        const filterCheckboxes = document.querySelectorAll('input[type="checkbox"]');
+
+        // Mobile elements
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileFilterBtn = document.getElementById('mobile-filter-btn');
+        const mobileSidebar = document.getElementById('mobile-sidebar');
+        const sidebarOverlay = document.getElementById('sidebar-overlay');
+        const applyFiltersMobileButton = document.getElementById('applyFiltersMobile');
+
+        // Modal elements
+        const modal = document.getElementById('profile-modal');
+        const modalContent = document.getElementById('profile-modal-content');
+        const modalCloseBtn = document.getElementById('modal-close-btn');
+
+        // ✅ NEW: Alert Popup Logic
+    const infoAlert = $('#info-alert-popup');
+    const alertTitle = $('#alert-title');
+    const alertMessage = $('#alert-message');
+    const alertCloseBtn = $('#alert-close-btn');
+
+    function showInfoAlert(count) {
+        if (infoAlert.length && count > 0) {
+            alertTitle.text(`${count} Matches Found`);
+            const upgradeUrl = '@Url.Action("Upgrade", "User")';
+            const messageHtml = `For more results, broaden your filters or <a href="${upgradeUrl}">upgrade your plan</a> for unlimited access.`;
+            alertMessage.html(messageHtml);
+            infoAlert.addClass('visible');
+
+            // Automatically hide the alert after 8 seconds
+            setTimeout(function () {
+                infoAlert.removeClass('visible');
+            }, 8000);
+        }
+    }
+
+    alertCloseBtn.on('click', function() {
+        infoAlert.removeClass('visible');
+    });
+
+
+
+        // ADD THIS CORRECTED EVENT LISTENER
+        // It targets both the '×' button and the 'No Thanks' link inside the upgrade modal.
+        $('#matchesUpgradeModal').on('click', '.close-modal-btn-split, .no-thanks-link', function (e) {
+            e.preventDefault(); // Prevents the link from trying to navigate
+            closeUpgradeModal(); // Calls the function to hide the modal
+        });
+
+        function toggleMobileSidebar() {
+            mobileSidebar.classList.toggle('active');
+            sidebarOverlay.classList.toggle('active');
+            document.body.style.overflow = mobileSidebar.classList.contains('active') ? 'hidden' : '';
+        }
+
+        mobileMenuBtn.addEventListener('click', toggleMobileSidebar);
+        mobileFilterBtn.addEventListener('click', toggleMobileSidebar);
+        sidebarOverlay.addEventListener('click', toggleMobileSidebar);
+
+        // REPLACE your entire renderProfiles function with this
+        // REPLACE your entire, existing renderProfiles function with this one.
+// In Matches.cshtml
+// REPLACE your existing renderProfiles function with this one.
+function renderProfiles() {
+    profileCardsContainer.innerHTML = '';
+    const startIndex = (currentPage - 1) * profilesPerPage;
+    const endIndex = startIndex + profilesPerPage;
+    const profilesToRender = filteredProfiles.slice(startIndex, endIndex);
+
+    if (profilesToRender.length === 0) {
+        profileCardsContainer.innerHTML = `
+        <div class="col-span-2 flex flex-col items-center justify-center py-12">
+            <i class="fas fa-user-slash text-5xl text-gray-400 mb-4"></i>
+            <h3 class="text-xl font-semibold text-gray-700 mb-2">No profiles found</h3>
+            <p class="text-gray-500">Try adjusting your filters to see more results</p>
+        </div>
+        `;
+        // It's important to still call updatePagination to clear old buttons
+        updatePagination();
+        return;
+    }
+
+
+    profilesToRender.forEach((profile, index) => {
+        const profileIndex = startIndex + index;
+        const age = profile.Age;
+        const card = document.createElement('div');
+        card.className = 'bg-white rounded-xl shadow-lg overflow-hidden flex flex-col sm:flex-row transform hover:shadow-xl transition-all duration-300';
+
+        let verifiedBadge = '';
+        if (profile.StatusId === 9) {
+            verifiedBadge = '<span class="status-pill bg-blue-500"><i class="fas fa-check mr-1"></i> Verified</span>';
+        }
+
+        const isInterestSent = sentInterestCodes.includes(profile.UserCode);
+
+        // This is your original card structure, with the button logic integrated directly.
+        card.innerHTML = `
+            <div class="w-full sm:w-40 flex-shrink-0 h-56 sm:h-auto">
+                <img src="/Content/Assets/Media/${profile.Photo}" alt="${profile.FullName}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/400x400/cccccc/333333?text=Image+Not+Found'">
+            </div>
+            <div class="p-4 flex flex-col justify-between flex-grow">
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <h3 class="text-lg font-bold text-primary-color truncate">${profile.FullName}</h3>
+                        ${verifiedBadge}
+                    </div>
+                    <p class="text-text-secondary text-sm">${age} yrs, ${profile.Height}</p>
+                    <p class="text-text-secondary text-sm truncate">${profile.CityName}, ${profile.CountryName}</p>
+                    <div class="mt-3 text-sm text-gray-700 space-y-1.5 pt-3 border-t">
+                        ${profile.Qualification ? `<div class="tooltip-container w-full"><p class="flex items-center cursor-default"><i class="fa-solid fa-graduation-cap w-5 text-blue-500"></i> <span class="truncate">${profile.Qualification}</span></p><span class="tooltip">${profile.Qualification}</span></div>` : ''}
+                        ${profile.Religion ? `<div class="tooltip-container w-full"><p class="flex items-center cursor-default"><i class="fa-solid fa-pray w-5 text-purple-500"></i> <span class="truncate">${profile.Religion}</span></p><span class="tooltip">${profile.Religion}</span></div>` : ''}
+                        ${profile.MotherTounge ? `<div class="tooltip-container w-full"><p class="flex items-center cursor-default"><i class="fa-solid fa-language w-5 text-amber-600"></i> <span class="truncate">${profile.MotherTounge}</span></p><span class="tooltip">${profile.MotherTounge}</span></div>` : ''}
+                        ${profile.IncomeRange ? `<div class="tooltip-container w-full"><p class="flex items-center cursor-default"><i class="fa-solid fa-money-bill-wave w-5 text-green-500"></i> <span class="truncate">${profile.IncomeRange}</span></p><span class="tooltip">${profile.IncomeRange}</span></div>` : ''}
+                    </div>
+                </div>
+                <div class="flex justify-end items-center mt-3 space-x-2">
+    <div class="tooltip-container flex-1">
+        <button
+            class="action-button animated-btn ${isInterestSent ? 'interest-sent-btn' : 'btn-primary send-interest-btn'}"
+            data-usercode="${profile.UserCode}"
+            ${isInterestSent ? 'disabled' : ''}>
+            <i class="fa-solid ${isInterestSent ? 'fa-check' : 'fa-heart'}"></i>
+            <span>${isInterestSent ? 'Sent' : 'Interest'}</span>
+        </button>
+        <span class="tooltip">${isInterestSent ? 'Interest Already Sent' : 'Send Interest'}</span>
+    </div>
+    <div class="tooltip-container flex-1">
+        <button
+            class="action-button animated-btn btn-secondary chat-btn-SD"
+            data-receiver-code="${profile.UserCode}">
+            <i class="fa-solid fa-comments"></i>
+            <span>Chat</span>
+        </button>
+        <span class="tooltip">Chat Now</span>
+    </div>
+    <div class="tooltip-container flex-1">
+        <button
+            class="action-button animated-btn btn-tertiary view-profile-btn"
+            data-usercode="${profile.UserCode}"
+            data-index="${profileIndex}">
+            <i class="fa-solid fa-eye"></i>
+            <span>View</span>
+        </button>
+        <span class="tooltip">View Full Profile</span>
+    </div>
+</div>
+            </div>
+        `;
+        profileCardsContainer.appendChild(card);
+    });
+
+    addEventListeners();
+    updatePagination();
+}
+
+        function updatePagination() {
+            paginationContainer.innerHTML = '';
+            totalPages = Math.ceil(filteredProfiles.length / profilesPerPage);
+            if (totalPages <= 1) return;
+
+            const createButton = (text, pageNum, isDisabled = false, isActive = false, isEllipsis = false) => {
+                if (isEllipsis) {
+                    const ellipsis = document.createElement('span');
+                    ellipsis.className = 'px-2 py-2 text-gray-500';
+                    ellipsis.textContent = '...';
+                    return ellipsis;
+                }
+
+                const btn = document.createElement('button');
+                btn.innerHTML = text;
+                btn.className = 'pagination-btn px-3 sm:px-4 py-2 border rounded-md font-semibold text-sm transition-colors duration-200';
+                if (isActive) btn.classList.add('active');
+                if (isDisabled) {
+                    btn.disabled = true;
+                } else {
+                    // Use the new changePage function for the click handler
+                    btn.onclick = () => changePage(pageNum);
+                }
+                return btn;
+            };
+
+            paginationContainer.appendChild(createButton('<i class="fas fa-chevron-left"></i>', currentPage - 1, currentPage === 1));
+
+            // Your existing logic for showing page numbers is preserved here
+            const pagesToShow = 5;
+            let startPage, endPage;
+            if (totalPages <= pagesToShow) {
+                startPage = 1;
+                endPage = totalPages;
+            } else {
+                if (currentPage <= Math.ceil(pagesToShow / 2)) {
+                    startPage = 1;
+                    endPage = pagesToShow;
+                } else if (currentPage + Math.floor(pagesToShow / 2) >= totalPages) {
+                    startPage = totalPages - pagesToShow + 1;
+                    endPage = totalPages;
+                } else {
+                    startPage = currentPage - Math.floor(pagesToShow / 2);
+                    endPage = currentPage + Math.floor(pagesToShow / 2);
+                }
+            }
+            if (startPage > 1) {
+                paginationContainer.appendChild(createButton('1', 1));
+                if (startPage > 2) {
+                    paginationContainer.appendChild(createButton('...', 0, true, false, true));
+                }
+            }
+            for (let i = startPage; i <= endPage; i++) {
+                paginationContainer.appendChild(createButton(i, i, false, i === currentPage));
+            }
+            if (endPage < totalPages) {
+                if (endPage < totalPages - 1) {
+                    paginationContainer.appendChild(createButton('...', 0, true, false, true));
+                }
+                paginationContainer.appendChild(createButton(totalPages, totalPages));
+            }
+
+            // --- NEW LOGIC for the Next Button ---
+            // This creates the button but doesn't add it yet
+            const nextButtonHTML = `<button onclick="changePage(${currentPage + 1})" class="pagination-btn px-3 sm:px-4 py-2 border rounded-md font-semibold text-sm transition-colors duration-200">Next <i class="fas fa-chevron-right"></i></button>`;
+
+            // If on the last page, wrap the button with the tooltip container.
+            if (currentPage === totalPages && filteredProfiles.length > 0) {
+                const tooltipHTML = `
+            <div class="tooltip-container-last-page">
+                ${nextButtonHTML}
+                <div class="upgrade-tooltip">
+                    <div class="upgrade-tooltip-content">
+                        <div class="upgrade-tooltip-header">
+                            <div class="upgrade-tooltip-icon-wrapper">
+                                <i class="fas fa-lock"></i>
+                            </div>
+                            <h3>Plan Limit Reached</h3>
+                        </div>
+                        <div class="upgrade-tooltip-body">
+                            <p>Upgrade your plan to unlock more profiles.</p>
+                        </div>
+                        <div class="upgrade-tooltip-arrow"></div>
+                    </div>
+                </div>
+            </div>
+        `;
+                paginationContainer.insertAdjacentHTML('beforeend', tooltipHTML);
+            } else {
+                // Otherwise, just show the normal button.
+                paginationContainer.insertAdjacentHTML('beforeend', nextButtonHTML);
+            }
+        }
+
+        // This new function handles the page change and limit validation
+        window.changePage = function (page) {
+            // Check if the user is trying to go past their allowed last page
+            if (page > totalPages) {
+                showUpgradeModal("You've viewed all profiles on your plan. Upgrade to see more!");
+                return; // Stop the function
+            }
+
+            // Your original logic for changing pages
+            if (page < 1) return;
+            currentPage = page;
+            renderProfiles();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // REPLACE your old openModal function with this new, enhanced version
+        function openModal(profile) {
+            const age = calculateAge(profile.Startdatestr || profile.DOB);
+            document.getElementById('modal-name').textContent = profile.FullName;
+            const modalBody = document.getElementById('modal-body');
+
+            modalBody.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+            <div class="md:col-span-4">
+                <img src="/Content/Assets/Media/${profile.Photo}"
+                     class="rounded-lg w-full object-cover shadow-md mb-4"
+                     onerror="this.src='https://placehold.co/400x400/cccccc/333333?text=Photo+Not+Found'">
+
+                ${profile.Bio ? `
+                    <div class="text-left space-y-2 bg-gray-50 p-3 rounded-lg border">
+                        <h4 class="font-bold text-md text-text-primary"><i class="fas fa-quote-left text-primary-color mr-2"></i>About Me</h4>
+                        <p class="text-sm text-gray-600 italic">${profile.Bio}</p>
+                    </div>` : ''}
+            </div>
+
+            <div class="md:col-span-8 space-y-6 text-sm">
+                <div>
+                    <h4 class="font-bold text-lg text-text-primary border-b pb-2 mb-3"><i class="fas fa-user-circle text-primary-color mr-2"></i>Personal Details</h4>
+                    <dl class="space-y-2">
+                        <div class="flex justify-between items-center"><dt class="font-semibold text-gray-500">Age / Height</dt><dd class="text-text-primary text-right">${age} yrs / ${profile.Height}</dd></div>
+                        ${profile.MaritalStatus ? `<div class="flex justify-between items-center"><dt class="font-semibold text-gray-500">Marital Status</dt><dd class="text-text-primary text-right">${profile.MaritalStatus}</dd></div>` : ''}
+                        ${profile.Diet ? `<div class="flex justify-between items-center"><dt class="font-semibold text-gray-500">Diet</dt><dd class="text-text-primary text-right">${profile.Diet}</dd></div>` : ''}
+                        ${profile.DrinkHabit ? `<div class="flex justify-between items-center"><dt class="font-semibold text-gray-500">Drink Habit</dt><dd class="text-text-primary text-right">${profile.DrinkHabit}</dd></div>` : ''}
+                        ${profile.SmokeHabit ? `<div class="flex justify-between items-center"><dt class="font-semibold text-gray-500">Smoke Habit</dt><dd class="text-text-primary text-right">${profile.SmokeHabit}</dd></div>` : ''}
+                        ${profile.BodyType ? `<div class="flex justify-between items-center"><dt class="font-semibold text-gray-500">Body Type</dt><dd class="text-text-primary text-right">${profile.BodyType}</dd></div>` : ''}
+                    </dl>
+                </div>
+
+                <div>
+                    <h4 class="font-bold text-lg text-text-primary border-b pb-2 mb-3"><i class="fas fa-briefcase text-primary-color mr-2"></i>Professional Details</h4>
+                    <dl class="space-y-2">
+                        ${profile.Qualification ? `<div class="flex justify-between items-center"><dt class="font-semibold text-gray-500">Education</dt><dd class="text-text-primary text-right">${profile.Qualification}</dd></div>` : ''}
+                        ${profile.CourseName ? `<div class="flex justify-between items-center"><dt class="font-semibold text-gray-500">Course</dt><dd class="text-text-primary text-right">${profile.CourseName}</dd></div>` : ''}
+                        ${profile.WorkingSector ? `<div class="flex justify-between items-center"><dt class="font-semibold text-gray-500">Working Sector</dt><dd class="text-text-primary text-right">${profile.WorkingSector}</dd></div>` : ''}
+                        ${profile.WorkingAs ? `<div class="flex justify-between items-center"><dt class="font-semibold text-gray-500">Profession</dt><dd class="text-text-primary text-right">${profile.WorkingAs}</dd></div>` : ''}
+                        ${profile.IncomeRange ? `<div class="flex justify-between items-center"><dt class="font-semibold text-gray-500">Annual Income</dt><dd class="text-text-primary text-right">${profile.IncomeRange}</dd></div>` : ''}
+                        ${profile.CompanyName ? `<div class="flex justify-between items-center"><dt class="font-semibold text-gray-500">Company</dt><dd class="text-text-primary text-right">${profile.CompanyName}</dd></div>` : ''}
+                    </dl>
+                </div>
+
+                <div>
+                    <h4 class="font-bold text-lg text-text-primary border-b pb-2 mb-3"><i class="fas fa-pray text-primary-color mr-2"></i>Religious & Family Details</h4>
+                    <dl class="space-y-2">
+                        ${profile.Religion ? `<div class="flex justify-between items-center"><dt class="font-semibold text-gray-500">Religion</dt><dd class="text-text-primary text-right">${profile.Religion}</dd></div>` : ''}
+                        ${profile.CastName ? `<div class="flex justify-between items-center"><dt class="font-semibold text-gray-500">Caste</dt><dd class="text-text-primary text-right">${profile.CastName}</dd></div>` : ''}
+                        ${profile.MotherTongue ? `<div class="flex justify-between items-center"><dt class="font-semibold text-gray-500">Mother Tongue</dt><dd class="text-text-primary text-right">${profile.MotherTongue}</dd></div>` : ''}
+                        ${profile.FatherName ? `<div class="flex justify-between items-center"><dt class="font-semibold text-gray-500">Father's Name</dt><dd class="text-text-primary text-right">${profile.FatherName}</dd></div>` : ''}
+                        ${profile.MotherName ? `<div class="flex justify-between items-center"><dt class="font-semibold text-gray-500">Mother's Name</dt><dd class="text-text-primary text-right">${profile.MotherName}</dd></div>` : ''}
+                        <div class="flex justify-between items-center"><dt class="font-semibold text-gray-500">Location</dt><dd class="text-text-primary text-right">${profile.CityName}, ${profile.CountryName}</dd></div>
+                    </dl>
+                </div>
+            </div>
+        </div>
+    `;
+
+            const modalFooter = document.getElementById('modal-footer');
+            modalFooter.innerHTML = `
+        <button class="send-interest-btn interest-btn animated-btn bg-primary-color hover:bg-primary-hover text-white font-bold py-2 px-5 rounded-lg text-sm transition duration-300 flex items-center justify-center space-x-2"><i class="fa-solid fa-heart"></i><i class="fa-solid fa-check"></i> <span>Send Interest</span></button>
+        <button class="animated-btn bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-5 rounded-lg text-sm transition duration-300 flex items-center justify-center space-x-2"><i class="fa-solid fa-comments"></i> <span>Chat Now</span></button>
+    `;
+
+            modal.classList.add('active');
+
+            if (mobileSidebar.classList.contains('active')) {
+                toggleMobileSidebar();
+            }
+        }
+
+        function closeModal() {
+            modal.classList.remove('active');
+            modal.classList.add('opacity-0');
+            modalContent.classList.add('scale-95');
+            setTimeout(() => modal.classList.add('hidden'), 300);
+        }
+
+
+// REPLACE your entire, existing addEventListeners function with this one.
+function addEventListeners() {
+    $('#profileCardsContainer').off('click').on('click', function(e) {
+
+        // --- Handles 'Send Interest' Clicks ---
+        const sendInterestBtn = e.target.closest('.send-interest-btn');
+        if (sendInterestBtn) {
+            const button = $(sendInterestBtn);
+            // Correctly reads the consistent data-usercode attribute
+            const receiverCode = button.data('usercode');
+
+            if (button.prop('disabled')) return;
+
+            // Make the AJAX call to check limits and send interest
+            $.ajax({
+                type: "POST",
+                url: "@Url.Action("SendInterestRS", "User")",
+                data: { receiverCode: receiverCode },
+                success: function(response) {
+                    if (response.success) {
+                        // Your existing success animation logic is preserved
+                        button.prop('disabled', true).addClass('clicked');
+                        setTimeout(() => {
+                            button.removeClass('bg-primary-color hover:bg-primary-hover send-interest-btn')
+                                  .addClass('interest-sent-btn'); // Use your green 'sent' class
+                            button.find('span').text('Sent');
+                            button.find('.fa-heart').hide();
+                            button.find('.fa-check').show().css('transform', 'scale(1)');
+                            button.closest('.tooltip-container').find('.tooltip').text('Interest Already Sent');
+                            if (!sentInterestCodes.includes(receiverCode)) {
+                                sentInterestCodes.push(receiverCode);
+                            }
+                        }, 150);
+                    } else if (response.limitReached) {
+                        // **FIX**: If limit is reached, show the styled upgrade modal
+                        showUpgradeModal(response.message);
+                    } else {
+                        // For any other error (e.g., already sent)
+                        alert(response.message);
+                    }
+                },
+                error: function() {
+                    alert("An error occurred. Please try again.");
+                }
+            });
+        }
+        function fetchProfile(userCode) {
+            console.log("coming in the method")
+            // Save current scroll position
+            sessionStorage.setItem("searchScroll", window.scrollY);
+
+            // Create a temporary form to POST the userCode
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '/User/ViewProfile';
+
+            const hiddenInput = document.createElement('input');
+            hiddenInput.type = 'hidden';
+            hiddenInput.name = 'userCode';
+            hiddenInput.value = userCode;
+
+            form.appendChild(hiddenInput);
+            document.body.appendChild(form);
+
+            form.submit(); // Redirects to the ViewProfile page
+        }
+        // --- Handles 'View Profile' Clicks ---
+        const viewProfileBtn = e.target.closest('.view-profile-btn');
+        if (viewProfileBtn) {
+            const button = $(viewProfileBtn);
+            const viewedUserCode = button.data('usercode');
+
+            if (!viewedUserCode) { return; }
+
+            // **FIX**: First, check for permission BEFORE trying to get the profile
+            $.post('@Url.Action("CheckProfileViewPermission", "User")')
+                .done(function(permResponse) {
+                    if (permResponse.canView) {
+                        fetchProfile(viewedUserCode)
+                        // If permission is granted, proceed with your original logic to open the modal
+
+                        // Your existing modal reset logic is preserved
+                        //const modalElement = $('#profile-modal');
+                        //modalElement.removeClass('hidden opacity-0');
+                        //$('#profile-modal-content').removeClass('scale-95');
+
+                        //$('#modal-name').text('Loading...');
+                        //$('#modal-body').html('<div class="text-center p-10"><i class="fas fa-spinner fa-spin text-4xl text-primary-color"></i></div>');
+
+                        //modalElement.addClass('active');
+                        console.log("can view")
+                        // Your existing AJAX call to get profile details is preserved
+                        try{
+
+                            fetchProfile(viewedUserCode)
+  if (viewerUserCode && viewedUserCode) {
+      $.post("@Url.Action("LogProfileView", "User")", { viewerUserCode, viewedUserCode });
+
+  }
+                        }
+                        catch {
+                            console.log("not done")
+
+                        }
+                               /* openModal(profileData);*/
+                                // Your existing logic to log the profile view is preserved
+
+
+                            //error: function() {
+                            //    $('#modal-body').html(`<div class="text-center p-10 text-red-500"><i class="fas fa-exclamation-triangle fa-2x mb-3"></i><p>Could not load profile.</p></div>`);
+                            //}
+
+                    } else {
+                        // If permission is denied, show the styled upgrade modal
+                        showUpgradeModal(permResponse.message);
+                    }
+                })
+                .fail(function() {
+                    alert("Could not verify permissions. Please try again.");
+                });
+        }
+    });
+}
+
+      // REPLACE your entire, existing applyFilters function with this new one.
+        function applyFilters() {
+            // Helper function to map detailed DB Education values to broad filter categories
+            function getEducationCategory(qualification) {
+                switch (qualification) {
+                    case 'Diploma':
+                        return 'Diploma';
+                    case "Bachelor's Degree":
+                    case 'B.A.':
+                    case 'B.Sc.':
+                    case 'B.Com':
+                    case 'B.E./B.Tech':
+                    case 'BCA':
+                    case 'BBA':
+                        return 'Bachelor Degree';
+                    case "Master's Degree":
+                    case 'M.A.':
+                    case 'M.Sc.':
+                    case 'M.Com':
+                    case 'MBA/PGDM':
+                    case 'MCA':
+                    case 'M.E./M.Tech':
+                    case 'M.Phil':
+                        return 'Master Degree';
+                    case 'Doctorate/Ph.D':
+                        return 'PhD';
+                    default:
+                        return 'Other'; // Handle other cases if necessary
+                }
+            }
+
+            // Helper function to map detailed DB Salary values to broad filter categories
+            function getSalaryCategory(incomeRange) {
+                switch (incomeRange) {
+                    case 'No Income':
+                    case 'Up to 1 Lakh':
+                    case '1 - 2 Lakh':
+                    case '2 - 3 Lakh':
+                    case '3 - 5 Lakh':
+                        return '0-5 Lakh';
+                    case '5 - 7.5 Lakh':
+                    case '7.5 - 10 Lakh':
+                        return '5-10 Lakh';
+                    case '10 - 15 Lakh':
+                        return '10-15 Lakh';
+                    case '15 - 20 Lakh':
+                    case '20 - 30 Lakh':
+                    case '30 - 50 Lakh':
+                    case '50 - 75 Lakh':
+                    case '75 Lakh - 1 Crore':
+                    case '1 Crore and Above':
+                        return '15+ Lakh';
+                    default:
+                        return null;
+                }
+            }
+
+            // Get selected values from all filters
+            const selectedEducation = Array.from(document.querySelectorAll('.education-filter:checked')).map(cb => cb.value);
+            const selectedReligion = Array.from(document.querySelectorAll('.religion-filter:checked')).map(cb => cb.value);
+            const selectedMotherTongue = Array.from(document.querySelectorAll('.mother-tongue-filter:checked')).map(cb => cb.value);
+            const selectedSalary = Array.from(document.querySelectorAll('.salary-filter:checked')).map(cb => cb.value);
+            const selectedEatingHabits = Array.from(document.querySelectorAll('.eating-habits-filter:checked')).map(cb => cb.value);
+
+            // Filter the main profiles array
+            filteredProfiles = allProfiles.filter(profile => {
+                // --- Education Filter Logic ---
+                const profileEduCategory = getEducationCategory(profile.Qualification);
+                const matchesEducation = selectedEducation.length === 0 || selectedEducation.includes(profileEduCategory);
+
+                // --- Religion Filter Logic ---
+                const matchesReligion = selectedReligion.length === 0 || selectedReligion.includes(profile.Religion);
+
+                // --- Mother Tongue Filter Logic ---
+                const matchesMotherTongue = selectedMotherTongue.length === 0 || selectedMotherTongue.includes(profile.MotherTounge);
+
+                // --- Salary Filter Logic ---
+                const profileSalaryCategory = getSalaryCategory(profile.IncomeRange);
+                const matchesSalary = selectedSalary.length === 0 || selectedSalary.includes(profileSalaryCategory);
+
+                // --- Eating Habits Filter Logic ---
+                const matchesEatingHabits = selectedEatingHabits.length === 0 || selectedEatingHabits.includes(profile.Diet);
+
+                // Return true only if all filter conditions are met
+                return matchesEducation && matchesReligion && matchesMotherTongue && matchesSalary && matchesEatingHabits;
+            });
+
+            // Reset to the first page and re-render the profiles
+            currentPage = 1;
+            renderProfiles();
+            showInfoAlert(filteredProfiles.length);
+        }
+
+        // Event Listeners
+        filterCheckboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', applyFilters);
+        });
+
+        clearAllFiltersButton.addEventListener('click', () => {
+            filterCheckboxes.forEach(checkbox => {
+                checkbox.checked = false;
+            });
+            applyFilters();
+        });
+
+        clearAllFiltersMobileButton.addEventListener('click', () => {
+            filterCheckboxes.forEach(checkbox => {
+                checkbox.checked = false;
+            });
+            applyFilters();
+        });
+
+        applyFiltersMobileButton.addEventListener('click', () => {
+            applyFilters();
+            toggleMobileSidebar();
+        });
+
+        modalCloseBtn.addEventListener('click', closeModal);
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                closeModal();
+            }
+        });
+      function postToUrl(path, params) {
+    const form = document.createElement('form');
+    form.method = 'post';
+    form.action = path;
+
+    // Optional: Anti-forgery token
+    const token = document.querySelector('input[name="__RequestVerificationToken"]');
+    if (token) {
+        const hiddenToken = document.createElement('input');
+        hiddenToken.type = 'hidden';
+        hiddenToken.name = '__RequestVerificationToken';
+        hiddenToken.value = token.value;
+        form.appendChild(hiddenToken);
+    }
+
+    for (const key in params) {
+        if (params.hasOwnProperty(key)) {
+            const hiddenField = document.createElement('input');
+            hiddenField.type = 'hidden';
+            hiddenField.name = key;
+            hiddenField.value = params[key];
+            form.appendChild(hiddenField);
+        }
+    }
+
+    document.body.appendChild(form);
+    form.submit();
+    document.body.removeChild(form);
+}
+
+// Attach click handler
+$(document).on('click', '.chat-btn-SD', function () {
+    var receiverCode = $(this).data('receiver-code');
+    if (receiverCode) {
+        postToUrl('@Url.Action("Message", "User")', { receiverId: receiverCode });
+    } else {
+        alert('Error: Could not find a user to chat with.');
+    }
+});
+
+
+        // Initial render
+        renderProfiles();
+
+        setTimeout(() => {
+            showInfoAlert(filteredProfiles.length);
+        }, 500); // 500ms delay for a smoother feel
+    });
+
+
+
+
+
+
+</script>
 

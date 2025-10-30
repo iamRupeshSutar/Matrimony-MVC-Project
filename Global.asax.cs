@@ -1,9 +1,7 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
+using System.IO;
 using System.Web;
-using System.Web.Mvc;
-using System.Web.Optimization;
+using System.Web.Http;
 using System.Web.Routing;
 
 namespace AnshVivah
@@ -12,10 +10,21 @@ namespace AnshVivah
     {
         protected void Application_Start()
         {
-            AreaRegistration.RegisterAllAreas();
-            FilterConfig.RegisterGlobalFilters(GlobalFilters.Filters);
+            // Base path of the project
+            string basePath = AppDomain.CurrentDomain.BaseDirectory;
+
+            // Your service account file name
+            string jsonKeyFileName = "ansh-vivah-a84413a3eb25.json";
+
+            // Full absolute path to the file
+            string fullPathToKey = Path.Combine(basePath, jsonKeyFileName);
+
+            // Set the environment variable for Google credentials
+            Environment.SetEnvironmentVariable("GOOGLE_APPLICATION_CREDENTIALS", fullPathToKey);
+
+            // Register routes
+            GlobalConfiguration.Configure(WebApiConfig.Register);
             RouteConfig.RegisterRoutes(RouteTable.Routes);
-            BundleConfig.RegisterBundles(BundleTable.Bundles);
         }
     }
 }

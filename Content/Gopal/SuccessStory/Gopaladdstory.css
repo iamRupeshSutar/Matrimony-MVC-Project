@@ -1,0 +1,411 @@
+﻿/* === GLOBAL BODY === */
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: #f0f2f5;
+    overflow-x: hidden;
+}
+
+/* === MODAL OVERLAY - BACKGROUND WRAPPER FOR MODAL FORM === */
+.GZ-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.6); /* dark background */
+    display: flex;
+    justify-content: center;
+    align-items: flex-start; /* ✅ aligns modal at top */
+    padding-top: 100px; /* ✅ pushes modal down from top */
+    overflow-y: auto; /* ✅ allows modal scrolling */
+    z-index: 9999;
+    -ms-overflow-style: none; /* for IE */
+    scrollbar-width: none; /* for Firefox */
+}
+
+    /* ✅ hides scrollbar for WebKit browsers */
+    .GZ-overlay::-webkit-scrollbar {
+        display: none;
+    }
+
+/* === MODAL CONTAINER === */
+.GZ-story-form-container {
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+    width: 90%;
+    max-width: 530px;
+    padding: 12px 20px;
+    box-sizing: border-box;
+    position: relative;
+    max-height: 90vh;
+    overflow-y: auto;
+    margin: auto;
+}
+
+    /* ✅ hide modal internal scrollbar for WebKit */
+    .GZ-story-form-container::-webkit-scrollbar {
+        display: none;
+    }
+
+/* === FORM HEADER === */
+.GZ-form-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 6px;
+}
+
+    .GZ-form-header h2 {
+        color: #e91e63;
+        margin: 0;
+        font-size: 19px;
+        font-weight: 600;
+    }
+
+/* === CLOSE BUTTON === */
+.GZ-close-button {
+    background: none;
+    border: none;
+    font-size: 26px;
+    color: #999;
+    cursor: pointer;
+    padding: 0 5px;
+}
+
+    .GZ-close-button:hover {
+        color: #666;
+    }
+
+/* === DESCRIPTION === */
+.GZ-description {
+    color: #666;
+    margin-bottom: 8px;
+    line-height: 1.2;
+    font-size: 12px;
+}
+
+/* === FORM SECTIONS === */
+.GZ-form-section {
+    margin-bottom: 8px;
+}
+
+/* === LABELS === */
+.GZ-label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 4px;
+    color: #333;
+    font-size: 13px;
+}
+
+/* === RADIO BUTTON GROUP === */
+.GZ-radio-group {
+    display: flex;
+    gap: 15px;
+}
+
+.GZ-radio-label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    color: #555;
+    font-size: 13px;
+}
+
+    .GZ-radio-label input[type="radio"] {
+        appearance: none;
+        width: 17px;
+        height: 17px;
+        border: 2px solid #ccc;
+        border-radius: 50%;
+        margin-right: 5px;
+        position: relative;
+        cursor: pointer;
+        transition: all 0.2s ease-in-out;
+    }
+
+        .GZ-radio-label input[type="radio"]:checked {
+            border-color: #e91e63;
+        }
+
+            .GZ-radio-label input[type="radio"]:checked::before {
+                content: '';
+                width: 8px;
+                height: 8px;
+                background-color: #e91e63;
+                border-radius: 50%;
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+            }
+
+/* === INPUT GROUP === */
+.GZ-input-group {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+
+.GZ-input-field {
+    flex: 1;
+}
+
+    .GZ-input-field.GZ-full-width {
+        width: 100%;
+        margin-bottom: 6px;
+    }
+
+    .GZ-input-field label {
+        display: block;
+        font-size: 11px;
+        color: #777;
+        margin-bottom: 2px;
+    }
+
+/* === INPUT FIELDS === */
+.GZ-input {
+    width: 100%;
+    padding: 6px 10px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    font-size: 13px;
+    height: 34px;
+    box-sizing: border-box;
+    transition: border-color 0.2s;
+}
+
+.flatpickr-input {
+    box-sizing: border-box;
+    width: 100%;
+    height: 34px;
+    padding: 6px 10px;
+}
+
+.GZ-input:focus {
+    border-color: #e91e63;
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(233, 30, 99, 0.2);
+}
+
+/* === TEXTAREA === */
+.GZ-textarea {
+    width: 100%;
+    padding: 6px 10px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    font-size: 13px;
+    resize: vertical;
+    min-height: 45px;
+    box-sizing: border-box;
+    transition: border-color 0.2s;
+}
+
+    .GZ-textarea:focus {
+        border-color: #e91e63;
+        outline: none;
+        box-shadow: 0 0 0 2px rgba(233, 30, 99, 0.2);
+    }
+
+/* === MEDIA UPLOAD BOX === */
+.GZ-media-upload-box {
+    border: 2px dashed #ff80ab;
+    border-radius: 8px;
+    padding: 12px 10px;
+    text-align: center;
+    background-color: #fff0f5;
+    cursor: pointer;
+    transition: background-color 0.3s, border-color 0.3s;
+}
+
+    .GZ-media-upload-box:hover {
+        background-color: #ffe4eb;
+        border-color: #e91e63;
+    }
+
+/* === UPLOAD BUTTON === */
+.GZ-upload-button {
+    background-color: #ff4081;
+    color: #fff;
+    border: none;
+    padding: 8px 18px;
+    border-radius: 25px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: bold;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 6px;
+    transition: background-color 0.3s ease;
+}
+
+    .GZ-upload-button:hover {
+        background-color: #e91e63;
+    }
+
+.GZ-media-upload-box p {
+    color: #888;
+    font-size: 12px;
+    margin: 0;
+}
+
+.GZ-hidden-file-input {
+    display: none;
+}
+
+/* === FILE LIST DISPLAY === */
+.GZ-file-list {
+    margin-top: 8px;
+    font-size: 12px;
+    color: #555;
+}
+
+    .GZ-file-list div {
+        background-color: #f9f9f9;
+        border: 1px solid #eee;
+        padding: 5px 8px;
+        margin-bottom: 3px;
+        border-radius: 4px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .GZ-file-list span {
+        word-break: break-word;
+    }
+
+    .GZ-file-list button {
+        background: none;
+        border: none;
+        color: #e91e63;
+        cursor: pointer;
+        font-size: 15px;
+        margin-left: 8px;
+        padding: 0 4px;
+    }
+
+        .GZ-file-list button:hover {
+            color: #c2185b;
+        }
+
+/* === SUBMIT BUTTON === */
+.GZ-submit-button {
+    background-color: #ff4081;
+    color: #fff;
+    border: none;
+    padding: 10px 22px;
+    border-radius: 30px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    justify-content: center;
+    width: fit-content;
+    margin: 18px auto 0;
+    box-shadow: 0 4px 10px rgba(255, 64, 129, 0.3);
+    transition: background-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+    .GZ-submit-button:hover {
+        background-color: #e91e63;
+        box-shadow: 0 6px 15px rgba(255, 64, 129, 0.4);
+    }
+
+    .GZ-submit-button i {
+        font-size: 18px;
+    }
+
+/* === RESPONSIVE DESIGN === */
+@media (max-width: 768px) {
+    .GZ-input-group {
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .GZ-story-form-container {
+        width: 95%;
+        padding: 8px 12px;
+    }
+
+    .GZ-form-header h2 {
+        font-size: 17px;
+    }
+
+    .GZ-description,
+    .GZ-label,
+    .GZ-radio-label,
+    .GZ-media-upload-box p,
+    .GZ-file-list {
+        font-size: 11px;
+    }
+
+    .GZ-input,
+    .flatpickr-input {
+        padding: 5px 8px;
+        font-size: 12px;
+        height: 30px;
+    }
+
+    .GZ-textarea {
+        min-height: 38px;
+    }
+
+    .GZ-upload-button {
+        padding: 7px 14px;
+        font-size: 13px;
+    }
+
+    .GZ-submit-button {
+        padding: 8px 18px;
+        font-size: 14px;
+    }
+
+    .GZ-overlay {
+        padding-top: 60px; /* responsive padding */
+    }
+}
+
+@media (max-width: 480px) {
+    .GZ-radio-group {
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .GZ-form-header {
+        flex-direction: column;
+        align-items: flex-start;
+        margin-bottom: 4px;
+    }
+
+    .GZ-close-button {
+        align-self: flex-end;
+        margin-top: -18px;
+        margin-right: -4px;
+    }
+
+    .GZ-overlay {
+        padding-top: 40px; /* reduce top space on small screens */
+    }
+}
+.input-error {
+    border: 1px solid red !important;
+}
+.text-danger {
+    color: red;
+    font-size: 13px;
+    margin-top: 4px;
+    display: block;
+}
+#mediaError {
+    color: red;
+    font-size: 13px;
+}

@@ -1,0 +1,46 @@
+﻿ <div class="search-box">
+        <input id="searchInput" type="text" placeholder=" " />
+        <i class="fas fa-search"></i>
+        <span class="search-placeholder">Search...</span>
+    </div>
+
+    <div class="date-picker-single">
+        <input id="fromDate" type="text" placeholder=" " readonly />
+        <i class="far fa-calendar-alt"></i>
+        <label for="fromDate">From Date</label>
+    </div>
+
+    <div class="date-picker-single">
+        <input id="toDate" type="text" placeholder=" " readonly />
+        <i class="far fa-calendar-alt"></i>
+        <label for="toDate">To Date</label>
+    </div>
+
+    <button class="btn-refresh" id="refreshBtn">
+        <i class="fas fa-sync-alt refresh-icon"></i>Refresh
+    </button>
+
+    <div class="export-dropdown">
+        <button class="export-button" id="exportBtn">
+            Export <i class="fas fa-caret-down" style="margin-left: 8px;"></i>
+        </button>
+        <div class="export-dropdown-content">
+            <button id="exportPdf">Download PDF</button>
+            <button id="exportExcel">Download Excel</button>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr id="tableHeadRow">
+                </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+        </table>
+    </div>
+
+    <div class="pagination" id="pagination">
+        <div class="pagination-summary" id="paginationSummary"></div>
+        <div class="pagination-controls"></div>
+    </div>

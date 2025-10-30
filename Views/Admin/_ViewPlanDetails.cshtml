@@ -1,0 +1,314 @@
+﻿@model AdminLayer.AdminProperties
+@using AdminLayer
+@{
+    ViewBag.Title = "Edit Plan With Features";
+    Layout = null;
+
+    var durationParts = (Model.Duration ?? "12 Months").Split(' ');
+    var durationValue = durationParts.Length > 0 ? durationParts[0] : "12";
+    var durationUnit = durationParts.Length > 1 ? durationParts[1] : "Months";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Plan Details</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: transparent; /* Modal ke background ke liye transparent */
+        }
+
+        .form-container {
+            background-color: #ffffff;
+        }
+
+        .form-section {
+            padding: 1.25rem; /* 20px - Thoda kam padding */
+        }
+
+        .section-title {
+            font-size: 1rem; /* 16px */
+            font-weight: 600;
+            color: #374151; /* Dark Gray */
+            padding-bottom: 0.75rem; /* 12px */
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem; /* 12px */
+        }
+
+        .form-input-group {
+            position: relative;
+        }
+
+        .form-input, .form-select {
+            background-color: #f9fafb;
+            border: 1px solid #d1d5db;
+            color: #1f2937;
+            border-radius: 0.5rem; /* 8px */
+            padding: 0.625rem 0.75rem; /* 10px 12px */
+            padding-left: 2.5rem; /* Icon ke liye space */
+            transition: all 0.2s ease-in-out;
+            width: 100%;
+            font-size: 0.875rem; /* 14px */
+        }
+
+            .form-input:focus, .form-select:focus {
+                border-color: #1f2937; /* Darker gray on focus */
+                background-color: white;
+                box-shadow: 0 0 0 3px rgba(31, 41, 55, 0.1);
+                outline: none;
+            }
+
+        .input-icon {
+            position: absolute;
+            left: 0.875rem; /* 14px */
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9ca3af;
+            font-size: 0.875rem; /* 14px */
+            pointer-events: none;
+        }
+
+        .form-label {
+            display: block;
+            color: #4b5563;
+            font-size: 0.875rem; /* 14px */
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .submit-btn {
+            background-color: #111827; /* Near Black */
+            color: white;
+            font-weight: 600;
+            padding: 0.75rem 1.5rem;
+            font-size: 0.9rem; /* 15px */
+            border-radius: 0.5rem;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.06);
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+            .submit-btn:hover {
+                background-color: #374151; /* Dark Gray on hover */
+                transform: translateY(-2px);
+                box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            }
+
+        .toggle-label {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 24px;
+        }
+
+        .toggle-checkbox {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 24px;
+        }
+
+            .toggle-slider:before {
+                position: absolute;
+                content: "";
+                height: 18px;
+                width: 18px;
+                left: 3px;
+                bottom: 3px;
+                background-color: white;
+                transition: .4s;
+                border-radius: 50%;
+            }
+
+        .toggle-checkbox:checked + .toggle-slider {
+            background-color: #22c55e; /* Green-500 */
+        }
+
+            .toggle-checkbox:checked + .toggle-slider:before {
+                transform: translateX(20px);
+            }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <form id="planForm" method="post" action="@Url.Action("UpdatePlan", "Admin")">
+            @Html.HiddenFor(m => m.PlanId)
+            <input type="hidden" id="statusId" name="StatusId" value="@Model.StatusId" />
+            <input type="hidden" name="Duration" id="durationCombined" />
+
+            <div class="form-section">
+                <div class="pb-4">
+                    <h2 class="text-xl font-bold text-gray-800">Edit Subscription Plan</h2>
+                    <p class="text-gray-500 mt-1 text-sm">Modify the details and features of the existing plan.</p>
+                </div>
+
+                <div class="p-4 rounded-lg bg-gray-50 flex justify-between items-center mb-4 border-t border-gray-200 pt-4">
+                    <label class="font-medium text-gray-800 text-sm">Plan Status</label>
+                    <div class="flex items-center gap-3">
+                        <span id="statusText" class="font-semibold text-sm @(Model.StatusId == 14 ? "text-green-600" : "text-gray-500")">
+                            @(Model.StatusId == 14 ? "Active" : "Inactive")
+                        </span>
+                        <label class="toggle-label">
+                            <input type="checkbox" id="statusToggle" class="toggle-checkbox" @(Model.StatusId == 14 ? "checked" : "") />
+                            <div class="toggle-slider"></div>
+                        </label>
+                    </div>
+                </div>
+
+                <div>
+                    <h3 class="section-title mb-6"><i class="fas fa-file-invoice-dollar text-gray-400"></i>Plan Details</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div>
+                            <label class="form-label" for="planNameInput">Plan Name</label>
+                            <div class="form-input-group">
+                                <i class="fas fa-tags input-icon"></i>
+                                <input type="text" id="planNameInput" name="PlanName" value="@Model.PlanName" class="form-input" required />
+                            </div>
+                        </div>
+                        <div>
+                            <label class="form-label" for="amountInput">Price (₹)</label>
+                            <div class="form-input-group">
+                                <i class="fas fa-rupee-sign input-icon"></i>
+                                <input type="number" id="amountInput" name="Amount" value="@Model.Amount" class="form-input" min="0" step="any" required />
+                            </div>
+                        </div>
+                        <div>
+                            <label class="form-label">Duration</label>
+                            <div class="flex">
+                                <div class="form-input-group flex-grow">
+                                    <i class="fas fa-calendar-alt input-icon"></i>
+                                    <input type="number" id="durationValue" value="@durationValue" class="form-input rounded-r-none" min="1" required />
+                                </div>
+                                <select id="durationUnit" class="form-select !pl-3 rounded-l-none border-l-0 w-auto" required>
+                                    <option value="Days" @(durationUnit == "Days" ? "selected" : "")>Days</option>
+                                    <option value="Months" @(durationUnit == "Months" ? "selected" : "")>Months</option>
+                                    <option value="Years" @(durationUnit == "Years" ? "selected" : "")>Years</option>
+                                </select>
+                            </div>
+                            <div class="mt-2 text-xs text-gray-500">
+                                <span>Total: <span id="totalDays" class="font-semibold text-gray-700"></span></span>
+                                <span class="ml-2">(1 Month = 28 days)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section border-t border-gray-200">
+                <h3 class="section-title mb-6"><i class="fas fa-cogs text-gray-400"></i>Features & Limits</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-5">
+                    <div>
+                        <label class="form-label" for="interestInput">Send Interests</label>
+                        <div class="form-input-group">
+                            <i class="fas fa-heart input-icon"></i>
+                            <input type="number" id="interestInput" name="Interest" value="@Model.Interest" class="form-input" min="0" required />
+                        </div>
+                    </div>
+                    <div>
+                        <label class="form-label" for="profileCardsInput">Profile Card Views</label>
+                        <div class="form-input-group">
+                            <i class="fas fa-id-card input-icon"></i>
+                            <input type="number" id="profileCardsInput" name="Profilecards" value="@Model.Profilecards" class="form-input" min="0" required />
+                        </div>
+                    </div>
+                    <div>
+                        <label class="form-label" for="viewProfileInput">View Full Profiles</label>
+                        <div class="form-input-group">
+                            <i class="fas fa-eye input-icon"></i>
+                            <input type="number" id="viewProfileInput" name="Viewprofile" value="@Model.Viewprofile" class="form-input" min="0" required />
+                        </div>
+                    </div>
+                    <div>
+                        <label class="form-label" for="messagePersonInput">Message New People</label>
+                        <div class="form-input-group">
+                            <i class="fas fa-user-plus input-icon"></i>
+                            <input type="number" id="messagePersonInput" name="MessagePerson" value="@Model.MessagePerson" class="form-input" min="0" required />
+                        </div>
+                    </div>
+                    <div>
+                        <label class="form-label" for="messageLimitInput">Total Messages</label>
+                        <div class="form-input-group">
+                            <i class="fas fa-envelope-open-text input-icon"></i>
+                            <input type="number" id="messageLimitInput" name="MessageLimit" value="@Model.MessageLimit" class="form-input" min="0" required />
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section border-t border-gray-200 bg-gray-50 text-right">
+                <button type="submit" class="submit-btn w-full sm:w-auto justify-center">
+                    <i class="fas fa-save"></i>
+                    <span>Save Changes</span>
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        (function () {
+            if (typeof $ === 'undefined') { return; }
+            $(function () {
+                const $durationValue = $("#durationValue"), $durationUnit = $("#durationUnit"),
+                    $durationCombined = $("#durationCombined"), $statusToggle = $("#statusToggle"),
+                    $statusId = $("#statusId"), $statusText = $("#statusText"), $totalDays = $("#totalDays");
+
+                function calculateTotalDays() {
+                    const value = parseInt($durationValue.val(), 10) || 0, unit = $durationUnit.val();
+                    let totalDays = 0;
+                    if (unit === 'Days') totalDays = value;
+                    else if (unit === 'Months') totalDays = value * 28;
+                    else if (unit === 'Years') totalDays = value * 365;
+                    $totalDays.text(totalDays + ' days');
+                }
+
+                function updateDuration() {
+                    const value = $durationValue.val().trim(), unit = $durationUnit.val();
+                    $durationCombined.val(value ? `${value} ${unit}` : "");
+                }
+
+                updateDuration(); calculateTotalDays();
+                $durationValue.on("input", () => { updateDuration(); calculateTotalDays(); });
+                $durationUnit.on("change", () => { updateDuration(); calculateTotalDays(); });
+
+                function updateStatusFields() {
+                    if ($statusToggle.is(":checked")) {
+                        $statusId.val("14");
+                        $statusText.text("Active").removeClass("text-gray-500").addClass("text-green-600");
+                    } else {
+                        $statusId.val("15");
+                        $statusText.text("Inactive").removeClass("text-green-600").addClass("text-gray-500");
+                    }
+                }
+                $statusToggle.on("change", updateStatusFields);
+
+                $("#planForm").on('submit', function () {
+                    updateDuration();
+                    updateStatusFields();
+                });
+            });
+        })();
+    </script>
+</body>
+</html>
