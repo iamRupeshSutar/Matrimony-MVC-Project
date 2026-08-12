@@ -160,17 +160,21 @@ Activity Monitoring
 
 ![Plan Management](./Screenshots/admin%20plan%20activity.png)
 
-Project Highlights
-Developed user and administrative workflows using ASP.NET MVC.
-Implemented database-driven functionality using C#, ADO.NET and SQL Server.
-Developed profile search and filtering functionality for matchmaking.
-Implemented profile, photo and document verification workflows.
-Developed user management functionality with filtering, search and pagination.
-Implemented membership plan and subscription management.
-Developed transaction management and receipt generation functionality.
-Built dashboard modules to display application statistics and database-driven information.
-Implemented validation and business workflows across user and administrative modules.
-Project Structure
+## Project Highlights
+
+- Developed user and administrative workflows using ASP.NET MVC.
+- Implemented database-driven functionality using C#, ADO.NET and SQL Server.
+- Developed profile search and filtering functionality for matchmaking.
+- Implemented profile, photo and document verification workflows.
+- Developed user management functionality with filtering, search and pagination.
+- Implemented membership plan and subscription management.
+- Developed transaction management and receipt generation functionality.
+- Built dashboard modules to display application statistics and database-driven information.
+- Implemented validation and business workflows across user and administrative modules.
+
+## Project Structure
+
+```text
 AnshVivah
 │
 ├── App_Start
@@ -189,46 +193,53 @@ AnshVivah
 ├── Web.config
 ├── packages.config
 └── AnshVivah.csproj
-Database
+```
+
+## Database
 
 The application uses Microsoft SQL Server as the primary database.
 
 The database supports application areas including:
 
-User profiles
-Partner preferences
-Profile verification
-Membership plans
-User subscriptions
-Transactions
-User activity
-Match and interest data
-Messaging-related data
-Running the Project Locally
-Prerequisites
-Visual Studio
-.NET Framework compatible with the project
-Microsoft SQL Server
-SQL Server Management Studio (SSMS)
-Setup
-Clone the repository.
-Open the solution/project in Visual Studio.
-Configure the SQL Server connection string in Web.config.
-Restore the required NuGet packages.
-Configure the required database and tables.
-Build the solution.
-Run the application using Visual Studio / IIS Express.
+- User profiles
+- Partner preferences
+- Profile verification
+- Membership plans
+- User subscriptions
+- Transactions
+- User activity
+- Match and interest data
+- Messaging-related data
+
+## Running the Project Locally
+
+### Prerequisites
+
+- Visual Studio
+- .NET Framework compatible with the project
+- Microsoft SQL Server
+- SQL Server Management Studio (SSMS)
+
+### Setup
+
+1. Clone the repository.
+2. Open the solution/project in Visual Studio.
+3. Configure the SQL Server connection string in `Web.config`.
+4. Restore the required NuGet packages.
+5. Configure the required database and tables.
+6. Build the solution.
+7. Run the application using Visual Studio / IIS Express.
 
 The application requires a compatible ASP.NET MVC and .NET Framework environment along with SQL Server.
 
-Live Application
+## Live Application
 
-View Live Application
+[View Live Application](https://ssvs.techsumtechnology.com/)
 
-Repository
+## Repository
 
 The complete source code and project structure are available in this repository.
 
-Technologies
+## Technologies
 
-C# ASP.NET MVC ADO.NET SQL Server JavaScript jQuery Bootstrap HTML5 CSS3
+`C#` `ASP.NET MVC` `ADO.NET` `SQL Server` `JavaScript` `jQuery` `Bootstrap` `HTML5` `CSS3`
