@@ -104,7 +104,11 @@ Interest / Communication
 Membership & Subscription
         ↓
 User Activity
-Admin Workflow
+```
+
+### Admin Workflow
+
+```text
 Admin Login
      ↓
 Dashboard
@@ -120,6 +124,7 @@ Plan Management
 Transaction Management
      ↓
 Activity Monitoring
+```
 
 ## Screenshots
 
