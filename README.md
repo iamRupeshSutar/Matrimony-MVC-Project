@@ -130,7 +130,7 @@ Activity Monitoring
 
 ### User Dashboard
 
-![User Dashboard](./Screenshots/user-dashboard.png)
+![User Dashboard](./Screenshots/Dashboard.png)
 
 ### Partner Search
 
