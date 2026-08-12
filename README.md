@@ -120,22 +120,40 @@ Plan Management
 Transaction Management
      ↓
 Activity Monitoring
-Screenshots
-User Dashboard
 
-Partner Search
+## Screenshots
 
-Matches
+### User Dashboard
 
-User Activity
+![User Dashboard](./Screenshots/Dashboard.png)
 
-Admin Dashboard
+### Partner Search
 
-User Management
+![Partner Search](./Screenshots/Search.png)
 
-Profile Verification
+### Matches
 
-Plan Management
+![Matches](./Screenshots/Matches.png)
+
+### User Activity
+
+![User Activity](./Screenshots/Activity.png)
+
+### Admin Dashboard
+
+![Admin Dashboard](./Screenshots/admin%20dashboard.png)
+
+### User Management
+
+![User Management](./Screenshots/admin%20User_management.png)
+
+### Profile Verification
+
+![Profile Verification](./Screenshots/admin%20profile%20verification.png)
+
+### Plan Management
+
+![Plan Management](./Screenshots/admin%20plan%20activity.png)
 
 Project Highlights
 Developed user and administrative workflows using ASP.NET MVC.
